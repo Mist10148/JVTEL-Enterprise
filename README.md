@@ -228,6 +228,7 @@ Roles are enforced on the server in every API endpoint, and the AI assistant onl
 ## Documentation
 
 - [Product Requirements Document](docs/PRD.md)
+- [Team tasks by phase](docs/tasks/README.md) — who does what, coding guide and git workflow
 - [Project outline](docs/reference/Outline.docx)
 - [Feature list](docs/reference/Feature%20List.docx)
 - [Business verification report — JVTEL Enterprise](docs/reference/WEB%20DEV%20FINAL%20PROJECT.pdf)
