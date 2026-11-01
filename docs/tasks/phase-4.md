@@ -15,6 +15,15 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Complete production Supabase/PostgreSQL checks: environment values, RLS, least-privilege access, backup/recovery process, and migration record.
 - [ ] Prepare deployment and handover documentation, including database setup/recovery steps and AI key rotation.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Optional-feature database changes | Shared database — no direct screen | Shared |
+| Reorder forecasts and anomaly alerts | Dashboard | Expanded |
+| Smart repair quote | Repair Job | Expanded |
+| Deployment/backup handover | Documentation — no direct screen | Shared |
+
 ### Screen checklist
 
 - [ ] **AI alerts/reorder widgets:** show reason, source data summary, date, priority, empty state, and safe action link.
@@ -32,6 +41,13 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Review major customer and employee journeys for clarity and unnecessary steps.
 - [ ] Review keyboard navigation, focus visibility, contrast, labels, image text, and error messages.
 - [ ] Create final visual QA list ordered by user impact.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Accessibility and usability review | All public pages and shared ERP screens | Shared |
+| Final visual QA | All public pages and shared ERP screens | Shared |
 
 ### Screen checklist
 
@@ -51,6 +67,14 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Improve mobile performance, image loading, layout stability, and accessibility issues from design QA.
 - [ ] Review shared UI for final consistency and remove duplicate patterns where safe.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Installable/offline app behavior | POS and shared ERP screens | Expanded |
+| Performance/accessibility polish | All public pages and shared ERP screens | Shared |
+| Final component cleanup | Shared layouts and controls | Shared |
+
 ### Screen checklist
 
 - [ ] **Offline POS:** show online/offline state, pending count, retry/sync result, and failed-sync message.
@@ -68,6 +92,14 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Build loyalty points earning, history, balance, and redemption with CJ-approved data changes.
 - [ ] Apply points only according to configured business rules and record every points change.
 - [ ] Improve customer-facing flows based on approved UX/UI feedback.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Loyalty balance and history | Customer Profile | Expanded |
+| Loyalty redemption | POS | Expanded |
+| Customer experience improvements | Customer Profile, public customer pages | Expanded |
 
 ### Screen checklist
 
@@ -87,6 +119,14 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Build notification preferences by event/role using CJ-approved data changes.
 - [ ] Improve inventory/POS responsiveness with larger product lists and branch-related support where assigned.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| SMS/email preferences | Notification Settings | New |
+| Repair-ready notifications | Repair Job | Expanded |
+| Large-catalog performance | Inventory, POS | Expanded |
+
 ### Screen checklist
 
 - [ ] **Notification Settings:** event toggles, channel choice, test-send action, recent-send list, validation, and error feedback.
@@ -104,6 +144,16 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Build branch records, per-branch stock, staff default branch, and transfer records with CJ-approved migrations.
 - [ ] Build optional batch/expiry fields behind a module setting.
 - [ ] Support accounting/security review: verify business boundaries, role checks, CSRF/state-changing requests, and validation.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Branch selection | Branch Switcher | New |
+| Per-branch stock view | Inventory | Expanded |
+| Stock transfer | Stock Transfer | New |
+| Batch/expiry controls | Inventory product controls | Expanded |
+| Security review | All protected ERP screens and APIs | Shared |
 
 ### Screen checklist
 
