@@ -1,90 +1,122 @@
-# Phase 2 — Operations
+# Phase 2 — Operations Checklist
 
-**Goal:** add the daily workflows needed by a gadget retail and repair shop: repairs, customers, warranty, purchasing, returns, audit history, and the staff AI assistant.
+**Goal:** add repairs, customers, warranty, purchasing, sales corrections, audit history, and the staff AI assistant after Phase 1 is stable.
 
-Start this phase only after Phase 1 is merged and working.
+## CJ — Lead / AI / Database
 
-| Developer | Main Phase 2 work |
-|---|---|
-| CJ — Lead / AI | Staff assistant and safe AI actions |
-| UX/UI Designer | Operations flows and mobile usability review |
-| Frontend Lead | Shared operational UI and polish |
-| Full-stack Dev 1 | Customers, warranty, tracker, content tools |
-| Full-stack Dev 2 | Returns, closing, suppliers, purchasing, quotations |
-| Full-stack Dev 3 | Repairs, IMEI/parts, users, audit log |
+### Module and feature checklist
 
-## CJ — Lead / AI
+- [ ] Review and approve migrations for customers, repairs, warranties, suppliers, purchase orders, returns, and audit data.
+- [ ] Confirm new tables have `business_id`, timestamps, constraints, indexes, RLS, and seed-data decisions.
+- [ ] Coordinate Supabase Storage for product, testimonial, repair-condition, and future receipt images.
+- [ ] Build the staff assistant with role-safe data lookup, draft generation, and explicit confirmation before actions run.
+- [ ] Keep AI from generating or running raw SQL; use approved server-side operations only.
 
-**What you own:** the role-aware assistant inside the ERP.
+### Screen checklist
 
-**Pages/screens:** staff assistant widget in the admin area.
+- [ ] Staff assistant has clear loading, answer, error, confirmation, and cancel states.
+- [ ] Confirmation view shows exactly what data/action will be saved before staff approve it.
 
-**Features/modules:** safe data lookup, “how do I” guidance, draft messages/quotes/emails, confirmation before an AI-created action runs, and integration review. AI must use only data allowed for the signed-in role.
-**PRD:** AI-10 to AI-14, ST-09.
+### Test and handoff checklist
 
-**Finish when:** staff can use the assistant for allowed help/lookups, and it never performs a change without user confirmation.
-
-**Help after your own tasks are done:** test role access and cross-module AI behavior.
+- [ ] Test that a cashier cannot get profit, accounting, or other restricted data through AI.
+- [ ] Review integrations among repairs, warranty, customers, purchasing, stock, and audit log.
 
 ## UX/UI Designer
 
-**What you own:** simple, phone-friendly operations flows.
+### Module and feature checklist
 
-**Pages/screens:** customer profile, repair intake/job details, tracker, warranty, purchasing, end-of-day, and audit log.
+- [ ] Design simple flows for customer lookup, repair intake, repair status, warranty, purchasing, closing, and audit review.
+- [ ] Define repair statuses, approval states, destructive-action confirmations, and phone-friendly form steps.
 
-**Features/modules:** wireframes, workflow steps, form labels, status colors, empty/error states, and usability review for shop staff.
+### Screen checklist
 
-**Finish when:** each operation has a clear path a new staff member can follow without training-heavy instructions.
+- [ ] Review Customer Profile, Repair Intake, Repair Board, Tracker, Warranty, Supplier, PO, Goods Receipt, End-of-Day, Users, and Audit Log flows.
+- [ ] Include empty/loading/error and permission-denied states.
 
-**Help after your own tasks are done:** review final screens with real sample data.
+### Test and handoff checklist
+
+- [ ] Walk through normal shop scenarios with a cashier and technician perspective before final approval.
 
 ## Frontend Lead
 
-**What you own:** consistent operational UI.
+### Module and feature checklist
 
-**Pages/screens:** shared status badges, dialogs, forms, tables, camera/scan controls, and mobile layouts.
+- [ ] Provide shared status badges, workflow step indicators, dialogs, file inputs, searchable tables, and mobile form patterns.
+- [ ] Standardize confirmation UI for refunds, voids, repair release, and purchase receiving.
 
-**Features/modules:** reusable patterns for workflows, responsive fixes, visual polish, and implementation support after feature owners finish their functional work.
+### Screen checklist
 
-**Finish when:** repair, purchasing, customer, and closing screens use the same understandable UI patterns.
+- [ ] Repair and purchasing tables remain readable and actionable on phone.
+- [ ] Camera/scan/upload controls have clear permissions and failure messages.
 
-**Help after your own tasks are done:** pair with full-stack developers to finish approved designs.
+### Test and handoff checklist
+
+- [ ] Review workflow screens for consistent buttons, status colors, keyboard use, and theme behavior.
 
 ## Full-stack Dev 1 — Customers and warranty
 
-**What you own:** customer records and customer-facing follow-up tools.
+### Module and feature checklist
 
-**Pages/screens:** Customers list/profile, public Repair Tracker, Warranty Checker, Warranty Claims, and website-content tools.
+- [ ] Build customer create/search/update behavior with validation for contact details.
+- [ ] Show purchase, repair, and warranty history only to authorized staff.
+- [ ] Create warranty records from eligible sales/repairs and link claims to repair jobs.
+- [ ] Build public repair tracker and warranty checker with safe, limited public data.
+- [ ] Build website-content tools for authorized staff where assigned.
 
-**Features/modules:** customer contact details, purchase/repair history, warranty records, claims, public repair progress, public warranty lookup, and editable website content.
-**PRD:** PW-11, PW-12, CW-01 to CW-03, ST-05, ST-10.
+### Screen checklist
 
-**Finish when:** staff can find a customer and view their history; customers can safely check a repair or warranty without seeing private data.
+- [ ] **Customers:** search by name/phone, customer creation, loading/no-results/error states.
+- [ ] **Customer Profile:** contact data, purchase history, repair history, warranty list, and allowed edit actions.
+- [ ] **Repair Tracker:** job-number input, safe status/timeline result, invalid-job message, and privacy-safe output.
+- [ ] **Warranty Checker/Claims:** IMEI/receipt lookup, coverage result, claim form/status for staff, and no-result state.
 
-**Help after your own tasks are done:** help polish customer-facing screens.
+### Test and handoff checklist
+
+- [ ] Test public lookup never exposes another customer's private contact or internal repair data.
+- [ ] Ask CJ to approve migrations/data safety and design leads to approve screens.
 
 ## Full-stack Dev 2 — Purchasing and sales operations
 
-**What you own:** sales corrections, closeout, and buying stock.
+### Module and feature checklist
 
-**Pages/screens:** Returns/voids, End-of-Day Closing, Suppliers, Purchase Requests, Purchase Orders, Goods Receipt, and Quotations.
+- [ ] Build returns, refunds, exchanges, and voids with stock correction and audit records.
+- [ ] Build end-of-day cash count, expected-versus-actual result, and daily summary.
+- [ ] Build suppliers, purchase requests, approvals, purchase orders, and goods receipt.
+- [ ] Ensure stock rises only after goods receipt, not when a purchase order is merely created.
+- [ ] Build quotations and manager approval for discounts above the configured limit.
 
-**Features/modules:** returns/refunds, voids, automatic stock correction, daily cash closing, supplier records, purchase approvals, POs, receiving, quotations, and discount approval.
-**PRD:** SL-04, SL-05, SL-07, SL-08, PU-01 to PU-04.
+### Screen checklist
 
-**Finish when:** the team can correct a sale, close a day, order products, receive them, and see stock rise only after receipt.
+- [ ] **Returns/Void:** find sale, choose correction, explain reason, confirm action, and show final result.
+- [ ] **End-of-Day:** expected cash, counted cash input, difference, validation, and close confirmation.
+- [ ] **Suppliers/POs:** supplier list/detail, draft/approval/order status, line items, and printable PO.
+- [ ] **Goods Receipt:** PO selection, delivered quantities, shortage handling, confirmation, and stock-update result.
+- [ ] **Quotations:** customer, items, totals, status, convert-to-invoice action, and discount approval state.
 
-**Help after your own tasks are done:** help apply final purchasing/POS design polish.
+### Test and handoff checklist
+
+- [ ] Test duplicate receipt, invalid quantity, unauthorized void, and partial delivery cases.
+- [ ] Ask CJ to review stock/transaction integrity and design leads to review workflow screens.
 
 ## Full-stack Dev 3 — Repairs and administration
 
-**What you own:** repair-shop workflow and staff control.
+### Module and feature checklist
 
-**Pages/screens:** Repairs Board, Repair Intake, Repair Job/Job Slip, Users, and Audit Log.
+- [ ] Build repair jobs, status history, technician assignment, estimates, approval, parts, labor, and release behavior.
+- [ ] Track IMEI/serial units and ensure part use reduces the correct inventory quantity.
+- [ ] Build staff user management, activation/deactivation, and owner-led password reset.
+- [ ] Build audit logging for price changes, stock adjustments, voids, role changes, and other important actions.
 
-**Features/modules:** repair tickets, status workflow, technician assignment, estimates/approval, parts and labor, IMEI/serial tracking, staff accounts/password reset, and audit history.
-**PRD:** RP-01 to RP-06, IN-05 to IN-07, US-03, US-04.
+### Screen checklist
 
-**Finish when:** staff can take in, track, repair, and release a device while the system records who made important changes.
+- [ ] **Repair Board:** status columns/list, search/filter, assigned technician, overdue/ready signals, and no-jobs state.
+- [ ] **Repair Intake/Job Slip:** customer/device/problem/IMEI/accessories/photos, validation, save, print/share action.
+- [ ] **Repair Job:** status update, technician, estimate/approval, parts/labor, timeline, and release confirmation.
+- [ ] **Users:** staff list, create/edit/deactivate controls, role picker, reset-password confirmation, owner-only access.
+- [ ] **Audit Log:** date/filter/search controls, actor/action/entity details, empty state, and read-only behavior.
 
-**Help after your own tasks are done:** help polish repair and admin screens.
+### Test and handoff checklist
+
+- [ ] Test technician/cashier/manager limits and ensure every important change has an audit record.
+- [ ] Ask CJ to review migrations and design leads to review repair workflows.
