@@ -12,6 +12,14 @@
 - [ ] Build the staff assistant with role-safe data lookup, draft generation, and explicit confirmation before actions run.
 - [ ] Keep AI from generating or running raw SQL; use approved server-side operations only.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Operational migrations and Storage | Shared database — no direct screen | Shared |
+| Staff AI assistant | All admin screens as a shared widget | Shared |
+| AI action confirmation | Staff assistant confirmation dialog | New |
+
 ### Screen checklist
 
 - [ ] Staff assistant has clear loading, answer, error, confirmation, and cancel states.
@@ -29,6 +37,16 @@
 - [ ] Design simple flows for customer lookup, repair intake, repair status, warranty, purchasing, closing, and audit review.
 - [ ] Define repair statuses, approval states, destructive-action confirmations, and phone-friendly form steps.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Customer profile | Customer Profile | New |
+| Public tracking and warranty | Repair Tracker, Warranty | Expanded |
+| Repair workflow | Repairs Board | Expanded |
+| Repair intake and job details | Repair Intake, Repair Job | New |
+| Purchasing and closing flows | Suppliers, Purchase Orders, Goods Receipt, End-of-Day | New |
+
 ### Screen checklist
 
 - [ ] Review Customer Profile, Repair Intake, Repair Board, Tracker, Warranty, Supplier, PO, Goods Receipt, End-of-Day, Users, and Audit Log flows.
@@ -44,6 +62,14 @@
 
 - [ ] Provide shared status badges, workflow step indicators, dialogs, file inputs, searchable tables, and mobile form patterns.
 - [ ] Standardize confirmation UI for refunds, voids, repair release, and purchase receiving.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Workflow status and confirmation UI | Repairs, purchasing, returns, closing screens | Shared |
+| Upload and scan controls | Repair Intake, Inventory, POS | Expanded |
+| Mobile operational layouts | Customer, repair, purchasing, audit screens | Shared |
 
 ### Screen checklist
 
@@ -63,6 +89,15 @@
 - [ ] Create warranty records from eligible sales/repairs and link claims to repair jobs.
 - [ ] Build public repair tracker and warranty checker with safe, limited public data.
 - [ ] Build website-content tools for authorized staff where assigned.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Customer records/history | Customers, Customer Profile | New |
+| Public repair progress | Repair Tracker | Expanded |
+| Warranty lookup | Warranty page | Expanded |
+| Warranty claims and content tools | Warranty Claims, Website Content | New |
 
 ### Screen checklist
 
@@ -86,6 +121,17 @@
 - [ ] Ensure stock rises only after goods receipt, not when a purchase order is merely created.
 - [ ] Build quotations and manager approval for discounts above the configured limit.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Returns, refunds, and voids | Returns/Void screen | New |
+| POS correction entry points | POS | Expanded |
+| Daily closeout | End-of-Day Closing | New |
+| Suppliers and buying | Suppliers, Purchase Requests, Purchase Orders, Goods Receipt | New |
+| Quotations | Quotations | New |
+| Discount approval | POS | Expanded |
+
 ### Screen checklist
 
 - [ ] **Returns/Void:** find sale, choose correction, explain reason, confirm action, and show final result.
@@ -107,6 +153,17 @@
 - [ ] Track IMEI/serial units and ensure part use reduces the correct inventory quantity.
 - [ ] Build staff user management, activation/deactivation, and owner-led password reset.
 - [ ] Build audit logging for price changes, stock adjustments, voids, role changes, and other important actions.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Repair board | Repairs Board | Expanded |
+| Repair intake and job updates | Repair Intake, Repair Job | New |
+| IMEI and parts usage | Repair Job | New |
+| Parts stock view | Inventory | Expanded |
+| Staff access management | Users | New |
+| Audit history | Audit Log | New |
 
 ### Screen checklist
 
