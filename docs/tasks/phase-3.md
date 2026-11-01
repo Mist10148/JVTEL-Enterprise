@@ -75,7 +75,7 @@
 
 - [ ] Check keyboard operation, contrast, phone layout, and browser print preview.
 
-## Full-stack Dev 1 — Customer improvements
+## Sol — Full-stack Dev 1 — Customer improvements
 
 ### Module and feature checklist
 
@@ -100,7 +100,7 @@
 
 - [ ] Test notes/tags against role permissions and verify public endpoints never return them.
 
-## Full-stack Dev 2 — Financial operations
+## Julia — Full-stack Dev 2 — Financial operations
 
 ### Module and feature checklist
 
@@ -130,7 +130,7 @@
 - [ ] Test invalid upload, duplicate reconciliation, cancelled count, and negative/invalid expense values.
 - [ ] Ask CJ to review transactions/migrations and design leads to review phone stock-count flow.
 
-## Full-stack Dev 3 — Accounting reports and controls
+## Czarina — Full-stack Dev 3 — Accounting reports and controls
 
 ### Module and feature checklist
 

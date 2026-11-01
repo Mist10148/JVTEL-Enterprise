@@ -93,7 +93,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Check keyboard navigation, contrast, light/dark mode, and browser-console errors on shared UI.
 - [ ] Review visible changes from feature owners before merge.
 
-## Full-stack Dev 1 — Public website
+## Sol — Full-stack Dev 1 — Public website
 
 ### Module and feature checklist
 
@@ -130,7 +130,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Test pages with no testimonials, no FAQ matches, invalid form fields, and a failed submission.
 - [ ] Ask CJ to review public-data safety and UX/UI + Frontend Lead to review visible screens.
 
-## Full-stack Dev 2 — Products, inventory, and sales
+## Julia — Full-stack Dev 2 — Products, inventory, and sales
 
 ### Module and feature checklist
 
@@ -166,7 +166,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Test sale updates inventory and a receipt can be printed on phone/desktop.
 - [ ] Ask CJ to review database/stock integrity; ask design leads to review POS and table layout.
 
-## Full-stack Dev 3 — Admin core
+## Czarina — Full-stack Dev 3 — Admin core
 
 ### Module and feature checklist
 

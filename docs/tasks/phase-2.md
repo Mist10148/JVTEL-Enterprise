@@ -80,7 +80,7 @@
 
 - [ ] Review workflow screens for consistent buttons, status colors, keyboard use, and theme behavior.
 
-## Full-stack Dev 1 — Customers and warranty
+## Sol — Full-stack Dev 1 — Customers and warranty
 
 ### Module and feature checklist
 
@@ -111,7 +111,7 @@
 - [ ] Test public lookup never exposes another customer's private contact or internal repair data.
 - [ ] Ask CJ to approve migrations/data safety and design leads to approve screens.
 
-## Full-stack Dev 2 — Purchasing and sales operations
+## Julia — Full-stack Dev 2 — Purchasing and sales operations
 
 ### Module and feature checklist
 
@@ -145,7 +145,7 @@
 - [ ] Test duplicate receipt, invalid quantity, unauthorized void, and partial delivery cases.
 - [ ] Ask CJ to review stock/transaction integrity and design leads to review workflow screens.
 
-## Full-stack Dev 3 — Repairs and administration
+## Czarina — Full-stack Dev 3 — Repairs and administration
 
 ### Module and feature checklist
 

@@ -85,7 +85,7 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Test POS with network off then restored; verify no duplicate sale is created during sync.
 - [ ] Check main pages with mobile performance tools and manual phone testing.
 
-## Full-stack Dev 1 — Loyalty and customer experience
+## Sol — Full-stack Dev 1 — Loyalty and customer experience
 
 ### Module and feature checklist
 
@@ -111,7 +111,7 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Test first purchase, repeat purchase, redemption, cancellation/refund effect, and unauthorized changes.
 - [ ] Ask CJ to review data integrity and design leads to review customer/POS presentation.
 
-## Full-stack Dev 2 — Notifications and inventory improvements
+## Julia — Full-stack Dev 2 — Notifications and inventory improvements
 
 ### Module and feature checklist
 
@@ -137,7 +137,7 @@ Do security, accessibility, performance, and deployment work before optional ext
 - [ ] Test disabled notifications, missing recipient contact, provider failure, and safe retry/logging behavior.
 - [ ] Confirm no notification API key is exposed to browser code.
 
-## Full-stack Dev 3 — Multi-branch and final controls
+## Czarina — Full-stack Dev 3 — Multi-branch and final controls
 
 ### Module and feature checklist
 
