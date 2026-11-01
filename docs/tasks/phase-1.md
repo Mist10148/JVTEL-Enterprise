@@ -17,6 +17,14 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Add rate limiting and a clear Contact/Messenger handoff when the chatbot cannot answer.
 - [ ] Test that the chatbot never returns cost, private customer data, internal stock quantities, or staff data.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Supabase/PostgreSQL foundation | Shared database — no direct screen | Shared |
+| Public chatbot | All public pages as a floating widget | Shared |
+| Chatbot public context | FAQ, Products, Warranty | Existing |
+
 ### Screen checklist
 
 - [ ] Chat button appears on every public page and does not block important mobile controls.
@@ -38,6 +46,14 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Define light and dark theme behavior.
 - [ ] Document loading, empty, success, validation-error, and server-error states.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Public browsing flow | Home, Products, Services, Contact, FAQ, Testimonials | Existing |
+| ERP core flow | Login, Dashboard, Inventory, POS, Settings | Existing |
+| Receipt flow | Receipt/invoice screen | New |
+
 ### Screen checklist
 
 - [ ] Review Home, Products, Services, Contact, FAQ, Testimonials, Login, Dashboard, Inventory, POS, Receipt, and Settings wireframes.
@@ -57,6 +73,14 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Provide responsive layouts, theme support, accessible buttons, forms, cards, tables, dialogs, and notifications.
 - [ ] Provide shared loading, empty, validation-error, and API-error UI patterns.
 - [ ] Keep shared components consistent; coordinate changes before altering common CSS/JS.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Public navigation and theme | All public pages | Shared |
+| Admin navigation and shared controls | Login, Dashboard, Inventory, POS, Settings | Shared |
+| Shared feedback UI | All public and admin screens | Shared |
 
 ### Screen checklist
 
@@ -78,6 +102,18 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Implement FAQ display/search and approved testimonial display/submission.
 - [ ] Use published product data for featured-product or public browsing areas; do not expose costs or internal stock counts.
 - [ ] Check public POST actions for validation, spam/rate-limit handling, and safe error messages.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Store and service content | Home, About, Services | Existing |
+| Public inquiry form | Contact | Existing |
+| Inquiry review | Website Admin | New |
+| FAQs and public chatbot entry | FAQ | Existing |
+| Public testimonials | Testimonials | Existing |
+| Testimonial review | Website Admin | New |
+| Featured/public product browsing | Home, Products | Existing |
 
 ### Screen checklist
 
@@ -106,6 +142,16 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Record stock movements for every sale or authorized adjustment.
 - [ ] Reject insufficient-stock or invalid-payment sales through the API.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Product catalog and filters | Products, Home | Existing |
+| Product management and stock movements | Inventory | Existing |
+| Checkout and split payments | POS | Existing |
+| Printable receipt | Receipt/invoice screen | New |
+| Previous transactions | Sales History | New |
+
 ### Screen checklist
 
 - [ ] **Products:** filters, clear product cards, price, in-stock status, loading/empty/error states.
@@ -129,6 +175,15 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Build dashboard data for daily sales, transaction count, best sellers, and low/out-of-stock items.
 - [ ] Build basic business settings: name, logo, contact details, hours, branding, payment methods, and theme preference.
 - [ ] Validate settings input and prevent non-owners from changing business-level settings.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Staff authentication | Login | Existing |
+| Role-aware navigation | Admin navigation | Existing |
+| Daily business summary | Dashboard | Existing |
+| Business and payment settings | Settings | Existing |
 
 ### Screen checklist
 
