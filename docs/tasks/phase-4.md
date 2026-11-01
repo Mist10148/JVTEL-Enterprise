@@ -1,90 +1,126 @@
-# Phase 4 — Optional enhancements and polish
+# Phase 4 — Optional Enhancements and Polish Checklist
 
-**Goal:** improve reliability, accessibility, performance, and long-term value after the core system is working.
+**Goal:** improve quality, accessibility, performance, offline support, and long-term reuse after the core system works reliably.
 
-This phase is optional. Do the quality, security, and deployment work before adding extra features.
+Do security, accessibility, performance, and deployment work before optional extras.
 
-| Developer | Main Phase 4 work |
-|---|---|
-| CJ — Lead / AI | AI enhancements, deployment, handover, safety review |
-| UX/UI Designer | Accessibility/usability review and design QA |
-| Frontend Lead | PWA/offline POS, performance, accessibility, polish |
-| Full-stack Dev 1 | Loyalty and customer experience improvements |
-| Full-stack Dev 2 | Notifications and inventory/branch support |
-| Full-stack Dev 3 | Multi-branch, batch/expiry, accounting/security review |
+## CJ — Lead / AI / Database
 
-## CJ — Lead / AI
+### Module and feature checklist
 
-**What you own:** advanced AI features and release handover.
+- [ ] Review migrations and database impact for loyalty, branches, transfers, batch/expiry, and alert data.
+- [ ] Build reorder forecasts from approved sales/stock calculations and label them as suggestions.
+- [ ] Build smart repair quote suggestions from similar past jobs; technician can accept or change them.
+- [ ] Build anomaly alerts for unusual voids, stock adjustments, below-cost sales, and cash differences.
+- [ ] Complete production Supabase/PostgreSQL checks: environment values, RLS, least-privilege access, backup/recovery process, and migration record.
+- [ ] Prepare deployment and handover documentation, including database setup/recovery steps and AI key rotation.
 
-**Pages/screens:** dashboard AI alerts/reorder suggestions and repair quote suggestions.
+### Screen checklist
 
-**Features/modules:** reorder forecasting, smart repair quotes, anomaly alerts, AI safety review, deployment, and staff handover guide.
-**PRD:** AI-16.
+- [ ] **AI alerts/reorder widgets:** show reason, source data summary, date, priority, empty state, and safe action link.
+- [ ] **Smart repair quote:** show historical suggestion as editable advice, never as an automatic price.
 
-**Finish when:** AI suggestions are clearly labeled as suggestions, use approved business data, and the deployed system has a handover guide.
+### Test and handoff checklist
 
-**Help after your own tasks are done:** lead release testing and final integration fixes.
+- [ ] Test missing/no-history data, incorrect AI response fallback, and role restrictions.
+- [ ] Lead release review with all owners before deployment.
 
 ## UX/UI Designer
 
-**What you own:** final usability and accessibility review.
+### Module and feature checklist
 
-**Pages/screens:** all public pages and the most-used ERP screens.
+- [ ] Review major customer and employee journeys for clarity and unnecessary steps.
+- [ ] Review keyboard navigation, focus visibility, contrast, labels, image text, and error messages.
+- [ ] Create final visual QA list ordered by user impact.
 
-**Features/modules:** keyboard-flow review, readable contrast, labels, useful image text, design QA, and a prioritized polish list.
+### Screen checklist
 
-**Finish when:** the team has reviewed the major journeys with keyboard and phone use and fixed the highest-impact issues.
+- [ ] Check every public page plus Login, POS, Repair Intake, Inventory, Dashboard, Reports, and Settings on phone and desktop.
 
-**Help after your own tasks are done:** approve final visuals before handover.
+### Test and handoff checklist
+
+- [ ] Record issues with screenshot, affected screen, severity, and recommended fix.
+- [ ] Approve final visible design before handover.
 
 ## Frontend Lead
 
-**What you own:** frontend quality and offline experience.
+### Module and feature checklist
 
-**Pages/screens:** installable app experience, offline POS, and all shared UI.
+- [ ] Build installable PWA metadata and service-worker caching for safe static assets/screens.
+- [ ] Build offline POS queue with a clear pending state; stock is not confirmed until server sync succeeds.
+- [ ] Improve mobile performance, image loading, layout stability, and accessibility issues from design QA.
+- [ ] Review shared UI for final consistency and remove duplicate patterns where safe.
 
-**Features/modules:** PWA setup, offline POS with clear pending status, responsive/performance fixes, accessibility fixes, and final frontend quality review.
+### Screen checklist
 
-**Finish when:** the ERP can be installed, offline sales are clearly marked until synced, and the main screens are fast and accessible.
+- [ ] **Offline POS:** show online/offline state, pending count, retry/sync result, and failed-sync message.
+- [ ] **All shared screens:** check keyboard use, focus, contrast, responsive behavior, loading/empty/error states.
 
-**Help after your own tasks are done:** coordinate team fixes for final design polish.
+### Test and handoff checklist
+
+- [ ] Test POS with network off then restored; verify no duplicate sale is created during sync.
+- [ ] Check main pages with mobile performance tools and manual phone testing.
 
 ## Full-stack Dev 1 — Loyalty and customer experience
 
-**What you own:** repeat-customer improvements.
+### Module and feature checklist
 
-**Pages/screens:** customer profile, POS loyalty controls, and customer notification-facing flows.
+- [ ] Build loyalty points earning, history, balance, and redemption with CJ-approved data changes.
+- [ ] Apply points only according to configured business rules and record every points change.
+- [ ] Improve customer-facing flows based on approved UX/UI feedback.
 
-**Features/modules:** loyalty points, points history, redemption support, and customer experience improvements.
-**PRD:** CW-05.
+### Screen checklist
 
-**Finish when:** a customer can earn points from a sale and use them later according to the approved rules.
+- [ ] **Customer Profile:** points balance, history, clear explanation, and authorized adjustment controls.
+- [ ] **POS:** customer points display, use-points option, confirmation, updated total, and insufficient-points message.
 
-**Help after your own tasks are done:** help test customer journeys and apply final UI fixes.
+### Test and handoff checklist
+
+- [ ] Test first purchase, repeat purchase, redemption, cancellation/refund effect, and unauthorized changes.
+- [ ] Ask CJ to review data integrity and design leads to review customer/POS presentation.
 
 ## Full-stack Dev 2 — Notifications and inventory improvements
 
-**What you own:** staff/customer notifications and inventory support.
+### Module and feature checklist
 
-**Pages/screens:** notification settings, branch-related inventory screens, and performance-sensitive inventory/POS areas.
+- [ ] Build SMS/email notifications for approved repair events with settings, logging, and failed-send handling.
+- [ ] Build notification preferences by event/role using CJ-approved data changes.
+- [ ] Improve inventory/POS responsiveness with larger product lists and branch-related support where assigned.
 
-**Features/modules:** SMS/email notifications, notification preferences, supplier/branch support, and inventory performance improvements.
-**PRD:** RP-07, ST-08, IN-09.
+### Screen checklist
 
-**Finish when:** approved repair notifications can be sent and inventory screens remain usable with larger product lists.
+- [ ] **Notification Settings:** event toggles, channel choice, test-send action, recent-send list, validation, and error feedback.
+- [ ] **Inventory/POS:** responsive search/filter/pagination behavior with many products.
 
-**Help after your own tasks are done:** help test notification and inventory workflows.
+### Test and handoff checklist
+
+- [ ] Test disabled notifications, missing recipient contact, provider failure, and safe retry/logging behavior.
+- [ ] Confirm no notification API key is exposed to browser code.
 
 ## Full-stack Dev 3 — Multi-branch and final controls
 
-**What you own:** reusable business controls and operations hardening.
+### Module and feature checklist
 
-**Pages/screens:** branch switcher, stock transfer screens, and batch/expiry controls when enabled.
+- [ ] Build branch records, per-branch stock, staff default branch, and transfer records with CJ-approved migrations.
+- [ ] Build optional batch/expiry fields behind a module setting.
+- [ ] Support accounting/security review: verify business boundaries, role checks, CSRF/state-changing requests, and validation.
 
-**Features/modules:** multi-branch stock, transfers, optional batch/expiry tracking, accounting-related final checks, and security review support.
-**PRD:** IN-09.
+### Screen checklist
 
-**Finish when:** branch stock stays separate, transfers are recorded correctly, optional features can be turned on safely, and the assigned security checks pass.
+- [ ] **Branch Switcher:** visible current branch, allowed branch choices, safe loading/error state.
+- [ ] **Stock Transfer:** source/destination, products, quantities, validation, confirmation, and transfer history.
+- [ ] **Batch/Expiry:** show fields only when enabled; validate dates and show expiry information clearly.
 
-**Help after your own tasks are done:** support deployment testing and final bug fixes.
+### Test and handoff checklist
+
+- [ ] Test transfer cannot exceed source stock and cannot affect another business's data.
+- [ ] Test module-off behavior hides controls and rejects the related API action.
+- [ ] Ask CJ to review database/security behavior and design leads to review new screens.
+
+## Phase 4 release checklist
+
+- [ ] The public site and key ERP journeys work on a phone over a normal mobile connection.
+- [ ] High-priority accessibility and performance findings are fixed.
+- [ ] Production configuration has no test credentials or exposed keys.
+- [ ] Database backup/recovery and deployment steps are documented.
+- [ ] The owner receives a simple user guide for selling, adding stock, and creating a repair job.
