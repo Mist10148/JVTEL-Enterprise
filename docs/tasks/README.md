@@ -72,6 +72,19 @@ Finish Phase 1 before beginning Phase 2. Start a later phase only when the earli
 - The checklist is a guide, not permission to skip the PRD. Check the linked PRD IDs when you need full business rules.
 - Every protected action must be hidden in the UI **and** rejected by the API when the signed-in user lacks permission.
 
+### Feature-to-screen map legend
+
+Every developer section includes a **Feature-to-screen map**. Use it to find where a feature appears before starting work.
+
+| Status | Meaning |
+|---|---|
+| **Existing** | The page or screen already exists in the repository. |
+| **Expanded** | An existing page or screen needs additional feature work. |
+| **New** | A new page or screen must be created. |
+| **Shared** | The feature appears across multiple existing pages or screens. |
+
+`Shared database — no direct screen` means the work supports every module but does not have its own user-facing page.
+
 ## Definition of done
 
 A task is done only when all of the following are true:
