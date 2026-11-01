@@ -16,9 +16,9 @@ For feature details, use the [PRD](../PRD.md). This task plan explains **who own
 
 | Developer | Main responsibility | Workload |
 |---|---|---|
-| **Julia — Lead / AI / Database** | Architecture, Supabase/PostgreSQL, AI features, integration review, release support | Standard |
-| **Julia - UX/UI Designer** | User flows, wireframes, design system, screen quality checks | Reduced |
-| **Julia - Frontend Lead** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
+| **CJ — Lead / AI / Database** | Architecture, Supabase/PostgreSQL, AI features, integration review, release support | Standard |
+| **UX/UI Designer** | User flows, wireframes, design system, screen quality checks | Reduced |
+| **Frontend Lead** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
 | **Sol — Full-stack Dev 1** | Public website and customer-facing functions | Standard |
 | **Julia — Full-stack Dev 2** | Sales, inventory, and purchasing | Standard |
 | **Czarina — Full-stack Dev 3** | Repairs, admin operations, accounting, and reports | Standard |
