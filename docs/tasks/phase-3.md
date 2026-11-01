@@ -1,90 +1,112 @@
-# Phase 3 — Finance, reporting, and controls
+# Phase 3 — Finance Reporting and Controls Checklist
 
-**Goal:** turn sales, purchases, and expenses into clear financial records, reports, and business controls.
+**Goal:** turn operational records into trusted accounting data, financial statements, reports, and configurable permissions.
 
-Before starting, confirm the chart of accounts and whether the business uses VAT or percentage tax with the owner, accountant, or instructor.
+## CJ — Lead / AI / Database
 
-| Developer | Main Phase 3 work |
-|---|---|
-| CJ — Lead / AI | Natural-language reports and integration checks |
-| UX/UI Designer | Finance/reporting flows for beginner staff |
-| Frontend Lead | Shared reports UI, print layout, polish |
-| Full-stack Dev 1 | Customer tags, notes, and customer improvements |
-| Full-stack Dev 2 | Expenses, stock count, reconciliation, purchasing extras |
-| Full-stack Dev 3 | Accounting, reports, permissions, module settings |
+### Module and feature checklist
 
-## CJ — Lead / AI
+- [ ] Approve accounting/reporting migrations before implementation.
+- [ ] Review ledger constraints so journal entries cannot save unless debits equal credits.
+- [ ] Review indexes and date-range query behavior for reports, aging, and reconciliation.
+- [ ] Build safe natural-language report support using approved report functions, never model-generated SQL.
+- [ ] Verify dashboard totals, report totals, and financial statements use consistent source data.
 
-**What you own:** AI reporting and report integration quality.
+### Screen checklist
 
-**Pages/screens:** staff assistant report responses and shared report export behavior.
+- [ ] AI report responses show date range, report meaning, loading/error state, and export/print handoff.
 
-**Features/modules:** natural-language report requests, safe use of approved report data, CSV/PDF/print export support, and checks that dashboards and reports agree.
-**PRD:** AI-15, DB-08.
+### Test and handoff checklist
 
-**Finish when:** authorized users can ask for an allowed report in plain language and receive correct, exportable results.
-
-**Help after your own tasks are done:** test data consistency across sales, reports, and financial statements.
+- [ ] Test unauthorized report requests and inconsistent/empty data conditions.
+- [ ] Approve database migration, report calculation, and export integration before merge.
 
 ## UX/UI Designer
 
-**What you own:** understandable finance and control workflows.
+### Module and feature checklist
 
-**Pages/screens:** expenses, reconciliation, stock count, reports, financial statements, permissions, and settings.
+- [ ] Design financial tables, date filters, subtotals/totals, print views, and beginner-friendly labels.
+- [ ] Design stock count and reconciliation flows that make differences clear before confirmation.
 
-**Features/modules:** report filters, financial-table layouts, print views, stock-count flow, reconciliation states, and beginner-friendly labels/help text.
+### Screen checklist
 
-**Finish when:** a new owner or bookkeeper can understand what each total, filter, and action means.
+- [ ] Review Expenses, Stock Count, Reconciliation, Ledger, Statements, Reports, Permissions, and Settings flows.
 
-**Help after your own tasks are done:** review print/mobile layouts and prioritize usability fixes.
+### Test and handoff checklist
+
+- [ ] Check that a first-time owner/bookkeeper can understand totals, filters, and warnings.
 
 ## Frontend Lead
 
-**What you own:** shared reporting presentation and visual consistency.
+### Module and feature checklist
 
-**Pages/screens:** reusable report tables, charts, date filters, print views, and financial statement layouts.
+- [ ] Provide reusable report tables, chart patterns, date range controls, export controls, and print CSS.
+- [ ] Provide mobile alternatives for wide financial tables without hiding important values.
 
-**Features/modules:** mobile-friendly tables, accessible charts, print styles, export controls, and final UI polish.
+### Screen checklist
 
-**Finish when:** reports are readable on phone, desktop, and print/PDF output.
+- [ ] Ensure printed statements/reports have title, date range, readable totals, and no clipped tables.
 
-**Help after your own tasks are done:** pair with feature owners to polish report and finance screens.
+### Test and handoff checklist
+
+- [ ] Check keyboard operation, contrast, phone layout, and browser print preview.
 
 ## Full-stack Dev 1 — Customer improvements
 
-**What you own:** customer information improvements.
+### Module and feature checklist
 
-**Pages/screens:** customer list, customer profile, and customer filters.
+- [ ] Add staff notes and customer tags using approved database changes.
+- [ ] Add tag filtering and ensure notes remain staff-only.
+- [ ] Support approved customer-related report data without exposing private information publicly.
 
-**Features/modules:** staff notes, customer tags, tag filtering, customer-related reporting support, and small customer-screen improvements.
-**PRD:** CW-04.
+### Screen checklist
 
-**Finish when:** staff can add useful notes/tags and quickly find customers by tag without exposing private data publicly.
+- [ ] **Customer Profile:** add/edit notes, add/remove tags, save feedback, permission rules, and history visibility.
+- [ ] **Customer List:** tag filter, search, no-results state, and clear active-filter indicator.
 
-**Help after your own tasks are done:** support final customer-screen polish and reporting QA.
+### Test and handoff checklist
+
+- [ ] Test notes/tags against role permissions and verify public endpoints never return them.
 
 ## Full-stack Dev 2 — Financial operations
 
-**What you own:** operational finance and stock-control tools.
+### Module and feature checklist
 
-**Pages/screens:** Expenses, Stock Count, Reconciliation, and purchasing improvement screens.
+- [ ] Build expenses with category/account, amount, payment source, receipt photo, and audit/ledger handoff.
+- [ ] Build supplier price history, suggested reorders, and supplier returns.
+- [ ] Build stock count sessions that compare system and counted quantity before creating adjustments.
+- [ ] Build bank/e-wallet CSV import, match suggestions, unmatched lists, and confirmed reconciliation results.
 
-**Features/modules:** expense tracking with receipt photos, supplier price history, suggested reorders, supplier returns, count sessions/variance, and bank/e-wallet CSV reconciliation.
-**PRD:** AC-04, AC-07, IN-08, PU-05, PU-06.
+### Screen checklist
 
-**Finish when:** staff can record an expense, count stock, reconcile payments, and act on purchasing suggestions.
+- [ ] **Expenses:** date/category filters, add form, receipt upload, total, loading/no-results/error states.
+- [ ] **Stock Count:** category/all selection, searchable count inputs, save progress, variance view, confirmation.
+- [ ] **Reconciliation:** CSV upload, account choice, matched/unmatched lists, totals, and confirm action.
+- [ ] **Purchasing extras:** supplier price history, reorder suggestion, draft-PO action, supplier return reason/result.
 
-**Help after your own tasks are done:** help polish operational reports and mobile stock-count screens.
+### Test and handoff checklist
 
-## Full-stack Dev 3 — Accounting, reports, and controls
+- [ ] Test invalid upload, duplicate reconciliation, cancelled count, and negative/invalid expense values.
+- [ ] Ask CJ to review transactions/migrations and design leads to review phone stock-count flow.
 
-**What you own:** business finance records, reporting, and access controls.
+## Full-stack Dev 3 — Accounting reports and controls
 
-**Pages/screens:** Chart of Accounts, Ledger, Manual Journal Entry, Financial Statements, Reports, Permissions, and Module Settings.
+### Module and feature checklist
 
-**Features/modules:** auto-posting, journal entries, general ledger, AP/AR aging, tax summaries, sales/staff reports, custom role permissions, and module switches.
-**PRD:** AC-01 to AC-03, AC-05, AC-06, DB-07 to DB-09, US-05, ST-06.
+- [ ] Build chart of accounts and balanced manual journal entries.
+- [ ] Auto-post sales, purchases, expenses, refunds, and released repairs to approved accounts.
+- [ ] Build ledger, AR/AP aging, tax summary, financial statements, sales reports, and staff-performance reports.
+- [ ] Build custom permissions and module toggles; owner retains every permission.
+- [ ] Protect cost/profit/accounting data from unauthorized roles.
 
-**Finish when:** accounting entries balance, reports match the underlying records, and owners can control who sees each module.
+### Screen checklist
 
-**Help after your own tasks are done:** support finance/report testing and final access-control review.
+- [ ] **Accounts/Ledger:** grouped accounts, add/edit, date range, debit/credit/running balance, balanced-entry feedback.
+- [ ] **Financial Statements:** income statement, balance sheet, cash flow, tax, aging tabs, subtotals, exports/print.
+- [ ] **Reports:** report picker, date/group filters, data table/chart, export, print, loading/no-results/error states.
+- [ ] **Permissions/Modules:** roles versus features matrix, disabled owner permissions, module switches, save confirmation.
+
+### Test and handoff checklist
+
+- [ ] Test unbalanced journal rejection, report role restrictions, aging buckets, and disabled-module API rejection.
+- [ ] Ask CJ to validate financial/database integrity and design leads to review reports/print screens.
