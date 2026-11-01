@@ -16,7 +16,7 @@ For feature details, use the [PRD](../PRD.md). This task plan explains **who own
 
 | Developer | Main responsibility | Workload |
 |---|---|---|
-| **CJ — Lead / AI** | Architecture, AI features, integration review, release support | Standard |
+| **CJ — Lead / AI / Database** | Architecture, Supabase/PostgreSQL, AI features, integration review, release support | Standard |
 | **UX/UI Designer** | User flows, wireframes, design system, screen quality checks | Reduced |
 | **Frontend Lead** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
 | **Full-stack Dev 1** | Public website and customer-facing functions | Standard |
@@ -31,7 +31,18 @@ Replace these role labels with real names when the team is ready.
 - The UX/UI Designer decides user flow and visual direction. Ask them before changing a screen flow, component style, or layout pattern.
 - The Frontend Lead owns shared UI patterns: navigation, layouts, forms, cards, tables, dialogs, themes, and responsive behavior. Ask them before changing shared UI code.
 - CJ reviews integrations, AI behavior, role access, and release readiness. Ask CJ before changing AI features or cross-module behavior.
+- CJ is the owner of the shared **Supabase/PostgreSQL database**: project setup, schema design, migrations, RLS, seed data, connection process, backup approach, and database review.
 - When your assigned work is complete, help the Frontend Lead apply approved designs and fix mobile, accessibility, or polish issues.
+
+### Database change process
+
+The database is shared by every module, so coordinate changes before writing them.
+
+1. The feature owner explains the needed table, column, index, or constraint to CJ and includes the screen/API behavior it supports.
+2. CJ creates or approves the named migration. Do not edit the shared schema directly without CJ's approval.
+3. CJ checks `business_id`, timestamps, foreign keys, indexes, constraints, RLS coverage, and seed-data impact.
+4. The feature owner builds the API, permission checks, and screen behavior using the approved database change.
+5. CJ reviews the completed feature before merge to confirm the database is safe and the feature works end-to-end.
 
 ## Phase order
 
@@ -51,6 +62,15 @@ Finish Phase 1 before beginning Phase 2. Start a later phase only when the earli
 3. Build and test the data/API and screen behavior for the feature you own.
 4. Open one pull request per small feature. Ask the owner before editing another developer's module.
 5. Get CJ's review for integrations and the relevant design lead's review for visible UI changes.
+
+### How to use the phase checklists
+
+- Each phase gives every person a **module/feature checklist** and a **screen checklist**.
+- Start with the module checklist. It explains the data and behavior that must work.
+- Then complete the screen checklist. It explains what a user must be able to see and do.
+- Tick an item only after testing it yourself. If a task depends on another module, use safe sample data until that module is ready.
+- The checklist is a guide, not permission to skip the PRD. Check the linked PRD IDs when you need full business rules.
+- Every protected action must be hidden in the UI **and** rejected by the API when the signed-in user lacks permission.
 
 ## Definition of done
 
