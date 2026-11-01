@@ -12,6 +12,14 @@
 - [ ] Build safe natural-language report support using approved report functions, never model-generated SQL.
 - [ ] Verify dashboard totals, report totals, and financial statements use consistent source data.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Accounting/reporting migrations | Shared database — no direct screen | Shared |
+| Natural-language reports | Staff assistant, Reports | New |
+| Export consistency | Reports, Financial Statements | New |
+
 ### Screen checklist
 
 - [ ] AI report responses show date range, report meaning, loading/error state, and export/print handoff.
@@ -28,6 +36,14 @@
 - [ ] Design financial tables, date filters, subtotals/totals, print views, and beginner-friendly labels.
 - [ ] Design stock count and reconciliation flows that make differences clear before confirmation.
 
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Financial report layouts | Reports, Financial Statements, Ledger | New |
+| Stock differences | Stock Count | New |
+| Payment matching | Reconciliation | New |
+
 ### Screen checklist
 
 - [ ] Review Expenses, Stock Count, Reconciliation, Ledger, Statements, Reports, Permissions, and Settings flows.
@@ -42,6 +58,14 @@
 
 - [ ] Provide reusable report tables, chart patterns, date range controls, export controls, and print CSS.
 - [ ] Provide mobile alternatives for wide financial tables without hiding important values.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Tables, charts, filters, exports | Reports, Financial Statements | New |
+| Print presentation | Reports, Financial Statements, Ledger | New |
+| Mobile finance layout | Expenses, Stock Count, Reconciliation | New |
 
 ### Screen checklist
 
@@ -58,6 +82,14 @@
 - [ ] Add staff notes and customer tags using approved database changes.
 - [ ] Add tag filtering and ensure notes remain staff-only.
 - [ ] Support approved customer-related report data without exposing private information publicly.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Customer notes and tags | Customer Profile | Expanded |
+| Tag filtering | Customers | Expanded |
+| Customer reporting support | Reports | New |
 
 ### Screen checklist
 
@@ -76,6 +108,15 @@
 - [ ] Build supplier price history, suggested reorders, and supplier returns.
 - [ ] Build stock count sessions that compare system and counted quantity before creating adjustments.
 - [ ] Build bank/e-wallet CSV import, match suggestions, unmatched lists, and confirmed reconciliation results.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Expense tracking | Expenses | New |
+| Count and variance control | Stock Count | New |
+| Bank/e-wallet matching | Reconciliation | New |
+| Supplier prices, returns, reorders | Supplier History, Suggested Reorder, Supplier Return | New |
 
 ### Screen checklist
 
@@ -98,6 +139,15 @@
 - [ ] Build ledger, AR/AP aging, tax summary, financial statements, sales reports, and staff-performance reports.
 - [ ] Build custom permissions and module toggles; owner retains every permission.
 - [ ] Protect cost/profit/accounting data from unauthorized roles.
+
+### Feature-to-screen map
+
+| Feature or module | Where it appears | Screen status |
+|---|---|---|
+| Accounts and journal entries | Chart of Accounts, Ledger, Manual Journal Entry | New |
+| Statements and aging | Financial Statements | New |
+| Operational/business reports | Reports | New |
+| Role permissions and modules | Permissions, Module Settings | New |
 
 ### Screen checklist
 
