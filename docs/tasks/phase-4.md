@@ -1,189 +1,90 @@
-# Phase 4 — Extras and polish
+# Phase 4 — Optional enhancements and polish
 
-**Goal:** features that make MSMease stand out, plus the final clean-up before handing it to JVTEL.
+**Goal:** improve reliability, accessibility, performance, and long-term value after the core system is working.
 
-This phase is **optional**. Pick tasks in the order of the table below — the polish and deployment tasks matter more than the extra features.
+This phase is optional. Do the quality, security, and deployment work before adding extra features.
 
-> **Need a live URL for the final project?** Do [P4-AI-04 Deployment](#p4-ai-04--deployment-and-handover) right after Phase 1 instead of waiting for this phase.
+| Developer | Main Phase 4 work |
+|---|---|
+| CJ — Lead / AI | AI enhancements, deployment, handover, safety review |
+| UX/UI Designer | Accessibility/usability review and design QA |
+| Frontend Lead | PWA/offline POS, performance, accessibility, polish |
+| Full-stack Dev 1 | Loyalty and customer experience improvements |
+| Full-stack Dev 2 | Notifications and inventory/branch support |
+| Full-stack Dev 3 | Multi-branch, batch/expiry, accounting/security review |
 
-## Overview
+## CJ — Lead / AI
 
-| Priority | Person | Task |
-|----------|--------|------|
-| 1 | FS-AI | P4-AI-04 Deployment and handover |
-| 1 | BE-1 + BE-2 | P4-BE1-01 / P4-BE2-01 Security review |
-| 1 | FE-1 | P4-FE1-01 Accessibility review |
-| 1 | FE-2 | P4-FE2-01 Performance review |
-| 2 | FS-AI | P4-AI-01 Reorder forecasting · P4-AI-02 Smart repair quotes · P4-AI-03 Anomaly alerts |
-| 2 | FE-3 | P4-FE3-01 Installable app (PWA) and offline POS |
-| 2 | BE-2 + FE-1 | P4-BE2-02 / P4-FE1-02 SMS & email notifications |
-| 3 | BE-2 + FE-1 | P4-BE2-03 / P4-FE1-03 Loyalty points |
-| 3 | BE-1 + FE-2 | P4-BE1-02 / P4-FE2-02 Multi-branch, transfers, batch & expiry |
+**What you own:** advanced AI features and release handover.
 
----
+**Pages/screens:** dashboard AI alerts/reorder suggestions and repair quote suggestions.
 
-## FS-AI — Fullstack + AI
+**Features/modules:** reorder forecasting, smart repair quotes, anomaly alerts, AI safety review, deployment, and staff handover guide.
+**PRD:** AI-16.
 
-### P4-AI-01 · Reorder forecasting
+**Finish when:** AI suggestions are clearly labeled as suggestions, use approved business data, and the deployed system has a handover guide.
 
-**PRD:** AI-16 · **Files:** `public/api/ai/forecast.php` (new), dashboard widget (with FE-3)
+**Help after your own tasks are done:** lead release testing and final integration fixes.
 
-- [ ] For each product, compute average daily sales over the last 30 / 90 days with SQL (no AI needed for the math).
-- [ ] Days of stock left = `stock_qty / average daily sales`. Flag items with less than 14 days left.
-- [ ] Use Gemini only to **explain** the list in plain words ("iPhone 15 will run out in about 6 days — order 4 more").
-- [ ] "Create draft PO" button uses P3-BE2-04.
+## UX/UI Designer
 
-**Done when:** the dashboard shows a "Reorder soon" list with reasons.
+**What you own:** final usability and accessibility review.
 
-### P4-AI-02 · Smart repair quotes
+**Pages/screens:** all public pages and the most-used ERP screens.
 
-**PRD:** AI-16 · **Files:** `public/api/ai/assistant.php`
+**Features/modules:** keyboard-flow review, readable contrast, labels, useful image text, design QA, and a prioritized polish list.
 
-- [ ] Given device + problem, look up past jobs with similar device/problem (SQL `ILIKE`) and their final price and parts.
-- [ ] Gemini suggests an estimate range based **only** on those past jobs. Show it as a suggestion the technician can accept or change.
+**Finish when:** the team has reviewed the major journeys with keyboard and phone use and fixed the highest-impact issues.
 
-**Done when:** intake shows "Similar past repairs: ₱1,500–₱2,000".
+**Help after your own tasks are done:** approve final visuals before handover.
 
-### P4-AI-03 · Anomaly alerts
+## Frontend Lead
 
-**PRD:** AI-16 · **Files:** `public/api/ai/alerts.php` (new)
+**What you own:** frontend quality and offline experience.
 
-- [ ] Simple rules first (no AI): many voids by one user in a day, stock adjustments bigger than X, sales at a price below cost, end-of-day cash difference above ₱500.
-- [ ] Show alerts on the owner's dashboard. Gemini can write the short summary.
+**Pages/screens:** installable app experience, offline POS, and all shared UI.
 
-**Done when:** voiding 3 sales in a day creates an alert for the owner.
+**Features/modules:** PWA setup, offline POS with clear pending status, responsive/performance fixes, accessibility fixes, and final frontend quality review.
 
-### P4-AI-04 · Deployment and handover
+**Finish when:** the ERP can be installed, offline sales are clearly marked until synced, and the main screens are fast and accessible.
 
-**Files:** `docs/DEPLOYMENT.md` (new), `README.md`
+**Help after your own tasks are done:** coordinate team fixes for final design polish.
 
-- [ ] Choose hosting that supports PHP 8.1 with `pdo_pgsql` and `curl` (e.g. a free PHP host or a small VPS). Point the web root to `public/`.
-- [ ] Production `.env`: `APP_ENV=production`, `APP_DEBUG=false`, new strong owner password, new Gemini key.
-- [ ] HTTPS on, and set the session cookie `secure` flag in production.
-- [ ] Write `docs/DEPLOYMENT.md` with every step, so someone else can repeat it.
-- [ ] Short user guide for JVTEL staff (how to sell, add stock, create a repair job) — screenshots help.
+## Full-stack Dev 1 — Loyalty and customer experience
 
-**Done when:** the live site works on a phone over mobile data and the guide is in the repo.
+**What you own:** repeat-customer improvements.
 
----
+**Pages/screens:** customer profile, POS loyalty controls, and customer notification-facing flows.
 
-## BE-1 — Backend
+**Features/modules:** loyalty points, points history, redemption support, and customer experience improvements.
+**PRD:** CW-05.
 
-### P4-BE1-01 · Security review (with BE-2)
+**Finish when:** a customer can earn points from a sale and use them later according to the approved rules.
 
-**PRD:** §8 Security
+**Help after your own tasks are done:** help test customer journeys and apply final UI fixes.
 
-Split the API files between BE-1 and BE-2 and check each one against this list:
-- [ ] Every query uses prepared statements and filters by `business_id`.
-- [ ] Every staff endpoint has the right `requireRole` / `requirePermission`.
-- [ ] Every POST/PUT/DELETE by staff calls `Auth::checkCsrf()`.
-- [ ] Public endpoints never return cost, profit, customer contact info, or internal notes.
-- [ ] Try it yourself: change an `id` in the URL to another business's record, call staff endpoints while signed out, send wrong types (`"qty": "abc"`).
-- [ ] Rate limits exist on every public POST (chatbot, inquiries, testimonials, warranty lookup).
+## Full-stack Dev 2 — Notifications and inventory improvements
 
-**Done when:** every endpoint is checked off in a table in the PR description.
+**What you own:** staff/customer notifications and inventory support.
 
-### P4-BE1-02 · Multi-branch, transfers, batch & expiry
+**Pages/screens:** notification settings, branch-related inventory screens, and performance-sensitive inventory/POS areas.
 
-**PRD:** IN-09 · **Files:** `database/migrations/p4_branches.sql`, `inventory.php`, `sales.php`
+**Features/modules:** SMS/email notifications, notification preferences, supplier/branch support, and inventory performance improvements.
+**PRD:** RP-07, ST-08, IN-09.
 
-- [ ] `branches` table and a `branch_stock` table (product_id, branch_id, qty). Each user has a default branch.
-- [ ] Transfers between branches (stock movement reason `transfer`, one row out, one row in).
-- [ ] Batch / expiry fields for products that need them (turned on with a module toggle — JVTEL doesn't need it, other MSMEs might).
+**Finish when:** approved repair notifications can be sent and inventory screens remain usable with larger product lists.
 
-**Done when:** stock can be moved from branch A to B and each branch's POS sells only its own stock.
+**Help after your own tasks are done:** help test notification and inventory workflows.
 
----
+## Full-stack Dev 3 — Multi-branch and final controls
 
-## BE-2 — Backend
+**What you own:** reusable business controls and operations hardening.
 
-### P4-BE2-01 · Security review (with BE-1)
+**Pages/screens:** branch switcher, stock transfer screens, and batch/expiry controls when enabled.
 
-See [P4-BE1-01](#p4-be1-01--security-review-with-be-2) — same checklist, the other half of the files.
+**Features/modules:** multi-branch stock, transfers, optional batch/expiry tracking, accounting-related final checks, and security review support.
+**PRD:** IN-09.
 
-### P4-BE2-02 · SMS and email notifications
+**Finish when:** branch stock stays separate, transfers are recorded correctly, optional features can be turned on safely, and the assigned security checks pass.
 
-**PRD:** RP-07, ST-08 · **Files:** `src/Notify.php` (new)
-
-- [ ] Pick an SMS provider that works in the Philippines (e.g. Semaphore) and send a message when a repair becomes `ready`.
-- [ ] Email with PHP `mail()` or the provider's API as a fallback.
-- [ ] Settings for which events send notifications. Log every message sent.
-- [ ] Keep API keys in `.env`.
-
-**Done when:** marking a job "Ready" sends an SMS to the customer's phone.
-
-### P4-BE2-03 · Loyalty points
-
-**PRD:** CW-05
-
-- [ ] Points earned per ₱ spent (setting), stored per customer with a history table.
-- [ ] Redeem points as a discount in the POS (counts as a payment method `points` or as a discount — agree with FE-3).
-
-**Done when:** a customer earns points on a sale and can use them on the next one.
-
----
-
-## FE-1 — Frontend
-
-### P4-FE1-01 · Accessibility review
-
-**PRD:** §8 Accessibility
-
-- [ ] Run Lighthouse (Chrome DevTools) on every public page and the main admin pages; fix everything below 90 in Accessibility.
-- [ ] Use the whole site with **keyboard only** (Tab, Enter, Esc) — dialogs, menus and the chat must all work.
-- [ ] Check color contrast in both themes.
-- [ ] Every image has a useful `alt`, every input has a label.
-
-**Done when:** Lighthouse Accessibility ≥ 90 on every page.
-
-### P4-FE1-02 · Notification settings page
-
-**PRD:** ST-08
-
-- [ ] Toggles for which events send SMS/email, test-send button, and a list of recent messages.
-
-### P4-FE1-03 · Loyalty in customer profile
-
-**PRD:** CW-05
-
-- [ ] Show points balance and history on the customer profile.
-
----
-
-## FE-2 — Frontend
-
-### P4-FE2-01 · Performance review
-
-**PRD:** §8 Performance
-
-- [ ] Compress images (WebP, max ~200 KB), add `loading="lazy"` to images below the fold, set `width` / `height` to avoid layout jumps.
-- [ ] Lighthouse Performance ≥ 80 on mobile for Home and Products.
-- [ ] Check the Products page with 200+ products still feels fast (add pagination to the API with BE-1 if needed).
-
-**Done when:** Home loads in under 3 seconds on "Fast 4G" throttling.
-
-### P4-FE2-02 · Branch features in the admin
-
-**PRD:** IN-09
-
-- [ ] Branch switcher in the topbar (owner/manager), branch column in inventory, transfer form.
-
----
-
-## FE-3 — Frontend
-
-### P4-FE3-01 · Installable app (PWA) and offline POS
-
-**Files:** `public/manifest.json`, `public/service-worker.js`, `public/assets/js/admin/pos.js`
-
-- [ ] `manifest.json` with name, icons and colors so staff can "Add to Home Screen".
-- [ ] A service worker that caches the admin pages, CSS and JS.
-- [ ] Offline POS: if the network is down, save the sale in IndexedDB with a "pending" badge, and send it when back online. **Show clearly** that it is pending — stock is only confirmed when the server accepts it.
-
-**Done when:** the POS opens with Wi-Fi off, saves a sale, and syncs it when Wi-Fi is back.
-
-### P4-FE3-02 · Loyalty in the POS
-
-**PRD:** CW-05
-
-- [ ] Show the customer's points in the cart and a "Use points" button.
+**Help after your own tasks are done:** support deployment testing and final bug fixes.
