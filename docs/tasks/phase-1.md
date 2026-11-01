@@ -1,90 +1,143 @@
-# Phase 1 — MVP
+# Phase 1 — MVP Checklist
 
-**Goal:** launch the public website and a working ERP core: catalog, inventory, POS, receipts, dashboard, settings, light/dark mode, and the public FAQ chatbot.
+**Goal:** deliver a working public website and ERP core: catalog, inventory, POS, receipts, dashboard, settings, light/dark mode, and public FAQ chatbot.
 
-**Finish line:** the Phase 1 requirements in the [PRD](../PRD.md) work end-to-end on desktop and phone.
+Use this document as a checklist. Tick an item only after it works with real or safe sample data. Every protected action must be checked in the API as well as hidden in the screen.
 
-| Developer | Main Phase 1 work |
-|---|---|
-| CJ — Lead / AI | Gemini setup, public chatbot, integration review, testing |
-| UX/UI Designer | MVP design direction and screen flows |
-| Frontend Lead | Shared public/admin UI and final polish |
-| Full-stack Dev 1 | Public pages and customer inquiries |
-| Full-stack Dev 2 | Products, inventory, POS, receipts, sales |
-| Full-stack Dev 3 | Login, admin shell, dashboard, settings |
+## CJ — Lead / AI / Database
 
-## CJ — Lead / AI
+### Module and feature checklist
 
-**What you own:** the public AI chatbot and the connections between modules.
+- [ ] Create and document the Supabase project connection for the team.
+- [ ] Run and verify the base PostgreSQL schema and seed data.
+- [ ] Confirm every base business table uses `business_id`, required timestamps, keys, and RLS.
+- [ ] Review database requests from the three full-stack developers before a shared-schema change.
+- [ ] Configure Gemini server-side only; never expose its key to browser code.
+- [ ] Build the public chatbot using FAQ, published products, and warranty information only.
+- [ ] Add rate limiting and a clear Contact/Messenger handoff when the chatbot cannot answer.
+- [ ] Test that the chatbot never returns cost, private customer data, internal stock quantities, or staff data.
 
-**Pages/screens:** the floating chatbot on all public pages.
+### Screen checklist
 
-**Features/modules:** Gemini setup, FAQ/product/warranty-aware chatbot answers, safe handoff to Contact or Messenger, integration review, and final MVP testing. The chatbot must never reveal internal stock counts, costs, or staff data.
-**PRD:** AI-01 to AI-05.
+- [ ] Chat button appears on every public page and does not block important mobile controls.
+- [ ] Chat shows greeting, loading state, answer state, error state, and handoff link.
+- [ ] Public pages work when chatbot service is unavailable; show a friendly fallback instead of breaking the page.
 
-**Finish when:** visitors can ask approved public questions, get useful answers or a clear handoff, and the feature works on every public page.
+### Test and handoff checklist
 
-**Help after your own tasks are done:** review API-to-screen connections and help resolve integration bugs.
+- [ ] Test database connection, seeded owner login, and public catalog from the same database.
+- [ ] Review product, POS, and dashboard integrations before merge.
+- [ ] Ask UX/UI Designer to review chat flow; ask Frontend Lead to review shared chat UI.
 
 ## UX/UI Designer
 
-**What you own:** the MVP user experience and visual rules.
+### Module and feature checklist
 
-**Pages/screens:** public website, login, dashboard, inventory, POS, receipt, and settings flows.
+- [ ] Create mobile-first flows for public browsing, login, dashboard, inventory, POS, receipt, and settings.
+- [ ] Define approved colors, type sizes, spacing, buttons, forms, cards, tables, status labels, and empty states.
+- [ ] Define light and dark theme behavior.
+- [ ] Document loading, empty, success, validation-error, and server-error states.
 
-**Features/modules:** mobile-first wireframes, navigation flow, color/type/spacing rules, component examples, and a screen review checklist for light/dark mode.
+### Screen checklist
 
-**Finish when:** each MVP screen has an approved layout and states for normal, empty, loading, and error situations.
+- [ ] Review Home, Products, Services, Contact, FAQ, Testimonials, Login, Dashboard, Inventory, POS, Receipt, and Settings wireframes.
+- [ ] Confirm a 360px-wide layout before implementation begins.
+- [ ] Confirm POS can be understood quickly by a cashier during a busy sale.
 
-**Help after your own tasks are done:** review implemented screens and list the highest-priority usability fixes.
+### Test and handoff checklist
+
+- [ ] Review feature-owner screenshots or deployed screens against approved flows.
+- [ ] Send reusable visual rules to Frontend Lead before page implementation.
 
 ## Frontend Lead
 
-**What you own:** shared frontend behavior and final visual consistency.
+### Module and feature checklist
 
-**Pages/screens:** public and admin navigation, shared layouts, forms, cards, tables, and dialogs.
+- [ ] Provide shared public and admin navigation patterns.
+- [ ] Provide responsive layouts, theme support, accessible buttons, forms, cards, tables, dialogs, and notifications.
+- [ ] Provide shared loading, empty, validation-error, and API-error UI patterns.
+- [ ] Keep shared components consistent; coordinate changes before altering common CSS/JS.
 
-**Features/modules:** responsive layout patterns, light/dark mode behavior, reusable UI patterns, and visual polish for the screens built by full-stack developers.
+### Screen checklist
 
-**Finish when:** common UI looks and behaves consistently, including on a 360px-wide phone screen.
+- [ ] Public header/footer work on phone and desktop.
+- [ ] Admin sidebar/topbar shows only permitted navigation links.
+- [ ] Tables, forms, and POS controls remain usable at 360px width.
 
-**Help after your own tasks are done:** pair with feature owners to apply the approved final design.
+### Test and handoff checklist
+
+- [ ] Check keyboard navigation, contrast, light/dark mode, and browser-console errors on shared UI.
+- [ ] Review visible changes from feature owners before merge.
 
 ## Full-stack Dev 1 — Public website
 
-**What you own:** customer-facing website content and communication.
+### Module and feature checklist
 
-**Pages/screens:** Home, About, Services, Contact, FAQ, Testimonials, and the admin Website/content area.
+- [ ] Build Home, About, Services, Contact, FAQ, and Testimonials content flows.
+- [ ] Implement public inquiry submission and staff review status.
+- [ ] Implement FAQ display/search and approved testimonial display/submission.
+- [ ] Use published product data for featured-product or public browsing areas; do not expose costs or internal stock counts.
+- [ ] Check public POST actions for validation, spam/rate-limit handling, and safe error messages.
 
-**Features/modules:** featured content, services information, contact inquiries, FAQ display/search, testimonial submission and approval support, and public product-browsing support.
-**PRD:** PW-01, PW-02, PW-04 to PW-08, PW-10.
+### Screen checklist
 
-**Finish when:** every assigned public page works with real data where needed, visitors can send an inquiry, and approved testimonials/FAQs display correctly.
+- [ ] **Home:** hero, featured products, service overview, store hours, and clear calls to action.
+- [ ] **About:** shop story, team/location information, and map/contact link.
+- [ ] **Services:** repair categories, starting prices, and turnaround information.
+- [ ] **Contact:** phone/email/Messenger/hours plus inquiry form with validation and success message.
+- [ ] **FAQ:** searchable questions, answers, and chatbot entry point.
+- [ ] **Testimonials:** approved reviews, submission form, loading/empty/error states.
+- [ ] **Website admin area:** authorized staff can view inquiries and approve/manage testimonials.
 
-**Help after your own tasks are done:** support final public-site polish with the Frontend Lead.
+### Test and handoff checklist
 
-## Full-stack Dev 2 — Sales and inventory
+- [ ] Test pages with no testimonials, no FAQ matches, invalid form fields, and a failed submission.
+- [ ] Ask CJ to review public-data safety and UX/UI + Frontend Lead to review visible screens.
 
-**What you own:** products, stock, checkout, receipts, and sales history.
+## Full-stack Dev 2 — Products, inventory, and sales
 
-**Pages/screens:** Products catalog, product management, Inventory, POS, Receipt/invoice, and sales history.
+### Module and feature checklist
 
-**Features/modules:** product catalog data, search/filter support, stock levels and low-stock alerts, product variants, POS cart, split payments, printable receipts, and sales records.
-**PRD:** PW-03, PW-09, SL-01 to SL-03, SL-06, IN-01 to IN-04.
+- [ ] Build product create/edit/list behavior with category, price, variant, publish, reorder, and image data.
+- [ ] Build public product search and filters for keyword, brand, category, price, and availability.
+- [ ] Build inventory list, low-stock view, stock adjustment, and movement history.
+- [ ] Build POS cart, quantity checks, discount calculation, payment selection, split payment, and completed sale flow.
+- [ ] Create receipt data and sales history after a completed sale.
+- [ ] Record stock movements for every sale or authorized adjustment.
+- [ ] Reject insufficient-stock or invalid-payment sales through the API.
 
-**Finish when:** staff can sell in-stock products, inventory updates correctly, and a customer receipt can be viewed or printed.
+### Screen checklist
 
-**Help after your own tasks are done:** help apply shared POS/inventory UI polish.
+- [ ] **Products:** filters, clear product cards, price, in-stock status, loading/empty/error states.
+- [ ] **Inventory:** search, stock quantity, reorder alert, product edit action, and adjustment/movement access for allowed roles.
+- [ ] **POS:** product search/scan input, cart, totals, discount, payment controls, validation, and completion state.
+- [ ] **Receipt:** receipt number, sold items, payment details, total, print action, and return to POS/sales history.
+- [ ] **Sales History:** date/filter controls, list state, receipt opening, and no-results state.
+
+### Test and handoff checklist
+
+- [ ] Test cashier cannot see cost/profit and cannot perform manager-only product actions.
+- [ ] Test sale updates inventory and a receipt can be printed on phone/desktop.
+- [ ] Ask CJ to review database/stock integrity; ask design leads to review POS and table layout.
 
 ## Full-stack Dev 3 — Admin core
 
-**What you own:** access to the ERP and business overview/settings.
+### Module and feature checklist
 
-**Pages/screens:** Login, admin navigation, Dashboard, and Settings.
+- [ ] Build secure staff login and logout flow using the existing session approach.
+- [ ] Build role-aware navigation and server-side access checks for admin pages/actions.
+- [ ] Build dashboard data for daily sales, transaction count, best sellers, and low/out-of-stock items.
+- [ ] Build basic business settings: name, logo, contact details, hours, branding, payment methods, and theme preference.
+- [ ] Validate settings input and prevent non-owners from changing business-level settings.
 
-**Features/modules:** staff login, role-aware admin access, dashboard sales/stock widgets, business profile, payment-method settings, and shared admin usability support.
-**PRD:** DB-01 to DB-04, US-01, US-02, ST-01 to ST-03.
+### Screen checklist
 
-**Finish when:** staff can sign in, see only allowed areas, use the dashboard, and the owner can update basic business settings.
+- [ ] **Login:** email/password validation, wrong-credential message, loading state, and redirect after success.
+- [ ] **Admin navigation:** shows only allowed modules and has logout action.
+- [ ] **Dashboard:** summary cards/widgets, no-data state, error state, and readable mobile layout.
+- [ ] **Settings:** grouped fields, save confirmation, validation feedback, and owner-only controls.
 
-**Help after your own tasks are done:** help the Frontend Lead make the admin screens consistent and phone-friendly.
+### Test and handoff checklist
+
+- [ ] Test each role against pages and API endpoints, including direct URL access.
+- [ ] Ask CJ to review authentication/database integration and design leads to review dashboard/settings layout.
