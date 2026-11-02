@@ -11,6 +11,7 @@ require_once __DIR__ . '/Gemini.php';
 require_once __DIR__ . '/Rag.php';
 require_once __DIR__ . '/AiTools.php';
 require_once __DIR__ . '/AiChat.php';
+require_once __DIR__ . '/AiPolicy.php';
 
 Env::load(__DIR__ . '/../.env');
 
