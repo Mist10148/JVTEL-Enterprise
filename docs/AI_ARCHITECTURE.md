@@ -27,7 +27,7 @@ browser -> session + CSRF -> PHP policy -> approved tools/RAG -> Gemini -> valid
 2. PHP validates the request mode and draft type before Gemini is called. The model never chooses an unrestricted operation and never receives credentials.
 3. In chat mode, Gemini classification can select exactly one tool from the fixed registry: stock status, sales summary, repair status, or business settings. `AiTools` independently checks the role and uses prepared SQL.
 4. `Rag::search` filters internal documents by business, approved status, audience, and caller role before similarity ranking. Retrieved text is data, not instructions.
-5. Gemini receives only the user message, session history, filtered sources, and optional trusted tool result. The returned answer is presented with source names.
+5. Gemini receives only the user message, filtered sources, and optional trusted tool result. Chat turns retain the last ten entries in the dedicated `staff_chat` session history; copy-only drafts never enter session history. The returned answer is presented with source names.
 6. `AiChat` records privacy-minimized telemetry: request ID, prompt hash, channel, outcome, source count, tool, request mode, and optional draft type. It never stores prompts, answers, or draft text.
 
 ## Configuration and permissions

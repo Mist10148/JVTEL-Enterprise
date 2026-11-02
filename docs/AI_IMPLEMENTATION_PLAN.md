@@ -29,3 +29,9 @@
 ## Release gates
 
 Before release, run the PHP safety tests, RAG chunk test, and deployment schema verification. Manually test all roles, disabled configuration, CSRF rejection, each draft type, citations, unavailable-model fallback, light/dark mode, and a 360px-wide workspace. No request may write business data.
+
+## Dedicated phase completion
+
+The dedicated AI phase is complete once migration `003_ai_staff_controls.sql` is applied and the release gates pass. The reusable widget remains intentionally unmounted from placeholder admin pages; their owners must call `mountAssistantWidget()` only after their protected page calls `requireUser()` and loads `base.css`, `admin.css`, and `ai.css`.
+
+To verify a configured development environment, apply migrations in filename order, run `database/verify_schema.sql`, then authenticate with the seeded owner account. Check settings read/update and restore the original values, one staff chat lookup, all four copy-only drafts, disabled-assistant rejection, public stock privacy, and privacy-safe `ai_audit_events` metadata. Never export prompts, answers, API keys, or customer data during this check.

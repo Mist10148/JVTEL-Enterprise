@@ -6,13 +6,13 @@
 
 ### Module and feature checklist
 
-- [ ] Keep Gemini and all credentials server-side; document architecture and future action boundaries.
-- [ ] Add business AI controls for assistant enablement, tone, and language without allowing configuration to expand data access.
-- [ ] Build chat mode with role-safe RAG retrieval and the fixed prepared-query tool registry.
-- [ ] Build copy-only drafts for customer replies, quotes, supplier emails, and product descriptions.
-- [ ] Record privacy-minimized AI request metadata and maintain evaluation cases.
-- [ ] Provide a protected AI workspace and reusable floating-widget module for later admin pages.
-- [ ] Test role isolation, prompt injection, disabled state, citations, rate limits, and no-write behavior.
+- [x] Keep Gemini and all credentials server-side; document architecture and future action boundaries.
+- [x] Add business AI controls for assistant enablement, tone, and language without allowing configuration to expand data access.
+- [x] Build chat mode with role-safe RAG retrieval and the fixed prepared-query tool registry.
+- [x] Build copy-only drafts for customer replies, quotes, supplier emails, and product descriptions.
+- [x] Record privacy-minimized AI request metadata and maintain evaluation cases.
+- [x] Provide a protected AI workspace and reusable floating-widget module for later admin pages.
+- [x] Test role isolation, prompt injection, disabled state, citations, rate limits, and no-write behavior.
 
 ### Feature-to-screen map
 
@@ -28,3 +28,7 @@
 - Do not create quotes, POs, reports, or forecasts through AI until their owning modules expose validated endpoints.
 - Give future admin-page owners the reusable launcher module and mount instructions; they retain ownership of their pages.
 - Any write-capable AI proposal requires CJ approval plus the underlying feature owner’s API and audit review.
+
+## Completion record
+
+Completed with local PHP/JS safety tests and a development Supabase/Gemini smoke check. Keep actions, reports, forecasts, and recommendations deferred until their dependencies are implemented and reviewed.
