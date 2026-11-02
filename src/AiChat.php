@@ -44,14 +44,25 @@ class AiChat
         $_SESSION[$key] = array_slice($history, -10);
     }
 
-    public static function record($db, $businessId, $userId, $channel, $outcome, $message, $sourceCount, $tool = null)
+    public static function record(
+        $db,
+        $businessId,
+        $userId,
+        $channel,
+        $outcome,
+        $message,
+        $sourceCount,
+        $tool = null,
+        $requestMode = 'chat',
+        $draftType = null
+    )
     {
         $requestId = self::uuid();
         $clientHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . '|' . env('SESSION_NAME', 'msmease'));
         $stmt = $db->prepare(
             'INSERT INTO ai_audit_events
-                (business_id, user_id, channel, outcome, request_id, prompt_hash, client_hash, retrieval_count, tool_name)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                (business_id, user_id, channel, outcome, request_id, prompt_hash, client_hash, retrieval_count, tool_name, request_mode, draft_type)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $businessId,
@@ -63,6 +74,8 @@ class AiChat
             $clientHash,
             $sourceCount,
             $tool,
+            $requestMode,
+            $draftType,
         ]);
 
         return $requestId;
