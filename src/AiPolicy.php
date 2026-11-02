@@ -61,6 +61,11 @@ class AiPolicy
         return $draftType;
     }
 
+    public static function remembersConversation($mode)
+    {
+        return self::validateMode($mode) === 'chat';
+    }
+
     public static function staffInstruction($config)
     {
         return 'You are a read-only ERP assistant. Use only trusted application context. '

@@ -54,7 +54,7 @@ try {
             $toolResult
         );
     }
-    if ($mode === 'chat') {
+    if (AiPolicy::remembersConversation($mode)) {
         // Draft prompts can contain sensitive details and must stay copy-only.
         AiChat::addHistory('staff_chat', $message, $answer);
     }
