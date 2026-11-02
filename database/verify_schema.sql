@@ -8,11 +8,11 @@ with expected_tables(table_name) as (
         ('testimonials'), ('faqs'), ('inquiries'), ('settings'), ('audit_log'),
         ('rag_documents'), ('rag_chunks'), ('ai_audit_events')
 )
-select table_name, case when c.column_name is null then 'missing business_id' else 'ok' end as tenant_column
+select e.table_name, case when c.column_name is null then 'missing business_id' else 'ok' end as tenant_column
 from expected_tables e
 left join information_schema.columns c
     on c.table_schema = 'public' and c.table_name = e.table_name and c.column_name = 'business_id'
-order by table_name;
+order by e.table_name;
 
 select tablename, rowsecurity as rls_enabled
 from pg_tables
