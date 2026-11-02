@@ -4,7 +4,7 @@ MSMease has two server-side Gemini experiences. The browser never receives Gemin
 
 ## Public assistant
 
-`POST /api/ai/chatbot.php` accepts a message and returns `answer`, `sources`, `handoff`, and `request_id`. PHP builds context from published FAQs and products only, with stock reduced to an in-stock/out-of-stock label. Approved public knowledge documents may supplement that context.
+`POST /api/ai/chatbot.php` accepts a message and returns `answer`, `sources`, `handoff`, and `request_id`. PHP builds context from published FAQs and products only, including product warranty days and stock reduced to an in-stock/out-of-stock label.
 
 The prompt instructs Gemini to answer only from trusted context, refuse private or unavailable requests, and direct visitors to Messenger or Contact when it cannot answer. PHP keeps the last ten turns in the session and enforces 20 messages per ten minutes per session plus an anonymous hashed-IP backstop.
 

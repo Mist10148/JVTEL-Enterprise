@@ -18,7 +18,7 @@ Text is normalized then chunked at 1,200 characters with 200 characters of overl
 
 ## Retrieval and safety
 
-Search embeds the question, filters by business, document state, audience, and staff role before similarity ranking, then returns up to six chunks at the configured minimum similarity. Public requests can only reach public documents and the allowlisted FAQ/product context. Internal requests can only reach documents assigned to the caller’s role.
+Search embeds the question, filters by business, document state, audience, and staff role before similarity ranking, then returns up to six chunks at the configured minimum similarity. In this release, owner uploads are internal-only and can only reach documents assigned to the caller’s role. The public chatbot uses the allowlisted FAQ/product/warranty context directly.
 
 Live ERP data is deliberately not embedded because it becomes stale. The staff assistant uses role-checked prepared queries for approved live lookups. Retrieved text is treated as data, not instructions; system rules win over any uploaded or user-provided prompt.
 

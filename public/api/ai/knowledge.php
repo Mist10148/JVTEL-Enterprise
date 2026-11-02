@@ -59,10 +59,10 @@ function uploadDocument($db, $businessId, $user)
     if (!in_array($audience, ['public', 'internal'], true)) {
         Response::error('Unknown knowledge audience');
     }
-    $roles = parseRoles($_POST['allowed_roles'] ?? '');
     if ($audience === 'public') {
-        $roles = [];
+        Response::error('Public chatbot context is managed through published FAQs and products');
     }
+    $roles = parseRoles($_POST['allowed_roles'] ?? '');
 
     $checksum = hash_file('sha256', $file['tmp_name']);
     $path = $businessId . '/' . bin2hex(random_bytes(16)) . '.' . $extension;

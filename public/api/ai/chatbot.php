@@ -24,8 +24,7 @@ AiChat::enforceRateLimit(
 $context = publicContext($db, $businessId);
 
 try {
-    $sources = Rag::search($db, $businessId, $message, 'public');
-    $sources = array_merge($sources, $context['sources']);
+    $sources = $context['sources'];
     $answer = Gemini::answer(
         'You are the public JVTEL Enterprise assistant. Answer only from trusted application context. '
         . 'Never reveal cost prices, staff information, customer data, or exact stock counts. '
