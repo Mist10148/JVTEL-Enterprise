@@ -5,14 +5,7 @@ class AiTools
     public static function execute($db, $businessId, $user, $tool, $query)
     {
         $role = $user['role'];
-        $allowed = [
-            'stock_status' => ['owner', 'manager', 'cashier', 'technician'],
-            'sales_summary' => ['owner', 'manager', 'bookkeeper'],
-            'repair_status' => ['owner', 'manager', 'technician'],
-            'business_settings' => ['owner', 'manager', 'cashier', 'technician', 'bookkeeper'],
-        ];
-
-        if (!isset($allowed[$tool]) || !in_array($role, $allowed[$tool], true)) {
+        if (!self::isAllowedForRole($tool, $role)) {
             return null;
         }
 
@@ -30,6 +23,18 @@ class AiTools
         }
 
         return null;
+    }
+
+    public static function isAllowedForRole($tool, $role)
+    {
+        $allowed = [
+            'stock_status' => ['owner', 'manager', 'cashier', 'technician'],
+            'sales_summary' => ['owner', 'manager', 'bookkeeper'],
+            'repair_status' => ['owner', 'manager', 'technician'],
+            'business_settings' => ['owner', 'manager', 'cashier', 'technician', 'bookkeeper'],
+        ];
+
+        return isset($allowed[$tool]) && in_array($role, $allowed[$tool], true);
     }
 
     private static function stockStatus($db, $businessId, $role, $query)
