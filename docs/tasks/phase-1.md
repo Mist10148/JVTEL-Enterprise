@@ -8,8 +8,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 ### Module and feature checklist
 
-- [ ] Create and document the Supabase project connection for the team.
-- [ ] Run and verify the base PostgreSQL schema and seed data.
+- [x] Create and document the Supabase project connection for the team.
+- [x] Run and verify the base PostgreSQL schema and seed data.
 - [ ] Confirm every base business table uses `business_id`, required timestamps, keys, and RLS.
 - [ ] Review database requests from the three full-stack developers before a shared-schema change.
 - [ ] Configure Gemini server-side only; never expose its key to browser code.
