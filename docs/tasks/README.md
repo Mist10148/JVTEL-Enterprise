@@ -6,6 +6,7 @@ This folder explains the work for our six-person team. Read this file first, the
 |---|---|
 | [phase-1.md](phase-1.md) | MVP: public site, catalog, inventory, POS, dashboard, and public AI chatbot |
 | [phase-2.md](phase-2.md) | Repairs, customers, warranty, purchasing, audit log, and staff AI assistant |
+| [phase-ai.md](phase-ai.md) | CJ-only AI architecture, safe staff integration, and reusable assistant workspace |
 | [phase-3.md](phase-3.md) | Accounting, reports, stock counts, permissions, and controls |
 | [phase-4.md](phase-4.md) | Optional enhancements, polish, and handover |
 | [CODING_GUIDE.md](CODING_GUIDE.md) | Coding rules for the whole team |
@@ -50,6 +51,7 @@ The database is shared by every module, so coordinate changes before writing the
 |---|---|---|
 | **1 — MVP** | A complete public website and a working ERP core | 3 weeks |
 | **2 — Operations** | Repair-shop workflows and staff tools | 2–3 weeks |
+| **AI — Dedicated architecture** | CJ-only safe AI integration after Phase 2 | 1–2 weeks |
 | **3 — Finance and controls** | Accounting, reporting, and business controls | 2 weeks |
 | **4 — Optional polish** | Enhancements, quality work, and deployment | Optional |
 

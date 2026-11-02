@@ -217,6 +217,7 @@ Roles are enforced on the server in every API endpoint, and the AI assistant onl
 |-------|-------|--------|
 | 1 — MVP | Public website (all pages), catalog, basic inventory, POS, receipts, dashboard, basic settings, light/dark mode, public FAQ chatbot | 🚧 In progress |
 | 2 | Repairs & tracker, warranty, customers, purchasing, roles & audit log, staff AI assistant | ⏳ Planned |
+| AI — Dedicated architecture | CJ-only staff AI integration, safe drafting, configuration, evaluations, and reusable workspace | ⏳ Planned |
 | 3 | Accounting, reconciliation, financial statements, full settings | ⏳ Planned |
 | 4 | AI forecasting, multi-branch, offline POS (PWA), SMS notifications | ⏳ Planned |
 
@@ -232,6 +233,7 @@ Roles are enforced on the server in every API endpoint, and the AI assistant onl
 - [Product Requirements Document](docs/PRD.md)
 - [Supabase operations](docs/SUPABASE_OPERATIONS.md)
 - [AI architecture](docs/AI_ARCHITECTURE.md)
+- [AI implementation plan](docs/AI_IMPLEMENTATION_PLAN.md)
 - [RAG architecture](docs/RAG_ARCHITECTURE.md)
 - [Team tasks by phase](docs/tasks/README.md) — who does what, coding guide and git workflow
 - [Project outline](docs/reference/Outline.docx)
