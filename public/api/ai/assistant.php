@@ -49,12 +49,15 @@ try {
         $answer = Gemini::answer(
             AiPolicy::staffInstruction($configuration),
             $message,
-            AiChat::history('staff'),
+            AiChat::history('staff_chat'),
             $sources,
             $toolResult
         );
     }
-    AiChat::addHistory('staff', $message, $answer);
+    if ($mode === 'chat') {
+        // Draft prompts can contain sensitive details and must stay copy-only.
+        AiChat::addHistory('staff_chat', $message, $answer);
+    }
     $requestId = AiChat::record(
         $db,
         $businessId,

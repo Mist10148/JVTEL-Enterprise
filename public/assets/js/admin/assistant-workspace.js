@@ -1,13 +1,6 @@
 import { requireUser } from '../api.js';
 import { askAssistant, getAssistantSettings, updateAssistantSettings } from './assistant.js';
 
-const draftLabels = {
-  customer_reply: 'Customer reply',
-  quote: 'Quote draft',
-  supplier_email: 'Supplier email',
-  product_description: 'Product description',
-};
-
 const form = document.querySelector('[data-assistant-form]');
 const modeSelect = document.querySelector('[data-assistant-mode]');
 const draftRow = document.querySelector('[data-draft-row]');
