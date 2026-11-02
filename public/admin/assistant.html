@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff AI Assistant · MSMease</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/ai.css">
+  <script src="../assets/js/theme.js"></script>
+</head>
+<body>
+  <main class="container assistant-workspace">
+    <header class="assistant-workspace-header">
+      <div>
+        <p class="text-muted">MSMease staff tools</p>
+        <h1>AI assistant</h1>
+        <p class="text-muted" data-assistant-user>Loading account…</p>
+      </div>
+      <button class="btn" type="button" data-theme-toggle>Theme</button>
+    </header>
+
+    <section class="card" aria-labelledby="assistant-title">
+      <h2 id="assistant-title">Ask or draft</h2>
+      <p class="text-muted">Chat uses approved knowledge and role-safe ERP lookups. Drafts are copy-only and do not save or send anything.</p>
+      <form data-assistant-form>
+        <div class="form-row">
+          <label for="assistant-mode">Mode</label>
+          <select id="assistant-mode" data-assistant-mode>
+            <option value="chat">Ask about the business</option>
+            <option value="draft">Create a draft</option>
+          </select>
+        </div>
+        <div class="form-row" data-draft-row hidden>
+          <label for="draft-type">Draft type</label>
+          <select id="draft-type" name="draft_type">
+            <option value="customer_reply">Customer reply</option>
+            <option value="quote">Quote draft</option>
+            <option value="supplier_email">Supplier email</option>
+            <option value="product_description">Product description</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="assistant-message">Request</label>
+          <textarea id="assistant-message" data-assistant-message required maxlength="1000" rows="7"></textarea>
+        </div>
+        <button class="btn btn-primary" data-assistant-submit type="submit">Generate</button>
+      </form>
+      <p role="status" class="text-muted" data-assistant-status></p>
+      <section class="assistant-result" aria-live="polite">
+        <pre data-assistant-result></pre>
+        <button class="btn" data-assistant-copy type="button" hidden>Copy draft</button>
+        <div class="ai-sources" data-assistant-sources></div>
+      </section>
+    </section>
+
+    <section class="card" data-ai-settings hidden aria-labelledby="ai-settings-title">
+      <h2 id="ai-settings-title">Owner AI controls</h2>
+      <form data-ai-settings-form>
+        <div class="form-row assistant-toggle">
+          <input id="assistant-enabled" name="assistant_enabled" type="checkbox">
+          <label for="assistant-enabled">Enable the staff assistant</label>
+        </div>
+        <div class="form-row">
+          <label for="ai-tone">Tone</label>
+          <select id="ai-tone" name="tone"><option value="friendly">Friendly</option><option value="professional">Professional</option></select>
+        </div>
+        <div class="form-row">
+          <label for="ai-language">Language</label>
+          <select id="ai-language" name="language"><option value="English/Taglish">English/Taglish</option><option value="English">English</option></select>
+        </div>
+        <button class="btn btn-primary" type="submit">Save AI settings</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="../assets/js/admin/assistant-workspace.js"></script>
+</body>
+</html>
