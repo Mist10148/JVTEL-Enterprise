@@ -41,11 +41,11 @@ export function mountPublicChatbot() {
       loading.remove();
       appendMessage(panel, result.answer, false, result.sources);
       if (result.handoff) {
-        appendHandoff(panel);
+        appendHandoff(panel, result.handoff_url);
       }
     } catch (error) {
       loading.textContent = 'I’m unavailable right now. Please use our Contact page or Messenger.';
-      appendHandoff(panel);
+      appendHandoff(panel, 'contact.html');
     } finally {
       input.disabled = false;
       input.focus();
@@ -122,9 +122,9 @@ function appendMessage(panel, text, isUser, sources = []) {
   return message;
 }
 
-function appendHandoff(panel) {
+function appendHandoff(panel, url) {
   const link = document.createElement('a');
-  link.href = 'contact.html';
+  link.href = url || 'contact.html';
   link.textContent = 'Contact JVTEL';
   panel.querySelector('.ai-messages').append(link);
 }

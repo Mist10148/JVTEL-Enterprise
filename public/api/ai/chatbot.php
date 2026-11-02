@@ -38,14 +38,15 @@ try {
     );
     AiChat::addHistory('public', $message, $answer);
     $requestId = AiChat::record($db, $businessId, null, 'public', 'answered', $message, count($sources));
-    Response::ok(responseData($answer, $sources, false, $requestId));
+    Response::ok(responseData($answer, $sources, false, $requestId, $context['messenger_url']));
 } catch (Throwable $error) {
     $requestId = AiChat::record($db, $businessId, null, 'public', 'fallback', $message, 0);
     Response::ok(responseData(
         'I’m unable to answer right now. Please contact us through Messenger or the Contact page.',
         [],
         true,
-        $requestId
+        $requestId,
+        $context['messenger_url']
     ));
 }
 
@@ -79,7 +80,7 @@ function publicContext($db, $businessId)
     return ['sources' => $sources, 'messenger_url' => ($businessStmt->fetch()['messenger_url'] ?? '')];
 }
 
-function responseData($answer, $sources, $handoff, $requestId)
+function responseData($answer, $sources, $handoff, $requestId, $messengerUrl)
 {
     $citations = [];
     foreach ($sources as $source) {
@@ -93,6 +94,7 @@ function responseData($answer, $sources, $handoff, $requestId)
         'answer' => $answer,
         'sources' => array_slice($citations, 0, 6),
         'handoff' => $handoff,
+        'handoff_url' => $messengerUrl ?: 'contact.html',
         'request_id' => $requestId,
     ];
 }

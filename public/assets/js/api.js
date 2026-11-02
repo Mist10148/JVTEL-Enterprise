@@ -61,6 +61,29 @@ export function apiDelete(path) {
   return request('DELETE', path);
 }
 
+export async function apiUpload(path, formData) {
+  const headers = {};
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
+  const response = await fetch(new URL(path, API_BASE), {
+    method: 'POST',
+    headers: headers,
+    body: formData,
+    credentials: 'same-origin',
+  });
+  const result = await response.json();
+
+  if (!result.ok) {
+    const error = new Error(result.error || 'Upload failed');
+    error.status = response.status;
+    throw error;
+  }
+
+  return result.data;
+}
+
 // For admin pages: returns the signed-in user or sends them to the login page.
 export async function requireUser() {
   try {

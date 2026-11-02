@@ -193,6 +193,8 @@ Then open:
 | `GEMINI_API_KEY` | Google Gemini API key — **server-side only** |
 | `GEMINI_MODEL` | Gemini model name, default `gemini-2.5-flash` |
 | `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS` | Generation settings |
+| `GEMINI_TIMEOUT_SECONDS`, `GEMINI_EMBEDDING_MODEL` | Gemini request timeout and retrieval embedding model |
+| `RAG_*`, `AI_*_WINDOW_*` | Knowledge chunking, retrieval, upload, and rate-limit settings |
 | `DEFAULT_BUSINESS_ID` | Tenant used by the public website (JVTEL = `1`) |
 
 > Never commit `.env`. It is already listed in `.gitignore`.
@@ -228,6 +230,9 @@ Roles are enforced on the server in every API endpoint, and the AI assistant onl
 ## Documentation
 
 - [Product Requirements Document](docs/PRD.md)
+- [Supabase operations](docs/SUPABASE_OPERATIONS.md)
+- [AI architecture](docs/AI_ARCHITECTURE.md)
+- [RAG architecture](docs/RAG_ARCHITECTURE.md)
 - [Team tasks by phase](docs/tasks/README.md) — who does what, coding guide and git workflow
 - [Project outline](docs/reference/Outline.docx)
 - [Feature list](docs/reference/Feature%20List.docx)
