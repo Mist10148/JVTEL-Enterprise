@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accounting | JVTEL Enterprise</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body class="accounting-screen">
+    <div class="finance-layout">
+      <aside class="finance-sidebar">
+        <div class="finance-brand">
+          <span class="finance-brand-mark">M</span
+          ><span><strong>MSMease</strong><small>JVTEL Enterprise</small></span>
+        </div>
+        <div class="finance-workspace">
+          <span class="finance-overline">WORKSPACE</span
+          ><strong>Owner &amp; operations</strong
+          ><small>Business management</small>
+        </div>
+        <nav aria-label="Finance navigation" class="finance-nav">
+          <a class="nav-back" href="dashboard.html">← Dashboard</a
+          ><span class="admin-nav-label">FINANCE</span
+          ><a href="accounting.html" aria-current="page">Accounting</a
+          ><a href="reports.html">Financial reports</a>
+        </nav>
+        <div class="finance-sidebar-footer">
+          <span class="finance-avatar" id="user-initials">J</span
+          ><span
+            ><strong id="user-name">Signed-in user</strong
+            ><small id="user-role">Finance access</small></span
+          >
+        </div>
+      </aside>
+      <main class="finance-main">
+        <header class="finance-topbar">
+          <div>
+            <span class="finance-crumb">Finance <span>/</span> Accounting</span>
+            <p id="page-message" class="admin-message" role="status">
+              Loading accounting records…
+            </p>
+          </div>
+          <button id="top-new-journal" class="btn btn-primary" type="button">
+            ＋ New journal entry
+          </button>
+        </header>
+        <section class="finance-page-heading">
+          <div>
+            <p class="finance-overline">FINANCE WORKSPACE</p>
+            <h1>Accounting</h1>
+            <p>
+              Keep your accounts organized, record adjustments, and follow every
+              posted balance.
+            </p>
+          </div>
+          <span class="finance-period" id="today-label"></span>
+        </section>
+        <nav
+          class="finance-tabs"
+          aria-label="Accounting sections"
+          role="tablist"
+        >
+          <button
+            role="tab"
+            aria-selected="true"
+            aria-controls="overview-panel"
+            id="tab-overview"
+            data-tab="overview"
+          >
+            Overview</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            aria-controls="accounts-panel"
+            id="tab-accounts"
+            data-tab="accounts"
+          >
+            Chart of accounts</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            aria-controls="journals-panel"
+            id="tab-journals"
+            data-tab="journals"
+          >
+            Journal entries</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            aria-controls="ledger-panel"
+            id="tab-ledger"
+            data-tab="ledger"
+          >
+            General ledger
+          </button>
+        </nav>
+        <section
+          class="finance-tab-panel"
+          role="tabpanel"
+          id="overview-panel"
+          aria-labelledby="tab-overview"
+        >
+          <div class="finance-metrics">
+            <article class="finance-metric">
+              <span>Accounts in chart</span><strong id="account-count">—</strong
+              ><small id="active-count">Loading account status</small>
+            </article>
+            <article class="finance-metric">
+              <span>Posted entries · this month</span
+              ><strong id="month-entry-count">—</strong
+              ><small>Recorded in the selected month</small>
+            </article>
+            <article class="finance-metric">
+              <span>Debits · this month</span
+              ><strong id="month-debits">—</strong
+              ><small>Posted journal activity</small>
+            </article>
+            <article class="finance-metric">
+              <span>Credits · this month</span
+              ><strong id="month-credits">—</strong
+              ><small>Posted journal activity</small>
+            </article>
+          </div>
+          <div class="finance-overview-grid">
+            <article class="finance-card">
+              <div class="finance-card-heading">
+                <div>
+                  <p class="finance-overline">RECENT ACTIVITY</p>
+                  <h2>Latest journal entries</h2>
+                </div>
+                <button
+                  class="btn btn-quiet"
+                  type="button"
+                  data-open-tab="journals"
+                >
+                  View journal →
+                </button>
+              </div>
+              <p class="finance-help">
+                Entries are grouped by posting date. Open the journal to review
+                a period or add a manual adjustment.
+              </p>
+              <div class="admin-table-wrap">
+                <table class="admin-table finance-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Reference</th>
+                      <th>Description</th>
+                      <th>Posted by</th>
+                      <th class="numeric">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-rows"></tbody>
+                </table>
+              </div>
+              <p id="recent-message" class="finance-empty">
+                Loading recent entries…
+              </p>
+            </article>
+            <aside class="finance-card finance-guidance">
+              <span class="guidance-mark">i</span>
+              <p class="finance-overline">KEEP IT IN BALANCE</p>
+              <h2>Every journal has two sides.</h2>
+              <p>
+                Record the accounts affected, then enter a debit or credit for
+                each line. The entry can be posted only when total debits equal
+                total credits.
+              </p>
+              <button
+                class="btn btn-primary"
+                type="button"
+                data-open-tab="journals"
+              >
+                Review journal entries
+              </button>
+            </aside>
+          </div>
+        </section>
+        <section
+          class="finance-tab-panel"
+          role="tabpanel"
+          id="accounts-panel"
+          aria-labelledby="tab-accounts"
+          hidden
+        >
+          <div class="finance-card">
+            <div class="finance-card-heading">
+              <div>
+                <p class="finance-overline">ACCOUNT STRUCTURE</p>
+                <h2>Chart of accounts</h2>
+                <p class="finance-help">
+                  Use a consistent account code and name so journal activity is
+                  easy to review.
+                </p>
+              </div>
+              <button
+                id="toggle-new-account"
+                class="btn btn-primary"
+                type="button"
+              >
+                ＋ Add account
+              </button>
+            </div>
+            <form id="account-form" class="finance-inline-form" hidden>
+              <div class="admin-field">
+                <label for="account-code">Account code</label
+                ><input
+                  id="account-code"
+                  name="code"
+                  required
+                  maxlength="30"
+                  placeholder="e.g. 1010"
+                />
+              </div>
+              <div class="admin-field">
+                <label for="account-name">Account name</label
+                ><input
+                  id="account-name"
+                  name="name"
+                  required
+                  maxlength="120"
+                  placeholder="e.g. Cash on hand"
+                />
+              </div>
+              <div class="admin-field">
+                <label for="account-type">Account type</label
+                ><select id="account-type" name="account_type" required>
+                  <option value="">Choose type</option>
+                  <option value="asset">Asset</option>
+                  <option value="liability">Liability</option>
+                  <option value="equity">Equity</option>
+                  <option value="revenue">Revenue</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+              <div class="finance-form-actions">
+                <button class="btn btn-primary" type="submit">
+                  Save account</button
+                ><button class="btn" type="button" id="cancel-account">
+                  Cancel
+                </button>
+              </div>
+            </form>
+            <p
+              id="account-form-message"
+              class="admin-message"
+              role="status"
+            ></p>
+            <div class="finance-toolbar">
+              <label class="finance-search"
+                >Find an account<input
+                  id="account-search"
+                  type="search"
+                  placeholder="Search code or name" /></label
+              ><span id="account-result-count" class="finance-help"></span>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table finance-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Account name</th>
+                    <th>Type</th>
+                    <th class="numeric">Debits posted</th>
+                    <th class="numeric">Credits posted</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="account-rows"></tbody>
+              </table>
+            </div>
+            <p id="accounts-empty" class="finance-empty" hidden>
+              No accounts match that search.
+            </p>
+          </div>
+        </section>
+        <section
+          class="finance-tab-panel"
+          role="tabpanel"
+          id="journals-panel"
+          aria-labelledby="tab-journals"
+          hidden
+        >
+          <div class="finance-card finance-entry-card">
+            <div class="finance-card-heading">
+              <div>
+                <p class="finance-overline">POSTED ACTIVITY</p>
+                <h2>Journal entries</h2>
+                <p class="finance-help">
+                  Review entries for a date range or create a balanced manual
+                  journal.
+                </p>
+              </div>
+              <button
+                id="show-journal-form"
+                class="btn btn-primary"
+                type="button"
+              >
+                ＋ New journal entry
+              </button>
+            </div>
+            <form id="journal-filters" class="finance-toolbar">
+              <div class="admin-field">
+                <label for="journal-from">From</label
+                ><input id="journal-from" type="date" required />
+              </div>
+              <div class="admin-field">
+                <label for="journal-to">To</label
+                ><input id="journal-to" type="date" required />
+              </div>
+              <button class="btn" type="submit">Apply dates</button>
+            </form>
+            <p
+              id="journal-list-message"
+              class="admin-message"
+              role="status"
+            ></p>
+            <div class="admin-table-wrap">
+              <table class="admin-table finance-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Reference</th>
+                    <th>Description</th>
+                    <th>Source</th>
+                    <th>Posted by</th>
+                    <th class="numeric">Debits = credits</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-rows"></tbody>
+              </table>
+            </div>
+            <p id="journals-empty" class="finance-empty" hidden>
+              No posted journal entries in this date range.
+            </p>
+            <form id="journal-form" class="finance-composer" hidden>
+              <div class="finance-composer-heading">
+                <div>
+                  <p class="finance-overline">NEW MANUAL ENTRY</p>
+                  <h3>Record a journal entry</h3>
+                  <p>
+                    Enter one debit or one credit on each line. The totals must
+                    match before posting.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="close-journal-form"
+                  class="btn btn-quiet"
+                  aria-label="Close journal form"
+                >
+                  Close
+                </button>
+              </div>
+              <div class="finance-inline-form finance-entry-meta">
+                <div class="admin-field">
+                  <label for="journal-date">Entry date</label
+                  ><input id="journal-date" type="date" required />
+                </div>
+                <div class="admin-field finance-memo">
+                  <label for="journal-memo">What is this entry for?</label
+                  ><input
+                    id="journal-memo"
+                    maxlength="500"
+                    required
+                    placeholder="e.g. Record monthly bank fee"
+                  />
+                </div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table finance-table finance-lines-table">
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>
+                        Line note <span class="optional-label">optional</span>
+                      </th>
+                      <th class="numeric">Debit (₱)</th>
+                      <th class="numeric">Credit (₱)</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="journal-lines"></tbody>
+                </table>
+              </div>
+              <button id="add-journal-line" type="button" class="btn btn-quiet">
+                ＋ Add another line
+              </button>
+              <div class="finance-balance-box">
+                <div class="finance-totals">
+                  <span>Debits <strong id="debit-total">₱0.00</strong></span
+                  ><span>Credits <strong id="credit-total">₱0.00</strong></span
+                  ><span
+                    >Difference
+                    <strong id="journal-difference">₱0.00</strong></span
+                  >
+                </div>
+                <span
+                  id="journal-state"
+                  class="accounting-pill"
+                  data-state="unbalanced"
+                  >Needs balancing</span
+                >
+              </div>
+              <p class="finance-posting-note">
+                Posted entries become part of the ledger and cannot be edited
+                here. Check the date, accounts, and amounts before posting.
+              </p>
+              <p id="journal-message" class="admin-message" role="status"></p>
+              <div class="finance-form-actions">
+                <button
+                  id="post-journal"
+                  class="btn btn-primary"
+                  type="submit"
+                  disabled
+                >
+                  Post journal entry</button
+                ><button type="button" id="cancel-journal" class="btn">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+        <section
+          class="finance-tab-panel"
+          role="tabpanel"
+          id="ledger-panel"
+          aria-labelledby="tab-ledger"
+          hidden
+        >
+          <div class="finance-card">
+            <div class="finance-card-heading">
+              <div>
+                <p class="finance-overline">ACCOUNT ACTIVITY</p>
+                <h2>General ledger</h2>
+                <p class="finance-help">
+                  Follow the running balance of one account over a chosen
+                  period.
+                </p>
+              </div>
+            </div>
+            <form
+              id="ledger-filters"
+              class="finance-toolbar finance-ledger-filters"
+            >
+              <div class="admin-field">
+                <label for="ledger-account">Account</label
+                ><select id="ledger-account" required></select>
+              </div>
+              <div class="admin-field">
+                <label for="ledger-from">From</label
+                ><input id="ledger-from" type="date" required />
+              </div>
+              <div class="admin-field">
+                <label for="ledger-to">To</label
+                ><input id="ledger-to" type="date" required />
+              </div>
+              <button class="btn btn-primary" type="submit">Show ledger</button>
+            </form>
+            <p id="ledger-summary" class="finance-ledger-summary">
+              Choose an account and date range to view its activity.
+            </p>
+            <div class="admin-table-wrap">
+              <table class="admin-table finance-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Reference</th>
+                    <th>Description</th>
+                    <th class="numeric">Debit</th>
+                    <th class="numeric">Credit</th>
+                    <th class="numeric">Running balance</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-rows"></tbody>
+              </table>
+            </div>
+            <p id="ledger-empty" class="finance-empty" hidden>
+              No posted activity for this account in the selected date range.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="../assets/js/admin/accounting.js"></script>
+  </body>
+</html>

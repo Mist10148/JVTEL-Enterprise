@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inventory | MSMease</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Operations</p>
+          <h1>Inventory</h1>
+          <p>Keep product details, selling prices, and stock levels current.</p>
+        </div>
+      </header>
+      <nav class="admin-nav" aria-label="Inventory navigation">
+        <a class="nav-back" href="dashboard.html">← Dashboard</a
+        ><span class="admin-nav-group"
+          ><span class="admin-nav-label">SALES &amp; STOCK</span
+          ><a href="inventory.html" aria-current="page">Inventory</a
+          ><a href="pos.html">Point of sale</a></span
+        >
+      </nav>
+      <section class="card admin-stack">
+        <h2 id="product-form-title">Add product</h2>
+        <form id="product-form" class="admin-form">
+          <input type="hidden" name="id" />
+          <div class="admin-field">
+            <label for="sku">SKU</label
+            ><input id="sku" name="sku" maxlength="80" />
+          </div>
+          <div class="admin-field">
+            <label for="product-name">Product name</label
+            ><input id="product-name" name="name" required maxlength="180" />
+          </div>
+          <div class="admin-field">
+            <label for="category">Category</label
+            ><select id="category" name="category_id">
+              <option value="">Uncategorized</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="cost">Unit cost (₱)</label
+            ><input
+              id="cost"
+              name="cost_price"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value="0"
+            />
+          </div>
+          <div class="admin-field">
+            <label for="price">Selling price (₱)</label
+            ><input
+              id="price"
+              name="selling_price"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value="0"
+            />
+          </div>
+          <div class="admin-field">
+            <label for="quantity">Starting quantity</label
+            ><input
+              id="quantity"
+              name="stock_qty"
+              type="number"
+              min="0"
+              step="1"
+              required
+              value="0"
+            />
+          </div>
+          <div class="admin-field">
+            <label for="reorder">Low-stock alert at</label
+            ><input
+              id="reorder"
+              name="reorder_point"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+            />
+          </div>
+          <div class="admin-actions">
+            <button class="btn btn-primary" type="submit">Save product</button
+            ><button id="cancel-edit" class="btn" type="button" hidden>
+              Cancel edit
+            </button>
+          </div>
+        </form>
+        <p id="form-message" class="admin-message" role="status"></p>
+      </section>
+      <section class="card admin-stack">
+        <div class="admin-header">
+          <h2>Product list</h2>
+          <div class="admin-actions">
+            <input
+              id="search"
+              type="search"
+              placeholder="Search SKU or product"
+            /><button id="refresh" class="btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <p id="list-message" class="admin-message" role="status"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Cost</th>
+                <th>Price</th>
+                <th>On hand</th>
+                <th>Reorder at</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <script type="module" src="../assets/js/admin/inventory.js"></script>
+    </main>
+  </body>
+</html>

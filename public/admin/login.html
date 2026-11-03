@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff sign in | JVTEL Enterprise</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body class="accounting-screen">
+    <main class="login-shell">
+      <section class="login-card card">
+        <p class="accounting-eyebrow">JVTEL ENTERPRISE · STAFF</p>
+        <h1>Sign in</h1>
+        <p class="admin-muted">
+          Use your staff account to open the admin workspace.
+        </p>
+        <form id="login-form" class="admin-stack">
+          <div class="admin-field">
+            <label for="email">Email</label
+            ><input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="admin-field">
+            <label for="password">Password</label
+            ><input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button id="login-button" class="btn btn-primary" type="submit">
+            Sign in
+          </button>
+        </form>
+        <p
+          id="login-message"
+          class="admin-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+    </main>
+    <script type="module" src="../assets/js/admin/login.js"></script>
+  </body>
+</html>

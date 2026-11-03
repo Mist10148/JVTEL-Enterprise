@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Repairs | JVTEL Enterprise</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header"><h1>Repairs</h1></header>
+      <nav class="admin-nav" aria-label="Repairs navigation">
+        <a class="nav-back" href="dashboard.html">← Dashboard</a
+        ><span class="admin-nav-group"
+          ><span class="admin-nav-label">REPAIRS</span
+          ><a href="repairs.html" aria-current="page">Repair board</a
+          ><a href="users.html">Technicians &amp; staff</a
+          ><a href="reports.html">Repair reports</a></span
+        >
+      </nav>
+      <section class="card admin-stack" aria-labelledby="intake-title">
+        <h2 id="intake-title">New repair intake</h2>
+        <form id="repair-form" class="admin-form">
+          <div class="admin-field">
+            <label for="device">Device</label
+            ><input id="device" name="device" required maxlength="160" />
+          </div>
+          <div class="admin-field">
+            <label for="problem">Reported problem</label
+            ><input id="problem" name="problem" required maxlength="2000" />
+          </div>
+          <div class="admin-field">
+            <label for="customer-id">Customer ID (optional)</label
+            ><input id="customer-id" name="customer_id" type="number" min="1" />
+          </div>
+          <div class="admin-field">
+            <label for="technician-id">Technician user ID (optional)</label
+            ><input
+              id="technician-id"
+              name="technician_id"
+              type="number"
+              min="1"
+            />
+          </div>
+          <div class="admin-field">
+            <label for="imei">IMEI / serial</label
+            ><input id="imei" name="serial_or_imei" maxlength="80" />
+          </div>
+          <div class="admin-field">
+            <label for="promised-on">Promised date</label
+            ><input id="promised-on" name="promised_on" type="date" />
+          </div>
+          <div class="admin-field">
+            <label for="condition">Condition notes</label
+            ><input id="condition" name="condition_notes" maxlength="3000" />
+          </div>
+          <div class="admin-field">
+            <label for="accessories">Accessories received</label
+            ><input id="accessories" name="accessories" maxlength="2000" />
+          </div>
+          <button class="btn btn-primary" type="submit">
+            Create repair job
+          </button>
+        </form>
+        <p id="repair-message" class="admin-message" role="status"></p>
+      </section>
+      <section class="card admin-stack" aria-labelledby="board-title">
+        <div class="admin-header">
+          <h2 id="board-title">Repair board</h2>
+          <div class="admin-actions">
+            <div class="admin-field">
+              <label for="status-filter">Status</label
+              ><select id="status-filter">
+                <option value="">All statuses</option>
+                <option value="received">Received</option>
+                <option value="diagnosing">Diagnosing</option>
+                <option value="waiting_parts">Waiting for parts</option>
+                <option value="repairing">Repairing</option>
+                <option value="ready">Ready</option>
+                <option value="released">Released</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="admin-field">
+              <label for="search">Search</label
+              ><input
+                id="search"
+                type="search"
+                placeholder="Job, customer, device"
+              />
+            </div>
+            <button id="refresh" class="btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <p id="board-message" class="admin-message" role="status">
+          Loading repairs…
+        </p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Device / customer</th>
+                <th>Status</th>
+                <th>Estimate / approval</th>
+                <th>Labor</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="repair-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="../assets/js/admin/repairs.js"></script>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Point of sale | MSMease</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Sales</p>
+          <h1>Point of sale</h1>
+          <p>Build a basket, confirm payment, and record the sale.</p>
+        </div>
+      </header>
+      <nav class="admin-nav" aria-label="Sales navigation">
+        <a class="nav-back" href="dashboard.html">← Dashboard</a
+        ><span class="admin-nav-group"
+          ><span class="admin-nav-label">SALES &amp; STOCK</span
+          ><a href="pos.html" aria-current="page">Point of sale</a
+          ><a href="inventory.html">Inventory</a></span
+        >
+      </nav>
+      <div
+        class="admin-layout"
+        style="
+          display: grid;
+          grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+          gap: 16px;
+        "
+      >
+        <section class="card admin-stack">
+          <div class="admin-header">
+            <h2>Available products</h2>
+            <input
+              id="product-search"
+              type="search"
+              placeholder="Search product or SKU"
+            />
+          </div>
+          <p id="product-message" class="admin-message" role="status"></p>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Available</th>
+                  <th>Price</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="catalog-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card admin-stack">
+          <h2>Current sale</h2>
+          <div class="admin-field">
+            <label for="customer-id">Customer ID (optional)</label
+            ><input
+              id="customer-id"
+              type="number"
+              min="1"
+              placeholder="Leave blank for walk-in"
+            />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-rows"></tbody>
+            </table>
+          </div>
+          <div class="admin-field">
+            <label for="discount">Discount (₱)</label
+            ><input id="discount" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div class="admin-field">
+            <label for="payment-method">Payment method</label
+            ><select id="payment-method">
+              <option value="cash">Cash</option>
+              <option value="gcash">GCash</option>
+              <option value="maya">Maya</option>
+              <option value="card">Card</option>
+              <option value="bank">Bank transfer</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="payment-reference">Payment reference (optional)</label
+            ><input id="payment-reference" maxlength="120" />
+          </div>
+          <p>Subtotal <strong id="subtotal">₱0.00</strong></p>
+          <p>Total <strong id="total">₱0.00</strong></p>
+          <button
+            id="complete-sale"
+            class="btn btn-primary"
+            type="button"
+            disabled
+          >
+            Complete sale
+          </button>
+          <p id="sale-message" class="admin-message" role="status"></p>
+        </section>
+      </div>
+      <script type="module" src="../assets/js/admin/pos.js"></script>
+    </main>
+  </body>
+</html>

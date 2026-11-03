@@ -15,7 +15,7 @@ class Auth
         $stmt->execute([env('DEFAULT_BUSINESS_ID', 1), $email]);
         $user = $stmt->fetch();
 
-        if (!$user || !$user['is_active']) {
+        if (!$user || !self::boolValue($user['is_active'])) {
             return null;
         }
 
@@ -57,8 +57,22 @@ class Auth
             return null;
         }
 
+        $storedUser = $_SESSION['user'];
+        $stmt = Database::connect()->prepare(
+            'SELECT id, business_id, name, email, role, is_active
+             FROM users WHERE id = ? AND business_id = ?'
+        );
+        $stmt->execute([$storedUser['id'], $storedUser['business_id']]);
+        $currentUser = $stmt->fetch();
+        if (!$currentUser || !self::boolValue($currentUser['is_active'])) {
+            self::logout();
+            return null;
+        }
+        unset($currentUser['is_active']);
+        $_SESSION['user'] = $currentUser;
+
         $_SESSION['last_activity'] = time();
-        return $_SESSION['user'];
+        return $currentUser;
     }
 
     // Use at the top of any staff-only endpoint.
@@ -85,6 +99,80 @@ class Auth
         return $user;
     }
 
+    public static function requireFeature($feature, $action = 'view')
+    {
+        $user = self::requireLogin();
+        $actions = ['view' => 'can_view', 'create' => 'can_create', 'edit' => 'can_edit', 'delete' => 'can_delete'];
+        $features = ['repairs', 'purchases', 'customers', 'warranties', 'accounting', 'reports', 'audit', 'user_management', 'settings', 'inventory', 'sales'];
+        if (!in_array($feature, $features, true) || !isset($actions[$action])) {
+            Response::error('Unknown access permission', 500);
+        }
+
+        $db = Database::connect();
+        $moduleStmt = $db->prepare("SELECT value FROM settings WHERE business_id = ? AND key = 'modules'");
+        $moduleStmt->execute([$user['business_id']]);
+        $moduleValue = $moduleStmt->fetchColumn();
+        $modules = $moduleValue ? json_decode($moduleValue, true) : [];
+        if (is_array($modules) && array_key_exists($feature, $modules) && $modules[$feature] === false) {
+            Response::error('This module is currently disabled for the business', 403);
+        }
+
+        if ($user['role'] === 'owner') {
+            return $user;
+        }
+
+        $stmt = $db->prepare(
+            'SELECT ' . $actions[$action] . ' FROM role_permissions
+             WHERE business_id = ? AND role = ?::user_role AND feature = ?'
+        );
+        $stmt->execute([$user['business_id'], $user['role'], $feature]);
+        $permissionRow = $stmt->fetch();
+        if ($permissionRow !== false) {
+            $custom = $permissionRow[$actions[$action]];
+            if (!in_array($custom, [true, 1, '1', 't', 'true'], true)) {
+                Response::error('You do not have access to this', 403);
+            }
+            return $user;
+        }
+
+        $defaults = self::defaultFeaturePermissions();
+        if (empty($defaults[$user['role']][$feature][$action])) {
+            Response::error('You do not have access to this', 403);
+        }
+        return $user;
+    }
+
+    public static function defaultFeaturePermissions()
+    {
+        return [
+            'manager' => [
+                'inventory' => ['view' => true, 'create' => true, 'edit' => true],
+                'sales' => ['view' => true, 'create' => true],
+                'repairs' => ['view' => true, 'create' => true, 'edit' => true],
+                'purchases' => ['view' => true, 'create' => true, 'edit' => true],
+                'customers' => ['view' => true, 'create' => true, 'edit' => true],
+                'warranties' => ['view' => true, 'create' => true, 'edit' => true],
+                'reports' => ['view' => true], 'audit' => ['view' => true],
+            ],
+            'cashier' => [
+                'sales' => ['view' => true, 'create' => true],
+                'inventory' => ['view' => true],
+                'repairs' => ['view' => true, 'create' => true],
+                'customers' => ['view' => true, 'create' => true],
+                'warranties' => ['view' => true],
+            ],
+            'technician' => [
+                'repairs' => ['view' => true, 'create' => true, 'edit' => true],
+                'customers' => ['view' => true],
+                'warranties' => ['view' => true, 'create' => true, 'edit' => true],
+            ],
+            'bookkeeper' => [
+                'accounting' => ['view' => true, 'create' => true, 'edit' => true],
+                'reports' => ['view' => true],
+            ],
+        ];
+    }
+
     public static function csrfToken()
     {
         if (empty($_SESSION['csrf_token'])) {
@@ -92,6 +180,11 @@ class Auth
         }
 
         return $_SESSION['csrf_token'];
+    }
+
+    public static function boolValue($value)
+    {
+        return in_array($value, [true, 1, '1', 't', 'true', 'TRUE'], true);
     }
 
     // Call this in POST/PUT/DELETE endpoints for signed-in users.

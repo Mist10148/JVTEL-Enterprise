@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin dashboard | MSMease</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Admin</p>
+          <h1>Dashboard</h1>
+          <p id="welcome">Loading your workspace…</p>
+        </div>
+        <a href="settings.html">Business settings</a>
+      </header>
+      <nav class="admin-nav admin-hub-nav" aria-label="Admin work areas">
+        <span class="admin-nav-group"
+          ><span class="admin-nav-label">OPERATIONS</span
+          ><a href="inventory.html">Inventory</a
+          ><a href="pos.html">Point of sale</a
+          ><a href="repairs.html">Repairs</a></span
+        ><span class="admin-nav-group"
+          ><span class="admin-nav-label">FINANCE</span
+          ><a href="accounting.html">Accounting</a
+          ><a href="reports.html">Reports</a></span
+        ><span class="admin-nav-group"
+          ><span class="admin-nav-label">ADMINISTRATION</span
+          ><a href="settings.html">Settings</a><a href="users.html">Staff</a
+          ><a href="permissions.html">Permissions</a
+          ><a href="audit.html">Audit log</a></span
+        >
+      </nav>
+      <p id="message" class="admin-message" role="status"></p>
+      <section class="accounting-stats">
+        <article class="card admin-stack">
+          <span>Sales today</span><strong id="sales-total">—</strong
+          ><small id="sales-count">Loading</small>
+        </article>
+        <article class="card admin-stack">
+          <span>Low stock items</span><strong id="low-count">—</strong
+          ><small>At or below reorder point</small>
+        </article>
+        <article class="card admin-stack">
+          <span>Open repairs</span><strong id="repair-count">—</strong
+          ><small id="overdue-count">Loading</small>
+        </article>
+        <article class="card admin-stack">
+          <span>Ready for pickup</span><strong id="ready-count">—</strong
+          ><small>Repair jobs awaiting customer</small>
+        </article>
+      </section>
+      <section class="card admin-stack">
+        <div class="admin-header">
+          <h2>Stock needing attention</h2>
+          <a href="inventory.html">Manage inventory</a>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>On hand</th>
+                <th>Reorder at</th>
+              </tr>
+            </thead>
+            <tbody id="low-rows"></tbody>
+          </table>
+        </div>
+        <p id="low-empty" class="admin-muted" hidden>
+          No items are currently at or below their reorder point.
+        </p>
+      </section>
+      <section class="card admin-stack">
+        <div class="admin-header">
+          <h2>Repair workload</h2>
+          <a href="repairs.html">Open repair board</a>
+        </div>
+        <div id="repair-summary" class="admin-actions"></div>
+      </section>
+      <script type="module" src="../assets/js/admin/dashboard.js"></script>
+    </main>
+  </body>
+</html>

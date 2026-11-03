@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audit log | JVTEL Enterprise</title>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header"><h1>Audit log</h1></header>
+      <nav class="admin-nav" aria-label="Administration navigation">
+        <a class="nav-back" href="dashboard.html">← Dashboard</a
+        ><span class="admin-nav-group"
+          ><span class="admin-nav-label">ADMINISTRATION</span
+          ><a href="users.html">Staff accounts</a
+          ><a href="permissions.html">Permissions</a
+          ><a href="audit.html" aria-current="page">Audit log</a></span
+        >
+      </nav>
+      <section class="card admin-stack">
+        <h2>Change history</h2>
+        <form id="audit-filters" class="admin-form">
+          <div class="admin-field">
+            <label for="from">From</label><input id="from" type="date" />
+          </div>
+          <div class="admin-field">
+            <label for="to">To</label><input id="to" type="date" />
+          </div>
+          <div class="admin-field">
+            <label for="action">Action</label
+            ><input id="action" maxlength="100" />
+          </div>
+          <div class="admin-field">
+            <label for="entity">Record type</label
+            ><input id="entity" maxlength="100" />
+          </div>
+          <div class="admin-field">
+            <label for="q">Search</label><input id="q" maxlength="100" />
+          </div>
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <p id="audit-message" class="admin-message" role="status">
+          Choose filters or search to view recent changes.
+        </p>
+        <pre id="audit-result" class="admin-pre"></pre>
+      </section>
+    </main>
+    <script type="module" src="../assets/js/admin/audit.js"></script>
+  </body>
+</html>
