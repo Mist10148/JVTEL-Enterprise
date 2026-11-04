@@ -1,168 +1,311 @@
-import { apiGet, apiPost, requireUser } from "../api.js";
+import { apiGet, apiPost, requireUser } from '../api.js';
+import { formatPeso, paymentLabel } from './format.js';
+import { showMessage, showStatus, createCell, createButton, createEmptyRow, debounce } from './ui-helpers.js';
+
 await requireUser();
-const money = new Intl.NumberFormat("en-PH", {
-    style: "currency",
-    currency: "PHP",
-  }),
-  cart = new Map();
-let products = [],
-  tax = { tax_rate: 0, tax_enabled: false };
-const byId = (id) => document.getElementById(id);
-function setMessage(el, text, error = false) {
-  el.textContent = text;
-  el.dataset.kind = error ? "error" : "success";
+
+const PAYMENT_METHODS = ['cash', 'gcash', 'maya', 'card', 'bank'];
+const MAX_PAYMENTS = 10;
+
+const searchInput = document.querySelector('#product-search');
+const discountInput = document.querySelector('#discount');
+const catalogRows = document.querySelector('#catalog-rows');
+const cartRows = document.querySelector('#cart-rows');
+const paymentRows = document.querySelector('#payment-rows');
+const productMessage = document.querySelector('#product-message');
+const saleMessage = document.querySelector('#sale-message');
+const balanceMessage = document.querySelector('#payment-balance');
+const completeButton = document.querySelector('#complete-sale');
+const addPaymentButton = document.querySelector('#add-payment');
+
+// Key cart entries by product ID so adding the same product increases its quantity.
+const cart = new Map();
+const paymentLines = [{ method: 'cash', amount: '', reference: '' }];
+let taxSettings = { tax_enabled: false, tax_rate: 0 };
+
+// Money is counted in centavos so adding prices never produces 0.30000000000000004.
+function toCentavos(amount) {
+  return Math.round(Number(amount) * 100);
 }
-function td(text) {
-  const e = document.createElement("td");
-  e.textContent = text;
-  return e;
-}
-async function load() {
-  try {
-    const q = new URLSearchParams();
-    if (byId("product-search").value.trim())
-      q.set("q", byId("product-search").value.trim());
-    const data = await apiGet(`sales.php?${q}`);
-    products = data.products;
-    tax = data.checkout || tax;
-    const body = byId("catalog-rows");
-    body.replaceChildren();
-    products.forEach((p) => {
-      const tr = document.createElement("tr");
-      tr.append(
-        td(p.sku),
-        td(p.name),
-        td(p.stock_qty),
-        td(money.format(Number(p.selling_price))),
-      );
-      const action = td("");
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn";
-      b.textContent = "Add";
-      b.disabled = Number(p.stock_qty) < 1;
-      b.addEventListener("click", () => {
-        const old = cart.get(Number(p.id));
-        if (old && old.qty >= Number(p.stock_qty))
-          return setMessage(
-            byId("sale-message"),
-            `Only ${p.stock_qty} units available for ${p.name}.`,
-            true,
-          );
-        cart.set(Number(p.id), { product: p, qty: (old?.qty || 0) + 1 });
-        renderCart();
-      });
-      action.append(b);
-      tr.append(action);
-      body.append(tr);
-    });
-    setMessage(
-      byId("product-message"),
-      `${products.length} available products.`,
-    );
-  } catch (e) {
-    setMessage(byId("product-message"), e.message, true);
-  }
-}
-function renderCart() {
-  const body = byId("cart-rows");
-  body.replaceChildren();
+
+function calculateTotals() {
   let subtotal = 0;
-  cart.forEach(({ product, qty }, id) => {
-    const total = Number(product.selling_price) * qty;
-    subtotal += total;
-    const row = document.createElement("tr");
-    row.append(td(product.name));
-    const qtyCell = td("");
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "1";
-    input.max = product.stock_qty;
-    input.step = "1";
-    input.value = qty;
-    input.setAttribute("aria-label", `Quantity for ${product.name}`);
-    input.addEventListener("change", () => {
-      const n = Number(input.value);
-      if (!Number.isInteger(n) || n < 1 || n > Number(product.stock_qty)) {
-        input.value = qty;
-        return;
-      }
-      cart.set(id, { product, qty: n });
-      renderCart();
-    });
-    qtyCell.append(input);
-    row.append(qtyCell, td(money.format(Number(product.selling_price))));
-    const remove = td("");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn";
-    b.textContent = "Remove";
-    b.addEventListener("click", () => {
-      cart.delete(id);
-      renderCart();
-    });
-    remove.append(b);
-    row.append(remove);
-    body.append(row);
+  cart.forEach(function ({ product, qty }) {
+    subtotal += toCentavos(product.selling_price) * qty;
   });
-  const discount = Number(byId("discount").value) || 0;
-  const taxAmount = tax.tax_enabled
-    ? Math.round(Math.max(0, subtotal - discount) * Number(tax.tax_rate || 0)) /
-      100
-    : 0;
-  byId("subtotal").textContent = money.format(subtotal);
-  byId("tax-total").textContent = money.format(taxAmount);
-  byId("total").textContent = money.format(
-    Math.max(0, subtotal - discount) + taxAmount,
-  );
-  byId("complete-sale").disabled =
-    !cart.size || discount < 0 || discount > subtotal;
+
+  const discount = toCentavos(discountInput.value || 0);
+  const taxable = Math.max(0, subtotal - discount);
+  const tax = taxSettings.tax_enabled ? Math.round((taxable * Number(taxSettings.tax_rate || 0)) / 100) : 0;
+
+  return { subtotal, discount, tax, total: taxable + tax };
 }
-byId("product-search").addEventListener("input", () => {
-  clearTimeout(window.posSearchTimer);
-  window.posSearchTimer = setTimeout(load, 250);
-});
-byId("discount").addEventListener("input", renderCart);
-byId("complete-sale").addEventListener("click", async () => {
-  const btn = byId("complete-sale");
-  btn.disabled = true;
-  try {
-    const subtotal = [...cart.values()].reduce(
-      (s, x) => s + Number(x.product.selling_price) * x.qty,
-      0,
-    );
-    const net = Math.max(0, subtotal - (Number(byId("discount").value) || 0));
-    const taxAmount = tax.tax_enabled
-      ? Math.round(net * Number(tax.tax_rate || 0)) / 100
-      : 0;
-    const total = net + taxAmount;
-    if (total <= 0) throw new Error("Sale total must be greater than zero.");
-    const res = await apiPost("sales.php", {
-      customer_id: byId("customer-id").value || null,
-      discount: (Number(byId("discount").value) || 0).toFixed(2),
-      items: [...cart].map(([product_id, x]) => ({ product_id, qty: x.qty })),
-      payments: [
-        {
-          method: byId("payment-method").value,
-          amount: total.toFixed(2),
-          reference: byId("payment-reference").value.trim(),
-        },
-      ],
-    });
-    cart.clear();
-    byId("discount").value = "0";
-    byId("customer-id").value = "";
-    byId("payment-reference").value = "";
-    renderCart();
-    setMessage(
-      byId("sale-message"),
-      `Sale complete · receipt ${res.receipt_no} · ${money.format(Number(res.total))}`,
-    );
-    await load();
-  } catch (e) {
-    setMessage(byId("sale-message"), e.message, true);
-    renderCart();
+
+function formatCentavos(centavos) {
+  return formatPeso(centavos / 100);
+}
+
+function addToCart(product) {
+  const existing = cart.get(Number(product.id));
+  const currentQty = existing ? existing.qty : 0;
+
+  // This check gives immediate feedback; the API must recheck stock at checkout.
+  if (currentQty >= Number(product.stock_qty)) {
+    showMessage(saleMessage, 'Only ' + product.stock_qty + ' units available for ' + product.name + '.', true);
+    return;
   }
+
+  showStatus(saleMessage, '');
+  cart.set(Number(product.id), { product, qty: currentQty + 1 });
+  renderSale();
+}
+
+function renderCatalog(products) {
+  catalogRows.replaceChildren();
+
+  if (products.length === 0) {
+    catalogRows.append(createEmptyRow(5, 'No products in stock match your search.'));
+    return;
+  }
+
+  products.forEach(function (product) {
+    const row = document.createElement('tr');
+    const actionCell = document.createElement('td');
+    const addButton = createButton('Add');
+
+    // Include the product name so repeated Add buttons are distinguishable to screen readers.
+    addButton.setAttribute('aria-label', 'Add ' + product.name + ' to sale');
+    addButton.addEventListener('click', () => addToCart(product));
+    actionCell.append(addButton);
+
+    row.append(
+      createCell(product.sku),
+      createCell(product.name),
+      createCell(product.stock_qty, 'numeric'),
+      createCell(formatPeso(product.selling_price), 'numeric'),
+      actionCell
+    );
+    catalogRows.append(row);
+  });
+}
+
+async function loadProducts() {
+  const query = new URLSearchParams();
+  if (searchInput.value.trim() !== '') {
+    query.set('q', searchInput.value.trim());
+  }
+
+  showStatus(productMessage, 'Loading products…');
+
+  try {
+    const data = await apiGet('sales.php?' + query);
+
+    // Use the business's checkout settings when displaying estimated tax.
+    taxSettings = data.checkout || taxSettings;
+    renderCatalog(data.products);
+    showStatus(productMessage, data.products.length + (data.products.length === 1 ? ' available product.' : ' available products.'));
+    renderSale();
+  } catch (error) {
+    // Clear old catalog results so a failed request does not leave stale availability visible.
+    catalogRows.replaceChildren();
+    showMessage(productMessage, 'Could not load products. ' + error.message, true);
+  }
+}
+
+function createQuantityCell(productId, product, qty) {
+  const cell = document.createElement('td');
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.min = '1';
+  input.max = product.stock_qty;
+  input.step = '1';
+  input.value = qty;
+  input.setAttribute('aria-label', 'Quantity for ' + product.name);
+
+  input.addEventListener('change', function () {
+    const newQty = Number(input.value);
+    const isValid = Number.isInteger(newQty) && newQty >= 1 && newQty <= Number(product.stock_qty);
+
+    if (!isValid) {
+      showMessage(saleMessage, 'Enter a quantity from 1 to ' + product.stock_qty + '.', true);
+      input.value = qty;
+      return;
+    }
+
+    showStatus(saleMessage, '');
+    cart.set(productId, { product, qty: newQty });
+    renderSale();
+  });
+
+  cell.append(input);
+  return cell;
+}
+
+function renderCart() {
+  cartRows.replaceChildren();
+
+  if (cart.size === 0) {
+    cartRows.append(createEmptyRow(4, 'No items yet. Add a product from the list.'));
+    return;
+  }
+
+  cart.forEach(function ({ product, qty }, productId) {
+    const row = document.createElement('tr');
+    const removeCell = document.createElement('td');
+    const removeButton = createButton('Remove');
+    removeButton.setAttribute('aria-label', 'Remove ' + product.name);
+    removeButton.addEventListener('click', function () {
+      cart.delete(productId);
+      renderSale();
+    });
+    removeCell.append(removeButton);
+
+    row.append(
+      createCell(product.name),
+      createQuantityCell(productId, product, qty),
+      createCell(formatPeso(product.selling_price), 'numeric'),
+      removeCell
+    );
+    cartRows.append(row);
+  });
+}
+
+function createPaymentRow(line, index) {
+  const row = document.createElement('div');
+  row.className = 'payment-row';
+
+  const methodSelect = document.createElement('select');
+  methodSelect.setAttribute('aria-label', 'Payment method ' + (index + 1));
+  PAYMENT_METHODS.forEach((method) => methodSelect.append(new Option(paymentLabel(method), method)));
+  methodSelect.value = line.method;
+  methodSelect.addEventListener('change', function () {
+    line.method = methodSelect.value;
+  });
+
+  const amountInput = document.createElement('input');
+  amountInput.type = 'number';
+  amountInput.min = '0';
+  amountInput.step = '0.01';
+  amountInput.value = line.amount;
+  amountInput.setAttribute('aria-label', 'Amount for payment ' + (index + 1));
+  amountInput.addEventListener('input', function () {
+    line.amount = amountInput.value;
+
+    // Update only the balance while typing so the payment input keeps focus.
+    renderBalance();
+  });
+
+  const referenceInput = document.createElement('input');
+  referenceInput.className = 'payment-reference';
+  referenceInput.maxLength = 120;
+  referenceInput.placeholder = 'Reference number (optional)';
+  referenceInput.value = line.reference;
+  referenceInput.setAttribute('aria-label', 'Reference for payment ' + (index + 1));
+  referenceInput.addEventListener('input', function () {
+    line.reference = referenceInput.value.trim();
+  });
+
+  row.append(methodSelect, amountInput, referenceInput);
+
+  // Keep at least one payment row available.
+  if (paymentLines.length > 1) {
+    const removeButton = createButton('Remove payment');
+    removeButton.addEventListener('click', function () {
+      paymentLines.splice(index, 1);
+      renderSale();
+    });
+    row.append(removeButton);
+  }
+
+  return row;
+}
+
+function renderPayments() {
+  paymentRows.replaceChildren(...paymentLines.map(createPaymentRow));
+  addPaymentButton.disabled = paymentLines.length >= MAX_PAYMENTS;
+}
+
+function remainingCentavos() {
+  const paid = paymentLines.reduce((sum, line) => sum + toCentavos(line.amount || 0), 0);
+  return calculateTotals().total - paid;
+}
+
+function renderBalance() {
+  const totals = calculateTotals();
+  const remaining = remainingCentavos();
+  const discountIsValid = totals.discount >= 0 && totals.discount <= totals.subtotal;
+
+  if (totals.total <= 0) {
+    showStatus(balanceMessage, '');
+  } else if (remaining > 0) {
+    showStatus(balanceMessage, 'Still to pay: ' + formatCentavos(remaining));
+  } else if (remaining < 0) {
+    showMessage(balanceMessage, 'Payments are ' + formatCentavos(-remaining) + ' over the total.', true);
+  } else {
+    showMessage(balanceMessage, 'Payments match the total.');
+  }
+
+  // Enable checkout only when the cart, discount, and payment balance pass these checks.
+  completeButton.disabled = cart.size === 0 || !discountIsValid || totals.total <= 0 || remaining !== 0;
+}
+
+function renderSale() {
+  const totals = calculateTotals();
+
+  // With one payment the amount simply follows the total.
+  if (paymentLines.length === 1) {
+    paymentLines[0].amount = totals.total > 0 ? (totals.total / 100).toFixed(2) : '';
+  }
+
+  document.querySelector('#subtotal').textContent = formatCentavos(totals.subtotal);
+  document.querySelector('#tax-total').textContent = formatCentavos(totals.tax);
+  document.querySelector('#total').textContent = formatCentavos(totals.total);
+
+  renderCart();
+  renderPayments();
+  renderBalance();
+}
+
+async function completeSale() {
+  const totals = calculateTotals();
+
+  // Disable the button while submitting to discourage repeated checkout clicks.
+  completeButton.disabled = true;
+  showStatus(saleMessage, 'Recording sale…');
+
+  try {
+    // Send product IDs and quantities; the API calculates final prices and totals.
+    const result = await apiPost('sales.php', {
+      customer_id: document.querySelector('#customer-id').value || null,
+      discount: (totals.discount / 100).toFixed(2),
+      items: [...cart].map(([productId, line]) => ({ product_id: productId, qty: line.qty })),
+      payments: paymentLines.map((line) => ({
+        method: line.method,
+        amount: Number(line.amount).toFixed(2),
+        reference: line.reference,
+      })),
+    });
+
+    window.location.href = 'receipt.html?new=1&id=' + encodeURIComponent(result.id);
+  } catch (error) {
+    showMessage(saleMessage, error.message, true);
+
+    // Stock may have changed since the list loaded, so refresh it.
+    await loadProducts();
+  }
+}
+
+addPaymentButton.addEventListener('click', function () {
+  // Start the additional payment with the unpaid balance, never a negative amount.
+  const remaining = Math.max(0, remainingCentavos());
+  paymentLines.push({ method: 'gcash', amount: (remaining / 100).toFixed(2), reference: '' });
+  renderSale();
 });
-load();
-renderCart();
+
+// Wait for a typing pause to avoid requesting the catalog on every keystroke.
+searchInput.addEventListener('input', debounce(loadProducts));
+discountInput.addEventListener('input', renderSale);
+completeButton.addEventListener('click', completeSale);
+
+renderSale();
+await loadProducts();

@@ -1,107 +1,380 @@
 <?php
+
 require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../src/Audit.php';
+
 Response::allowMethods(['GET', 'POST', 'PUT']);
+
 $method = $_SERVER['REQUEST_METHOD'];
-$action = '';
-$input = [];
-if ($method !== 'GET') {
-    Auth::checkCsrf();
-    $input = Response::readJson();
-    $action = $input['action'] ?? '';
-}
-$user = Auth::requireFeature('inventory', $method === 'GET' ? 'view' : ($method === 'POST' ? 'create' : 'edit'));
+$permission = $method === 'GET' ? 'view' : ($method === 'POST' ? 'create' : 'edit');
+$user = Auth::requireFeature('inventory', $permission);
 $db = Database::connect();
+
+// Use the signed-in user's business so requests cannot choose another business's inventory.
 $businessId = (int) $user['business_id'];
+
 if ($method === 'GET') {
-    if (($_GET['view'] ?? '') === 'categories') {
-        $q=$db->prepare("SELECT id,name FROM categories WHERE business_id=? AND type IN ('product','part') ORDER BY name");
-        $q->execute([$businessId]);
-        Response::ok($q->fetchAll());
+    $view = $_GET['view'] ?? 'products';
+
+    if ($view === 'categories') {
+        listCategories($db, $businessId);
     }
-    $term = trim($_GET['q'] ?? '');
-    $query = '%'.$term.'%';
-    $stmt=$db->prepare('SELECT p.id,p.sku,p.name,p.category_id,c.name AS category_name,p.cost_price,p.selling_price,p.stock_qty,p.reorder_point,p.brand,p.is_serialized,p.is_published FROM products p LEFT JOIN categories c ON c.id=p.category_id AND c.business_id=p.business_id WHERE p.business_id=? AND (? = \'%%\' OR p.name ILIKE ? OR COALESCE(p.sku,\'\') ILIKE ? OR COALESCE(p.barcode,\'\') ILIKE ?) ORDER BY p.name LIMIT 500');
-    $stmt->execute([$businessId, $query, $query, $query, $query]);
+
+    if ($view === 'movements') {
+        listMovements($db, $businessId);
+    }
+
+    listProducts($db, $businessId, $user, $view === 'low_stock');
+}
+
+// Require CSRF validation before handling any inventory changes.
+Auth::checkCsrf();
+$input = Response::readJson();
+
+if (($input['action'] ?? '') === 'adjust_stock') {
+    adjustStock($db, $businessId, $user, $input);
+}
+
+if ($method === 'POST') {
+    createProduct($db, $businessId, $user, $input);
+}
+
+updateProduct($db, $businessId, $user, $input);
+
+// Cost data must be excluded from responses to cashiers and technicians.
+function canSeeCost($user)
+{
+    return in_array($user['role'], ['owner', 'manager', 'bookkeeper'], true);
+}
+
+function listCategories($db, $businessId)
+{
+    $stmt = $db->prepare(
+        "SELECT id, name FROM categories
+         WHERE business_id = ? AND type IN ('product', 'part')
+         ORDER BY name"
+    );
+    $stmt->execute([$businessId]);
+
     Response::ok($stmt->fetchAll());
 }
-if ($action === 'adjust_stock') {
-    $id=filter_var($input['id']??null, FILTER_VALIDATE_INT);
-    $delta=filter_var($input['quantity_change']??null, FILTER_VALIDATE_INT);
-    $note=trim($input['note']??'');
-    if (!$id || !$delta || strlen($note)>500) Response::error('Choose a product and enter a non-zero quantity change with a short reason');
+
+function listProducts($db, $businessId, $user, $lowStockOnly)
+{
+    $term = '%' . trim($_GET['q'] ?? '') . '%';
+
+    // Only fixed SQL fragments are added here; search values remain bound parameters.
+    $costColumn = canSeeCost($user) ? 'p.cost_price,' : '';
+    $lowStockFilter = $lowStockOnly ? 'AND p.stock_qty <= p.reorder_point' : '';
+
+    $stmt = $db->prepare(
+        'SELECT p.id, p.sku, p.barcode, p.name, p.brand, p.category_id, c.name AS category_name,
+                ' . $costColumn . ' p.selling_price, p.stock_qty, p.reorder_point,
+                (p.stock_qty <= p.reorder_point) AS is_low_stock,
+                p.variant, p.image_url, p.is_serialized, p.is_published
+         FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id
+         WHERE p.business_id = ? ' . $lowStockFilter . '
+           AND (p.name ILIKE ? OR COALESCE(p.sku, \'\') ILIKE ? OR COALESCE(p.barcode, \'\') ILIKE ? OR COALESCE(p.brand, \'\') ILIKE ?)
+         ORDER BY p.name
+         LIMIT 500'
+    );
+    $stmt->execute([$businessId, $term, $term, $term, $term]);
+
+    Response::ok($stmt->fetchAll());
+}
+
+function listMovements($db, $businessId)
+{
+    $productId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+
+    if (!$productId) {
+        Response::error('Product ID is required');
+    }
+
+    $stmt = $db->prepare(
+        'SELECT m.id, m.created_at, m.qty_change, m.reason, m.note, u.name AS user_name
+         FROM stock_movements m
+         LEFT JOIN users u ON u.id = m.user_id AND u.business_id = m.business_id
+         WHERE m.business_id = ? AND m.product_id = ?
+         ORDER BY m.created_at DESC, m.id DESC
+         LIMIT 100'
+    );
+    $stmt->execute([$businessId, $productId]);
+
+    Response::ok($stmt->fetchAll());
+}
+
+// Share validation so product creation and editing follow the same input rules.
+function readProductInput($db, $businessId, $input)
+{
+    $name = trim($input['name'] ?? '');
+    $sku = trim($input['sku'] ?? '');
+    $barcode = trim($input['barcode'] ?? '');
+    $brand = trim($input['brand'] ?? '');
+    $imageUrl = trim($input['image_url'] ?? '');
+    $cost = $input['cost_price'] ?? '0';
+    $price = $input['selling_price'] ?? '0';
+    $qty = filter_var($input['stock_qty'] ?? 0, FILTER_VALIDATE_INT);
+    $reorder = filter_var($input['reorder_point'] ?? 0, FILTER_VALIDATE_INT);
+    $categoryId = ($input['category_id'] ?? '') === ''
+        ? null
+        : filter_var($input['category_id'], FILTER_VALIDATE_INT);
+
+    if ($name === '' || strlen($name) > 180) {
+        Response::error('Enter a product name up to 180 characters');
+    }
+
+    if (strlen($sku) > 80 || strlen($barcode) > 80 || strlen($brand) > 80) {
+        Response::error('SKU, barcode and brand must be 80 characters or fewer');
+    }
+
+    if (!is_numeric($cost) || !is_numeric($price) || (float) $cost < 0 || (float) $price < 0) {
+        Response::error('Prices must be numbers of zero or more');
+    }
+
+    if ($qty === false || $qty < 0 || $reorder === false || $reorder < 0) {
+        Response::error('Stock and reorder point must be whole numbers of zero or more');
+    }
+
+    if ($imageUrl !== '' && (strlen($imageUrl) > 500 || !preg_match('#^https?://#i', $imageUrl))) {
+        Response::error('Image must be a web address starting with http:// or https://');
+    }
+
+    if ($categoryId === false) {
+        Response::error('Category not found');
+    }
+
+    // A valid category ID must also belong to the current business.
+    if ($categoryId !== null) {
+        $stmt = $db->prepare('SELECT 1 FROM categories WHERE id = ? AND business_id = ?');
+        $stmt->execute([$categoryId, $businessId]);
+
+        if (!$stmt->fetchColumn()) {
+            Response::error('Category not found');
+        }
+    }
+
+    return [
+        'name' => $name,
+        'sku' => $sku === '' ? null : $sku,
+        'barcode' => $barcode === '' ? null : $barcode,
+        'brand' => $brand === '' ? null : $brand,
+        'image_url' => $imageUrl === '' ? null : $imageUrl,
+        'variant' => json_encode(readVariant($input['variant'] ?? [])),
+        'cost_price' => $cost,
+        'selling_price' => $price,
+        'stock_qty' => $qty,
+        'reorder_point' => $reorder,
+        'category_id' => $categoryId,
+        'is_published' => filter_var($input['is_published'] ?? false, FILTER_VALIDATE_BOOLEAN),
+    ];
+}
+
+function readVariant($variant)
+{
+    if (!is_array($variant) || count($variant) > 10) {
+        Response::error('Variant can have up to 10 labels');
+    }
+
+    $clean = [];
+
+    foreach ($variant as $label => $value) {
+        $label = trim((string) $label);
+        $value = is_scalar($value) ? trim((string) $value) : '';
+
+        if ($label === '' || $value === '') {
+            continue;
+        }
+
+        if (strlen($label) > 40 || strlen($value) > 60) {
+            Response::error('Variant labels and values are too long');
+        }
+
+        $clean[$label] = $value;
+    }
+
+    // Keep empty variants encoded as a JSON object ({}) rather than an array ([]).
+    return (object) $clean;
+}
+
+function isDuplicateSku($error)
+{
+    // PostgreSQL uses 23505 for unique constraint violations.
+    return $error instanceof PDOException && $error->getCode() === '23505';
+}
+
+function createProduct($db, $businessId, $user, $input)
+{
+    $product = readProductInput($db, $businessId, $input);
+
+    // Save the product, opening stock movement, and audit record together.
     $db->beginTransaction();
+
     try {
-        $q=$db->prepare('SELECT id,stock_qty FROM products WHERE id=? AND business_id=? FOR UPDATE');
-        $q->execute([$id, $businessId]);
-        $old=$q->fetch();
-        if(!$old) {
+        $stmt = $db->prepare(
+            'INSERT INTO products (business_id, category_id, sku, barcode, name, brand, variant, image_url,
+                                   cost_price, selling_price, stock_qty, reorder_point, is_published)
+             VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?)
+             RETURNING id, sku, name'
+        );
+        $stmt->execute([
+            $businessId, $product['category_id'], $product['sku'], $product['barcode'], $product['name'],
+            $product['brand'], $product['variant'], $product['image_url'],
+            canSeeCost($user) ? $product['cost_price'] : 0, $product['selling_price'],
+            $product['stock_qty'], $product['reorder_point'], $product['is_published'] ? 'true' : 'false',
+        ]);
+        $created = $stmt->fetch();
+
+        if ($product['stock_qty'] > 0) {
+            recordMovement($db, $businessId, $created['id'], $product['stock_qty'], 'Opening stock', $user['id']);
+        }
+
+        Audit::record($db, $businessId, $user['id'], 'product_created', 'products', $created['id'], null, $created);
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+
+        if (isDuplicateSku($e)) {
+            Response::error('Another product already uses this SKU');
+        }
+
+        throw $e;
+    }
+
+    Response::ok($created, 201);
+}
+
+function updateProduct($db, $businessId, $user, $input)
+{
+    $productId = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT);
+
+    if (!$productId) {
+        Response::error('Product ID is required');
+    }
+
+    $product = readProductInput($db, $businessId, $input);
+    $db->beginTransaction();
+
+    try {
+        // Lock the row so stock changes cannot occur between reading and updating it.
+        $stmt = $db->prepare(
+            'SELECT id, sku, name, cost_price, selling_price, stock_qty, reorder_point, category_id, is_published
+             FROM products WHERE id = ? AND business_id = ? FOR UPDATE'
+        );
+        $stmt->execute([$productId, $businessId]);
+        $old = $stmt->fetch();
+
+        if (!$old) {
             $db->rollBack();
             Response::error('Product not found', 404);
         }
-        $next=(int)$old['stock_qty']+$delta;
-        if($next<0) {
+
+        // Preserve the existing cost when the user cannot access cost data.
+        $cost = canSeeCost($user) ? $product['cost_price'] : $old['cost_price'];
+
+        $stmt = $db->prepare(
+            'UPDATE products
+             SET category_id = ?, sku = ?, barcode = ?, name = ?, brand = ?, variant = ?::jsonb, image_url = ?,
+                 cost_price = ?, selling_price = ?, stock_qty = ?, reorder_point = ?, is_published = ?
+             WHERE id = ? AND business_id = ?'
+        );
+        $stmt->execute([
+            $product['category_id'], $product['sku'], $product['barcode'], $product['name'], $product['brand'],
+            $product['variant'], $product['image_url'], $cost, $product['selling_price'],
+            $product['stock_qty'], $product['reorder_point'], $product['is_published'] ? 'true' : 'false',
+            $productId, $businessId,
+        ]);
+
+        // Record only the quantity difference so movement history matches the stock change.
+        $change = $product['stock_qty'] - (int) $old['stock_qty'];
+
+        if ($change !== 0) {
+            recordMovement($db, $businessId, $productId, $change, 'Inventory form adjustment', $user['id']);
+        }
+
+        Audit::record($db, $businessId, $user['id'], 'product_updated', 'products', $productId, $old, [
+            'name' => $product['name'],
+            'sku' => $product['sku'],
+            'selling_price' => $product['selling_price'],
+            'stock_qty' => $product['stock_qty'],
+            'is_published' => $product['is_published'],
+        ]);
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+
+        if (isDuplicateSku($e)) {
+            Response::error('Another product already uses this SKU');
+        }
+
+        throw $e;
+    }
+
+    Response::ok(['id' => $productId, 'name' => $product['name']]);
+}
+
+// Use the caller's transaction so movement records roll back with the stock update.
+function recordMovement($db, $businessId, $productId, $qtyChange, $note, $userId)
+{
+    $stmt = $db->prepare(
+        "INSERT INTO stock_movements (business_id, product_id, qty_change, reason, note, user_id)
+         VALUES (?, ?, ?, 'adjustment', ?, ?)"
+    );
+    $stmt->execute([$businessId, $productId, $qtyChange, $note, $userId]);
+}
+
+function adjustStock($db, $businessId, $user, $input)
+{
+    $productId = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT);
+    $change = filter_var($input['quantity_change'] ?? null, FILTER_VALIDATE_INT);
+    $note = trim($input['note'] ?? '');
+
+    if (!$productId || !$change || $note === '' || strlen($note) > 500) {
+        Response::error('Choose a product, enter a non-zero quantity change, and give a short reason');
+    }
+
+    // Keep the quantity, movement history, and audit record consistent if any write fails.
+    $db->beginTransaction();
+
+    try {
+        // Serialize changes to this product so concurrent adjustments use the latest quantity.
+        $stmt = $db->prepare('SELECT stock_qty FROM products WHERE id = ? AND business_id = ? FOR UPDATE');
+        $stmt->execute([$productId, $businessId]);
+        $oldQty = $stmt->fetchColumn();
+
+        if ($oldQty === false) {
+            $db->rollBack();
+            Response::error('Product not found', 404);
+        }
+
+        $newQty = (int) $oldQty + $change;
+
+        if ($newQty < 0) {
             $db->rollBack();
             Response::error('Stock cannot be reduced below zero');
         }
-        $db->prepare('UPDATE products SET stock_qty=? WHERE id=? AND business_id=?')->execute([$next, $id, $businessId]);
-        $db->prepare("INSERT INTO stock_movements(business_id,product_id,qty_change,reason,note,user_id) VALUES(?,?,?,'adjustment',?,?)")->execute([$businessId, $id, $delta, $note, $user['id']]);
-        Audit::record($db, $businessId, $user['id'], 'stock_adjusted', 'products', $id, ['stock_qty'=>(int)$old['stock_qty']], ['stock_qty'=>$next, 'reason'=>$note]);
+
+        $stmt = $db->prepare('UPDATE products SET stock_qty = ? WHERE id = ? AND business_id = ?');
+        $stmt->execute([$newQty, $productId, $businessId]);
+        recordMovement($db, $businessId, $productId, $change, $note, $user['id']);
+
+        Audit::record($db, $businessId, $user['id'], 'stock_adjusted', 'products', $productId, ['stock_qty' => (int) $oldQty], [
+            'stock_qty' => $newQty,
+            'reason' => $note,
+        ]);
         $db->commit();
-        Response::ok(['id'=>$id, 'stock_qty'=>$next]);
-    }
-    catch(Throwable $e) {
-        if($db->inTransaction())$db->rollBack();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+
         throw $e;
     }
-}
-$id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT);
-$sku = trim($input['sku'] ?? '');
-$name=trim($input['name']??'');
-$category=($input['category_id']??'')===''?null:filter_var($input['category_id'], FILTER_VALIDATE_INT);
-$cost=$input['cost_price']??'0';
-$price=$input['selling_price']??'0';
-$qty=filter_var($input['stock_qty']??0, FILTER_VALIDATE_INT);
-$reorder=filter_var($input['reorder_point']??0, FILTER_VALIDATE_INT);
-if($name===''||strlen($name)>180||strlen($sku)>80||!is_numeric($cost)||!is_numeric($price)||(float)$cost<0||(float)$price<0||$qty===false||$qty<0||$reorder===false||$reorder<0||($category!==null&&$category===false))Response::error('Enter a product name and valid prices, category, and whole-number stock quantities');
-if($category!==null) {
-    $c=$db->prepare('SELECT 1 FROM categories WHERE id=? AND business_id=?');
-    $c->execute([$category, $businessId]);
-    if(!$c->fetchColumn())Response::error('Category not found');
-}
-if($method==='POST') {
-    $db->beginTransaction();
-    try {
-        $stmt=$db->prepare('INSERT INTO products(business_id,category_id,sku,name,cost_price,selling_price,stock_qty,reorder_point) VALUES(?,?,?,?,?,?,?,?) RETURNING id,sku,name');
-        $stmt->execute([$businessId, $category, $sku?:null, $name, $cost, $price, $qty, $reorder]);
-        $p=$stmt->fetch();
-        if($qty>0)$db->prepare("INSERT INTO stock_movements(business_id,product_id,qty_change,reason,note,user_id) VALUES(?,?,?,'adjustment','Opening stock',?)")->execute([$businessId, $p['id'], $qty, $user['id']]);
-        Audit::record($db, $businessId, $user['id'], 'product_created', 'products', $p['id'], null, $p);
-        $db->commit();
-        Response::ok($p, 201);
-    }
-    catch(Throwable $e) {
-        if($db->inTransaction())$db->rollBack();
-        throw $e;
-    }
-}
-if(!$id)Response::error('Product ID is required');
-$db->beginTransaction();
-try {
-    $q=$db->prepare('SELECT id,sku,name,cost_price,selling_price,stock_qty,reorder_point,category_id FROM products WHERE id=? AND business_id=? FOR UPDATE');
-    $q->execute([$id, $businessId]);
-    $old=$q->fetch();
-    if(!$old) {
-        $db->rollBack();
-        Response::error('Product not found', 404);
-    }
-    $delta=(int)$qty-(int)$old['stock_qty'];
-    $db->prepare('UPDATE products SET category_id=?,sku=?,name=?,cost_price=?,selling_price=?,stock_qty=?,reorder_point=? WHERE id=? AND business_id=?')->execute([$category, $sku?:null, $name, $cost, $price, $qty, $reorder, $id, $businessId]);
-    if($delta!==0)$db->prepare("INSERT INTO stock_movements(business_id,product_id,qty_change,reason,note,user_id) VALUES(?,?,?,'adjustment','Inventory form adjustment',?)")->execute([$businessId, $id, $delta, $user['id']]);
-    Audit::record($db, $businessId, $user['id'], 'product_updated', 'products', $id, $old, ['name'=>$name, 'sku'=>$sku, 'selling_price'=>$price, 'stock_qty'=>$qty]);
-    $db->commit();
-    Response::ok(['id'=>$id, 'name'=>$name]);
-}
-catch(Throwable $e) {
-    if($db->inTransaction())$db->rollBack();
-    throw $e;
+
+    Response::ok(['id' => $productId, 'stock_qty' => $newQty]);
 }

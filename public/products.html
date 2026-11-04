@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | JVTEL Enterprise</title>
+  
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/public.css">
+  <link rel="stylesheet" href="assets/css/products.css">
+</head>
+<body>
+  <main class="container">
+    <header class="products-header">
+      <h1>Products</h1>
+      <p class="text-muted">Browse what JVTEL Enterprise has in stock. Visit us at Marymart Mall to buy.</p>
+    </header>
+
+    <form id="filter-form" class="card products-filters" role="search">
+      <div class="filter-field filter-search">
+        <label for="search">Search</label>
+        <input id="search" name="q" type="search" placeholder="Name or brand" maxlength="80">
+      </div>
+
+      <!-- Brand and category choices are populated by products.js from API data. -->
+      <div class="filter-field">
+        <label for="brand-filter">Brand</label>
+        <select id="brand-filter" name="brand">
+          <option value="">All brands</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="category-filter">Category</label>
+        <select id="category-filter" name="category_id">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="min-price">Min price (₱)</label>
+        <input id="min-price" name="min_price" type="number" min="0" step="1" inputmode="numeric">
+      </div>
+      <div class="filter-field">
+        <label for="max-price">Max price (₱)</label>
+        <input id="max-price" name="max_price" type="number" min="0" step="1" inputmode="numeric">
+      </div>
+      <div class="filter-field">
+        <label for="availability-filter">Availability</label>
+        <select id="availability-filter" name="availability">
+          <option value="">Any</option>
+          <option value="in_stock">In stock</option>
+          <option value="out_of_stock">Out of stock</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <button id="clear-filters" class="btn" type="button">Clear</button>
+      </div>
+    </form>
+
+    <!-- Announce loading and result updates without moving keyboard focus. -->
+    <p id="product-message" class="text-muted" role="status" aria-live="polite">Loading products…</p>
+    <section id="product-list" class="product-grid" aria-label="Product list"></section>
+  </main>
+
+  <script type="module" src="assets/js/pages/products.js"></script>
+</body>
+</html>
