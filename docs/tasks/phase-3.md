@@ -132,6 +132,8 @@
 
 ## Czarina — Full-stack Dev 3 — Accounting reports and controls
 
+**Progress (commit `61a5c7d`):** Added accounting and reports interfaces and APIs, permissions API code, and a finance migration. Calculations, access controls and database integration still need verification.
+
 ### Module and feature checklist
 
 - [ ] Build chart of accounts and balanced manual journal entries.
