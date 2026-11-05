@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Role permissions | JVTEL Enterprise</title>
+    <script src="../assets/js/theme.js"></script>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Administration</p>
+          <h1>Role permissions</h1>
+          <p>
+            Choose what each role can do, and switch whole modules on or off.
+            The owner always has full access.
+          </p>
+        </div>
+      </header>
+
+      <p id="permission-message" class="admin-message" role="status"></p>
+
+      <section class="card admin-stack" aria-labelledby="modules-title">
+        <h2 id="modules-title">Modules</h2>
+        <p class="admin-muted">
+          A switched-off module is hidden and refused for every role, including the owner.
+        </p>
+        <div id="modules" class="permission-modules"></div>
+      </section>
+
+      <section class="card admin-stack" aria-labelledby="matrix-title">
+        <h2 id="matrix-title">Access by role</h2>
+        <div class="admin-table-wrap">
+          <table class="admin-table permission-table">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">Feature</th>
+                <th scope="col">View</th>
+                <th scope="col">Create</th>
+                <th scope="col">Edit</th>
+                <th scope="col">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="permission-rows">
+              <tr><td colspan="6" class="admin-empty">Loading permissions…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-actions">
+          <button id="save-permissions" class="btn btn-primary" type="button">
+            Save permissions
+          </button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="../assets/js/admin/permissions.js"></script>
+  </body>
+</html>

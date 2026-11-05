@@ -56,7 +56,7 @@ function makePermissionRow(role, feature, values) {
   const roleCell = document.createElement("td");
   roleCell.textContent = role;
   const featureCell = document.createElement("td");
-  featureCell.textContent = feature;
+  featureCell.textContent = feature.replaceAll("_", " ");
   row.append(roleCell, featureCell);
   for (const action of ["view", "create", "edit", "delete"]) {
     const cell = document.createElement("td");
