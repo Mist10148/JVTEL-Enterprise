@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../assets/js/theme.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Business settings | MSMease</title>
@@ -19,16 +20,6 @@
           </p>
         </div>
       </header>
-      <nav class="admin-nav" aria-label="Administration navigation">
-        <a class="nav-back" href="dashboard.html">← Dashboard</a
-        ><span class="admin-nav-group"
-          ><span class="admin-nav-label">ADMINISTRATION</span
-          ><a href="settings.html" aria-current="page">Business settings</a
-          ><a href="users.html">Staff accounts</a
-          ><a href="permissions.html">Permissions</a
-          ><a href="audit.html">Audit log</a></span
-        >
-      </nav>
       <section class="card admin-stack">
         <h2>Business profile</h2>
         <form id="business-form" class="admin-form">
@@ -97,6 +88,7 @@
         </form>
         <p id="defaults-message" class="admin-message" role="status"></p>
       </section>
+      <script type="module" src="../assets/js/admin/shell.js"></script>
       <script type="module" src="../assets/js/admin/settings.js"></script>
     </main>
   </body>

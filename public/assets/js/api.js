@@ -166,8 +166,16 @@ const PREVIEW_FEATURES = [
   "website", "accounting", "reports", "audit", "user_management", "settings",
 ];
 
+let userRequest = null;
+
 // For admin pages: returns the signed-in user or sends them to the login page.
-export async function requireUser() {
+// The result is shared, so the admin shell and the page script make one request.
+export function requireUser() {
+  userRequest ||= loadUser();
+  return userRequest;
+}
+
+async function loadUser() {
   if (previewMode) {
     showPreviewNotice();
     currentPermissions = Object.fromEntries(

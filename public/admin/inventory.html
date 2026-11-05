@@ -20,15 +20,6 @@
       </div>
     </header>
 
-    <nav class="admin-nav" aria-label="Inventory navigation">
-      <a class="nav-back" href="dashboard.html">← Dashboard</a>
-      <span class="admin-nav-group">
-        <span class="admin-nav-label">SALES &amp; STOCK</span>
-        <a href="inventory.html" aria-current="page">Inventory</a>
-        <a href="pos.html">Point of Sale</a>
-        <a href="sales-history.html">Sales History</a>
-      </span>
-    </nav>
 
     <!-- Keep product controls hidden until permissions are checked; the API must also enforce access. -->
     <section id="product-form-card" class="card admin-stack" hidden>
@@ -187,6 +178,7 @@
     </section>
   </main>
 
+  <script type="module" src="../assets/js/admin/shell.js"></script>
   <script type="module" src="../assets/js/admin/inventory.js"></script>
 </body>
 </html>
