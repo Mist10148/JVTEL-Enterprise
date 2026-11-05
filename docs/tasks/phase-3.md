@@ -7,7 +7,7 @@
 ### Module and feature checklist
 
 - [ ] Approve accounting/reporting migrations before implementation.
-- [ ] Review ledger constraints so journal entries cannot save unless debits equal credits.
+- [x] Review ledger constraints so journal entries cannot save unless debits equal credits.
 - [ ] Review indexes and date-range query behavior for reports, aging, and reconciliation.
 - [ ] Build safe natural-language report support using approved report functions, never model-generated SQL.
 - [ ] Verify dashboard totals, report totals, and financial statements use consistent source data.
@@ -79,7 +79,7 @@
 
 ### Module and feature checklist
 
-- [ ] Add staff notes and customer tags using approved database changes.
+- [x] Add staff notes and customer tags using approved database changes.
 - [ ] Add tag filtering and ensure notes remain staff-only.
 - [ ] Support approved customer-related report data without exposing private information publicly.
 
@@ -134,15 +134,17 @@
 
 **Progress (commit `61a5c7d`):** Added accounting and reports interfaces and APIs, permissions API code, and a finance migration. Calculations, access controls and database integration still need verification.
 
-On 2026-11-05, owner accounting and permissions reads succeeded, while the tested cashier could not access accounting or permissions. Report calculations, financial writes and remaining role restrictions still need verification.
+On 2026-11-05, owner accounting and permissions reads succeeded, while the tested cashier could not access accounting or permissions.
+
+**2026-11-05 fix pass:** Unbalanced journals are rejected and balanced ones post; finance statements are refused for managers; module switches refuse every role and hide the module from the menu; system accounts cannot be deactivated; Reports and Audit now show tables with CSV export and the missing Permissions page was added. Still open: auto-posting purchases, expenses and refunds, AP aging, report print views and charts, and checking report totals against the dashboard.
 
 ### Module and feature checklist
 
-- [ ] Build chart of accounts and balanced manual journal entries.
+- [x] Build chart of accounts and balanced manual journal entries.
 - [ ] Auto-post sales, purchases, expenses, refunds, and released repairs to approved accounts.
 - [ ] Build ledger, AR/AP aging, tax summary, financial statements, sales reports, and staff-performance reports.
-- [ ] Build custom permissions and module toggles; owner retains every permission.
-- [ ] Protect cost/profit/accounting data from unauthorized roles.
+- [x] Build custom permissions and module toggles; owner retains every permission.
+- [x] Protect cost/profit/accounting data from unauthorized roles.
 
 ### Feature-to-screen map
 
@@ -158,7 +160,7 @@ On 2026-11-05, owner accounting and permissions reads succeeded, while the teste
 - [ ] **Accounts/Ledger:** grouped accounts, add/edit, date range, debit/credit/running balance, balanced-entry feedback.
 - [ ] **Financial Statements:** income statement, balance sheet, cash flow, tax, aging tabs, subtotals, exports/print.
 - [ ] **Reports:** report picker, date/group filters, data table/chart, export, print, loading/no-results/error states.
-- [ ] **Permissions/Modules:** roles versus features matrix, disabled owner permissions, module switches, save confirmation.
+- [x] **Permissions/Modules:** roles versus features matrix, disabled owner permissions, module switches, save confirmation.
 
 ### Test and handoff checklist
 
