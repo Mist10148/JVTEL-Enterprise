@@ -24,7 +24,7 @@
 - Quote creation, purchase orders, messages, and other writes wait for their feature owners’ endpoints and business-rule validation.
 - Natural-language financial reports wait for Phase 3 report functions.
 - Forecasts, reorder recommendations, anomaly alerts, and repair estimates wait for Phase 4 source data and review workflows.
-- The reusable floating widget is mounted on future admin pages by their owners; current admin placeholders are not replaced by AI work.
+- The floating widget is mounted on every protected admin page by the shared admin shell (`public/assets/js/admin/shell.js`), except the assistant workspace itself and the printable receipt.
 
 ## Release gates
 
@@ -32,6 +32,6 @@ Before release, run the PHP safety tests, RAG chunk test, and deployment schema 
 
 ## Dedicated phase completion
 
-The dedicated AI phase is complete once migration `003_ai_staff_controls.sql` is applied and the release gates pass. The reusable widget remains intentionally unmounted from placeholder admin pages; their owners must call `mountAssistantWidget()` only after their protected page calls `requireUser()` and loads `base.css`, `admin.css`, and `ai.css`.
+The dedicated AI phase is complete once migration `003_ai_staff_controls.sql` is applied and the release gates pass. The widget is mounted by the shared admin shell after `requireUser()` succeeds, and the shell adds `ai.css` when a page does not load it. A new admin page gets the widget automatically by loading `shell.js`; it is not mounted in local preview mode.
 
 To verify a configured development environment, apply migrations in filename order, run `database/verify_schema.sql`, then authenticate with the seeded owner account. Check settings read/update and restore the original values, one staff chat lookup, all four copy-only drafts, disabled-assistant rejection, public stock privacy, and privacy-safe `ai_audit_events` metadata. Never export prompts, answers, API keys, or customer data during this check.

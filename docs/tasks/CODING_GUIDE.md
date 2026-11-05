@@ -332,6 +332,8 @@ Every page that loads data should show:
 ## 7. Before you open a PR
 
 - [ ] I tested it in the browser and it works.
+- [ ] Every new file my change needs (JS modules, pages, migrations) is committed — `git status` shows nothing left over.
+- [ ] I updated the docs (API reference, changelog) if I added or changed an endpoint, page or migration.
 - [ ] I checked light **and** dark mode.
 - [ ] I checked a 360px phone width.
 - [ ] No `console.log` left behind (except on purpose).

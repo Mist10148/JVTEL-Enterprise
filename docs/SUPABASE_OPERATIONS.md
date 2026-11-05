@@ -4,7 +4,18 @@
 
 Use the database connection values from Supabase Dashboard > Project Settings > Database in the local `.env`. Prefer the session pooler host when the application host has no IPv6 support. Keep `DB_SSLMODE=require`.
 
-Run `database/schema.sql` once for a new project, then run `database/seed.sql`. Apply files in `database/migrations/` in filename order after the base schema.
+Run `database/schema.sql` once for a new project, then run `database/seed.sql`. Apply files in `database/migrations/` in filename order after the base schema:
+
+| Migration | Adds |
+|---|---|
+| `001_rag_foundation.sql` | pgvector knowledge base, AI audit events, private knowledge bucket |
+| `002_ai_rate_limit.sql` | Public chatbot rate-limit column and index |
+| `003_ai_staff_controls.sql` | Staff AI request mode and draft type |
+| `004_repairs_admin_finance.sql` | Repair parts and payments, chart of accounts, balanced journals, expenses, role permissions, warranty claims, customer tags |
+| `005_permission_features.sql` | Lets role permissions cover dashboard, sales, inventory and website |
+| `006_standard_accounts_for_new_businesses.sql` | Gives every business (including new ones) the standard accounts that POS and repairs post to |
+
+Name new migrations `NNN_short_description.sql` with the next number, make them safe to run twice (`if not exists`, `on conflict do nothing`, `drop … if exists`), never rewrite existing rows without a backup plan, and add a check for the new objects to `database/verify_schema.sql`. Record the migration in the table above and in [CHANGELOG.md](CHANGELOG.md).
 
 Never commit `.env`, database passwords, service-role keys, or Gemini keys. `.env.example` lists every required setting without real values.
 
@@ -36,6 +47,6 @@ Rotate a database password, Gemini API key, or Supabase service-role key in its 
 
 Use Supabase backups and point-in-time recovery according to the project plan. Test restoration in a separate project before relying on it for production recovery.
 
-## CJ integration gates
+## Integration checks
 
-The product, POS, and dashboard endpoints are placeholders in this repository. Their data-to-screen integration review remains open until their owners provide implementations for CJ to review.
+Product, POS, inventory, repair, warranty, customer, website and dashboard endpoints are implemented. After a migration or a change to those modules, run the live smoke checklist in [tests/README.md](../tests/README.md) against a development database and remove the temporary records it creates.
