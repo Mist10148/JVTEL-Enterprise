@@ -2,7 +2,8 @@ import { apiGet, apiPost, apiPut, requireUser } from '../api.js';
 import { formatPeso, formatDateTime } from './format.js';
 import { showMessage, showStatus, createCell, createButton, createEmptyRow, debounce } from './ui-helpers.js';
 
-const user = await requireUser();
+// requireUser() redirects to login and returns null when signed out.
+const user = (await requireUser()) || { role: '' };
 
 // These mirror the API rules. The API still rejects anyone who is not allowed.
 const CAN_EDIT = ['owner', 'manager'].includes(user.role);

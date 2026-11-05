@@ -4,7 +4,8 @@ import { showMessage, showStatus, createCell, createButton, createEmptyRow, debo
 
 await requireUser();
 
-const PAYMENT_METHODS = ['cash', 'gcash', 'maya', 'card', 'bank'];
+// Replaced by the methods enabled in Settings once the catalog loads.
+let PAYMENT_METHODS = ['cash', 'gcash', 'maya', 'card', 'bank'];
 const MAX_PAYMENTS = 10;
 
 const searchInput = document.querySelector('#product-search');
@@ -102,6 +103,12 @@ async function loadProducts() {
 
     // Use the business's checkout settings when displaying estimated tax.
     taxSettings = data.checkout || taxSettings;
+    if (Array.isArray(data.payment_methods) && data.payment_methods.length > 0) {
+      PAYMENT_METHODS = data.payment_methods;
+      paymentLines.forEach(function (line) {
+        if (!PAYMENT_METHODS.includes(line.method)) line.method = PAYMENT_METHODS[0];
+      });
+    }
     renderCatalog(data.products);
     showStatus(productMessage, data.products.length + (data.products.length === 1 ? ' available product.' : ' available products.'));
     renderSale();
@@ -298,7 +305,8 @@ async function completeSale() {
 addPaymentButton.addEventListener('click', function () {
   // Start the additional payment with the unpaid balance, never a negative amount.
   const remaining = Math.max(0, remainingCentavos());
-  paymentLines.push({ method: 'gcash', amount: (remaining / 100).toFixed(2), reference: '' });
+  const nextMethod = PAYMENT_METHODS.find((method) => method !== 'cash') || PAYMENT_METHODS[0];
+  paymentLines.push({ method: nextMethod, amount: (remaining / 100).toFixed(2), reference: '' });
   renderSale();
 });
 
