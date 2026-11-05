@@ -1,7 +1,11 @@
 <?php
 
 require_once __DIR__ . '/../../src/bootstrap.php';
-require_once __DIR__ . '/../../src/Audit.php';
+
+// Thrown for problems the cashier can fix. Database errors are never shown to the browser.
+class SaleValidationException extends RuntimeException
+{
+}
 
 Response::allowMethods(['GET', 'POST']);
 
@@ -62,6 +66,7 @@ function listPosProducts($db, $businessId)
     Response::ok([
         'products' => $stmt->fetchAll(),
         'checkout' => loadCheckoutSettings($db, $businessId),
+        'payment_methods' => enabledPaymentMethods($db, $businessId),
     ]);
 }
 
@@ -176,39 +181,39 @@ function createSale($db, $businessId, $user)
 {
     $input = Response::readJson();
     $items = $input['items'] ?? [];
-    $payments = $input['payments'] ?? [];
-    $discount = $input['discount'] ?? 0;
     $customerId = readCustomerId($db, $businessId, $input['customer_id'] ?? null);
 
     if (!is_array($items) || count($items) < 1 || count($items) > 100) {
         Response::error('Add at least one item to the sale');
     }
 
-    if (!is_numeric($discount) || (float) $discount < 0) {
-        Response::error('Discount must be zero or more');
+    $discount = moneyToCents($input['discount'] ?? 0);
+
+    if ($discount === null || $discount < 0) {
+        Response::error('Discount must be zero or more, with at most two decimal places');
     }
 
-    $paymentTotal = checkPayments($payments);
+    $payments = checkPayments($db, $businessId, $input['payments'] ?? []);
+    $paymentTotal = array_sum(array_column($payments, 'cents'));
 
     // Roll back the entire sale if stock, payments, accounting, or audit recording fails.
     $db->beginTransaction();
 
     try {
         // Recalculate from database prices rather than trusting totals sent by the browser.
+        // All money below is in centavos so rounding matches the POS screen exactly.
         $lines = lockSaleLines($db, $businessId, $items);
         $subtotal = array_sum(array_column($lines, 'line'));
-        $discount = (float) $discount;
 
         if ($discount > $subtotal) {
-            throw new RuntimeException('Discount cannot exceed the sale subtotal');
+            throw new SaleValidationException('Discount cannot exceed the sale subtotal');
         }
 
         $tax = calculateTax(loadCheckoutSettings($db, $businessId), $subtotal - $discount);
-        $total = round($subtotal - $discount + $tax, 2);
+        $total = $subtotal - $discount + $tax;
 
-        // Allow a small floating-point tolerance while requiring payments to match the total.
-        if (abs($paymentTotal - $total) > 0.009) {
-            throw new RuntimeException('Payment total must equal the sale total');
+        if ($paymentTotal !== $total) {
+            throw new SaleValidationException('Payment total must equal the sale total');
         }
 
         $sale = insertSale($db, $businessId, $user['id'], $customerId, $subtotal, $discount, $tax, $total);
@@ -218,7 +223,7 @@ function createSale($db, $businessId, $user)
 
         Audit::record($db, $businessId, $user['id'], 'sale_completed', 'sales', $sale['id'], null, [
             'receipt_no' => $sale['receipt_no'],
-            'total' => $total,
+            'total' => centsToMoney($total),
             'items' => count($lines),
         ]);
 
@@ -228,14 +233,43 @@ function createSale($db, $businessId, $user)
             $db->rollBack();
         }
 
-        if ($e instanceof RuntimeException) {
+        if ($e instanceof SaleValidationException) {
             Response::error($e->getMessage());
         }
 
         throw $e;
     }
 
-    Response::ok(['id' => $sale['id'], 'receipt_no' => $sale['receipt_no'], 'total' => $total], 201);
+    Response::ok(['id' => $sale['id'], 'receipt_no' => $sale['receipt_no'], 'total' => centsToMoney($total)], 201);
+}
+
+// Converts a peso amount to whole centavos. Returns null for anything that is not
+// a number with at most two decimal places, so 50.004 can never slip through.
+function moneyToCents($value)
+{
+    if (is_int($value)) {
+        return $value * 100;
+    }
+
+    if (is_float($value)) {
+        $value = (string) $value;
+    }
+
+    if (!is_string($value) || !preg_match('/^-?\d{1,9}(\.\d{1,2})?$/', trim($value))) {
+        return null;
+    }
+
+    $parts = explode('.', trim($value)) + [1 => '0'];
+    $sign = str_starts_with($parts[0], '-') ? -1 : 1;
+    $whole = abs((int) $parts[0]);
+    $fraction = (int) str_pad($parts[1], 2, '0');
+
+    return $sign * ($whole * 100 + $fraction);
+}
+
+function centsToMoney($cents)
+{
+    return number_format($cents / 100, 2, '.', '');
 }
 
 function readCustomerId($db, $businessId, $customerId)
@@ -262,36 +296,60 @@ function readCustomerId($db, $businessId, $customerId)
     return $customerId;
 }
 
-// Returns the sum of all payment amounts after checking each one.
-function checkPayments($payments)
+// Checks every payment and returns them with their amount in centavos.
+function checkPayments($db, $businessId, $payments)
 {
-    $allowedMethods = ['cash', 'gcash', 'maya', 'card', 'bank'];
+    $allowedMethods = enabledPaymentMethods($db, $businessId);
 
     if (!is_array($payments) || count($payments) < 1 || count($payments) > 10) {
         Response::error('Add at least one payment');
     }
 
-    $paymentTotal = 0;
+    $clean = [];
 
     foreach ($payments as $payment) {
-        $method = $payment['method'] ?? '';
-        $amount = $payment['amount'] ?? null;
+        $method = is_array($payment) ? ($payment['method'] ?? '') : '';
+        $cents = is_array($payment) ? moneyToCents($payment['amount'] ?? null) : null;
+        $reference = is_array($payment) ? trim((string) ($payment['reference'] ?? '')) : '';
 
         if (!in_array($method, $allowedMethods, true)) {
-            Response::error('Unknown payment method');
+            Response::error('That payment method is not accepted');
         }
 
-        if (!is_numeric($amount) || (float) $amount <= 0) {
-            Response::error('Each payment amount must be greater than zero');
+        if ($cents === null || $cents <= 0) {
+            Response::error('Each payment amount must be greater than zero, with at most two decimal places');
         }
 
-        $paymentTotal += (float) $amount;
+        if (strlen($reference) > 120) {
+            Response::error('Payment reference is too long');
+        }
+
+        $clean[] = ['method' => $method, 'cents' => $cents, 'reference' => $reference];
     }
 
-    return $paymentTotal;
+    return $clean;
 }
 
-function calculateTax($checkout, $taxableAmount)
+// Payment methods switched off in Settings cannot be used at checkout.
+function enabledPaymentMethods($db, $businessId)
+{
+    $allMethods = ['cash', 'gcash', 'maya', 'card', 'bank'];
+    $stmt = $db->prepare("SELECT value FROM settings WHERE business_id = ? AND key = 'payment_methods'");
+    $stmt->execute([$businessId]);
+    $value = $stmt->fetchColumn();
+    $config = $value ? json_decode($value, true) : null;
+
+    if (!is_array($config)) {
+        return $allMethods;
+    }
+
+    return array_values(array_filter($allMethods, function ($method) use ($config) {
+        return !array_key_exists($method, $config) || $config[$method] !== false;
+    }));
+}
+
+// Returns tax in centavos using the same rounding as the POS screen.
+function calculateTax($checkout, $taxableCents)
 {
     $enabled = filter_var($checkout['tax_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
@@ -299,7 +357,7 @@ function calculateTax($checkout, $taxableAmount)
         return 0;
     }
 
-    return round($taxableAmount * (float) ($checkout['tax_rate'] ?? 0) / 100, 2);
+    return (int) round($taxableCents * (float) ($checkout['tax_rate'] ?? 0) / 100);
 }
 
 // FOR UPDATE locks each product row so two cashiers can't sell the last item at the same time.
@@ -312,17 +370,19 @@ function lockSaleLines($db, $businessId, $items)
     $quantities = [];
 
     foreach ($items as $item) {
-        $productId = filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT);
-        $qty = filter_var($item['qty'] ?? null, FILTER_VALIDATE_INT);
+        $productId = is_array($item) ? filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT) : false;
+        $qty = is_array($item) ? filter_var($item['qty'] ?? null, FILTER_VALIDATE_INT) : false;
 
         if (!$productId || !$qty || $qty < 1) {
-            throw new RuntimeException('Each sale line needs a product and a whole-number quantity of at least 1');
+            throw new SaleValidationException('Each sale line needs a product and a whole-number quantity of at least 1');
         }
 
         // The same product on two lines must still fit within its stock.
         $quantities[$productId] = ($quantities[$productId] ?? 0) + $qty;
     }
 
+    // Lock rows in ID order so two checkouts with the same products cannot deadlock.
+    ksort($quantities);
     $lines = [];
 
     foreach ($quantities as $productId => $qty) {
@@ -330,17 +390,17 @@ function lockSaleLines($db, $businessId, $items)
         $product = $stmt->fetch();
 
         if (!$product) {
-            throw new RuntimeException('A selected product could not be found');
+            throw new SaleValidationException('A selected product could not be found');
         }
 
         if ((int) $product['stock_qty'] < $qty) {
-            throw new RuntimeException('Not enough stock for ' . $product['name']);
+            throw new SaleValidationException('Not enough stock for ' . $product['name']);
         }
 
         $lines[] = [
             'product' => $product,
             'qty' => $qty,
-            'line' => round((float) $product['selling_price'] * $qty, 2),
+            'line' => moneyToCents($product['selling_price']) * $qty,
         ];
     }
 
@@ -349,16 +409,42 @@ function lockSaleLines($db, $businessId, $items)
 
 function insertSale($db, $businessId, $cashierId, $customerId, $subtotal, $discount, $tax, $total)
 {
-    $receiptNo = 'POS-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+    $receiptNo = nextReceiptNumber($db, $businessId);
 
     $stmt = $db->prepare(
         "INSERT INTO sales (business_id, receipt_no, customer_id, cashier_id, subtotal, discount, tax, total, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed')
          RETURNING id, receipt_no"
     );
-    $stmt->execute([$businessId, $receiptNo, $customerId, $cashierId, $subtotal, $discount, $tax, $total]);
+    $stmt->execute([
+        $businessId, $receiptNo, $customerId, $cashierId,
+        centsToMoney($subtotal), centsToMoney($discount), centsToMoney($tax), centsToMoney($total),
+    ]);
 
     return $stmt->fetch();
+}
+
+// Uses the receipt prefix and counter from Settings (e.g. OR-000001). The counter row is
+// updated inside the sale transaction, so a number is only used up if the sale commits.
+function nextReceiptNumber($db, $businessId)
+{
+    $stmt = $db->prepare(
+        "UPDATE settings
+         SET value = jsonb_set(value, '{next_number}', to_jsonb(COALESCE((value->>'next_number')::int, 1) + 1)),
+             updated_at = now()
+         WHERE business_id = ? AND key = 'receipt'
+         RETURNING value->>'prefix' AS prefix, (value->>'next_number')::int - 1 AS number"
+    );
+    $stmt->execute([$businessId]);
+    $row = $stmt->fetch();
+
+    if (!$row || $row['number'] === null) {
+        return 'POS-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+    }
+
+    $prefix = preg_replace('/[^A-Za-z0-9-]/', '', (string) $row['prefix']);
+
+    return ($prefix === '' ? 'OR-' : $prefix) . str_pad((string) $row['number'], 6, '0', STR_PAD_LEFT);
 }
 
 // Writes each sale line, lowers stock, and records the stock movement.
@@ -380,11 +466,12 @@ function saveSaleLines($db, $businessId, $userId, $sale, $lines, $discount, $sub
     foreach ($lines as $index => $line) {
         $product = $line['product'];
 
-        // The last line takes the rounding remainder so line discounts add up to the sale discount.
-        if ($index === $lastIndex) {
-            $lineDiscount = round($discount - $allocated, 2);
+        // Spread the discount by line value; the last line takes the remainder so the
+        // line discounts always add up exactly. A zero subtotal cannot divide by zero.
+        if ($index === $lastIndex || $subtotal === 0) {
+            $lineDiscount = $index === $lastIndex ? $discount - $allocated : 0;
         } else {
-            $lineDiscount = round($discount * $line['line'] / $subtotal, 2);
+            $lineDiscount = intdiv($discount * $line['line'], $subtotal);
         }
 
         $allocated += $lineDiscount;
@@ -392,7 +479,8 @@ function saveSaleLines($db, $businessId, $userId, $sale, $lines, $discount, $sub
         // Save both prices at checkout so later price changes do not alter historical sale values.
         $lineStmt->execute([
             $businessId, $sale['id'], $product['id'], $line['qty'],
-            $product['selling_price'], $product['cost_price'], $lineDiscount, round($line['line'] - $lineDiscount, 2),
+            $product['selling_price'], $product['cost_price'],
+            centsToMoney($lineDiscount), centsToMoney($line['line'] - $lineDiscount),
         ]);
         $stockStmt->execute([$line['qty'], $product['id'], $businessId]);
         $moveStmt->execute([
@@ -406,12 +494,15 @@ function savePayments($db, $businessId, $saleId, $payments)
     $stmt = $db->prepare('INSERT INTO payments (business_id, sale_id, method, amount, reference) VALUES (?, ?, ?, ?, ?)');
 
     foreach ($payments as $payment) {
-        $reference = trim($payment['reference'] ?? '');
-        $stmt->execute([$businessId, $saleId, $payment['method'], $payment['amount'], $reference === '' ? null : $reference]);
+        $reference = $payment['reference'];
+        $stmt->execute([
+            $businessId, $saleId, $payment['method'], centsToMoney($payment['cents']),
+            $reference === '' ? null : $reference,
+        ]);
     }
 }
 
-// Auto-posts the sale to the ledger. Accounts come from the finance migration (Czarina's module).
+// Auto-posts the sale to the ledger. Amounts are in centavos.
 function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $revenue, $tax)
 {
     $codes = ['1000', '1010', '1200', '4000', '2100', '5000'];
@@ -430,7 +521,7 @@ function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $r
     // Stop checkout if required accounts are missing so the sale cannot lack its ledger entry.
     foreach ($codes as $code) {
         if (!isset($accountIds[$code])) {
-            throw new RuntimeException('The seeded accounting chart is required to post a sale. Apply the finance migration and activate its standard accounts.');
+            throw new SaleValidationException('The standard accounting chart is required to post a sale. Ask the owner to apply the finance migration.');
         }
     }
 
@@ -450,7 +541,7 @@ function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $r
     $addLine = function ($code, $description, $debit, $credit) use ($lineStmt, $businessId, $journalId, $accountIds) {
         $lineStmt->execute([
             $businessId, $journalId, $accountIds[$code], $description,
-            number_format($debit, 2, '.', ''), number_format($credit, 2, '.', ''),
+            centsToMoney($debit), centsToMoney($credit),
         ]);
     };
 
@@ -459,7 +550,7 @@ function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $r
 
     foreach ($payments as $payment) {
         $code = $payment['method'] === 'cash' ? '1000' : '1010';
-        $debits[$code] = ($debits[$code] ?? 0) + (float) $payment['amount'];
+        $debits[$code] = ($debits[$code] ?? 0) + $payment['cents'];
     }
 
     foreach ($debits as $code => $amount) {
@@ -467,7 +558,7 @@ function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $r
     }
 
     if ($revenue > 0) {
-        $addLine('4000', 'Retail sale ' . $sale['receipt_no'], 0, round($revenue, 2));
+        $addLine('4000', 'Retail sale ' . $sale['receipt_no'], 0, $revenue);
     }
 
     if ($tax > 0) {
@@ -477,7 +568,7 @@ function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $r
     $costTotal = 0;
 
     foreach ($lines as $line) {
-        $costTotal += round((float) $line['product']['cost_price'] * $line['qty'], 2);
+        $costTotal += (moneyToCents($line['product']['cost_price']) ?? 0) * $line['qty'];
     }
 
     // Move the sold items' cost from inventory to cost of goods sold.
