@@ -79,6 +79,8 @@ function createRow(user) {
   const password = document.createElement("input");
   password.type = "password";
   password.minLength = 12;
+  // Stops browsers from filling in the signed-in owner's own saved password.
+  password.autocomplete = "new-password";
   password.placeholder = "12+ characters";
   password.setAttribute("aria-label", `New password for ${user.email}`);
   passwordCell.append(password);
