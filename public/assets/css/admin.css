@@ -599,3 +599,13 @@
     display: none;
   }
 }
+
+.report-stat strong {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.audit-detail {
+  min-width: 260px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}

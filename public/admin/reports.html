@@ -30,7 +30,10 @@
         <p id="report-message" class="admin-message" role="status">
           Choose a report to begin.
         </p>
-        <pre id="report-result" class="admin-pre"></pre>
+        <div class="admin-actions">
+          <button id="export-report" class="btn" type="button" hidden>Export CSV</button>
+        </div>
+        <div id="report-result" class="admin-stack" aria-live="polite"></div>
       </section>
     </main>
     <script type="module" src="../assets/js/admin/shell.js"></script>

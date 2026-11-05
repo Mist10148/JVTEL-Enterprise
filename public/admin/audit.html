@@ -36,7 +36,23 @@
         <p id="audit-message" class="admin-message" role="status">
           Choose filters or search to view recent changes.
         </p>
-        <pre id="audit-result" class="admin-pre"></pre>
+        <div class="admin-actions">
+          <button id="export-audit" class="btn" type="button" hidden>Export CSV</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">User</th>
+                <th scope="col">Action</th>
+                <th scope="col">Record</th>
+                <th scope="col">Change</th>
+              </tr>
+            </thead>
+            <tbody id="audit-rows"></tbody>
+          </table>
+        </div>
       </section>
     </main>
     <script type="module" src="../assets/js/admin/shell.js"></script>
