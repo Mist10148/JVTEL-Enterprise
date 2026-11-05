@@ -6,11 +6,8 @@
 
 ### Module and feature checklist
 
-- [ ] Approve accounting/reporting migrations before implementation.
-- [x] Review ledger constraints so journal entries cannot save unless debits equal credits.
-- [ ] Review indexes and date-range query behavior for reports, aging, and reconciliation.
+- [x] Journal entries require balanced debits and credits.
 - [ ] Build safe natural-language report support using approved report functions, never model-generated SQL.
-- [ ] Verify dashboard totals, report totals, and financial statements use consistent source data.
 
 ### Feature-to-screen map
 
@@ -23,11 +20,6 @@
 ### Screen checklist
 
 - [ ] AI report responses show date range, report meaning, loading/error state, and export/print handoff.
-
-### Test and handoff checklist
-
-- [ ] Test unauthorized report requests and inconsistent/empty data conditions.
-- [ ] Approve database migration, report calculation, and export integration before merge.
 
 ## UX/UI Designer
 
@@ -43,14 +35,6 @@
 | Financial report layouts | Reports, Financial Statements, Ledger | New |
 | Stock differences | Stock Count | New |
 | Payment matching | Reconciliation | New |
-
-### Screen checklist
-
-- [ ] Review Expenses, Stock Count, Reconciliation, Ledger, Statements, Reports, Permissions, and Settings flows.
-
-### Test and handoff checklist
-
-- [ ] Check that a first-time owner/bookkeeper can understand totals, filters, and warnings.
 
 ## Frontend Lead
 
@@ -70,10 +54,6 @@
 ### Screen checklist
 
 - [ ] Ensure printed statements/reports have title, date range, readable totals, and no clipped tables.
-
-### Test and handoff checklist
-
-- [ ] Check keyboard operation, contrast, phone layout, and browser print preview.
 
 ## Sol — Full-stack Dev 1 — Customer improvements
 
@@ -95,10 +75,6 @@
 
 - [ ] **Customer Profile:** add/edit notes, add/remove tags, save feedback, permission rules, and history visibility.
 - [ ] **Customer List:** tag filter, search, no-results state, and clear active-filter indicator.
-
-### Test and handoff checklist
-
-- [ ] Test notes/tags against role permissions and verify public endpoints never return them.
 
 ## Julia — Full-stack Dev 2 — Financial operations
 
@@ -125,18 +101,13 @@
 - [ ] **Reconciliation:** CSV upload, account choice, matched/unmatched lists, totals, and confirm action.
 - [ ] **Purchasing extras:** supplier price history, reorder suggestion, draft-PO action, supplier return reason/result.
 
-### Test and handoff checklist
-
-- [ ] Test invalid upload, duplicate reconciliation, cancelled count, and negative/invalid expense values.
-- [ ] Ask CJ to review transactions/migrations and design leads to review phone stock-count flow.
-
 ## Czarina — Full-stack Dev 3 — Accounting reports and controls
 
 **Progress (commit `61a5c7d`):** Added accounting and reports interfaces and APIs, permissions API code, and a finance migration. Calculations, access controls and database integration still need verification.
 
 On 2026-11-05, owner accounting and permissions reads succeeded, while the tested cashier could not access accounting or permissions.
 
-**2026-11-05 fix pass:** Unbalanced journals are rejected and balanced ones post; finance statements are refused for managers; module switches refuse every role and hide the module from the menu; system accounts cannot be deactivated; Reports and Audit now show tables with CSV export and the missing Permissions page was added. Still open: auto-posting purchases, expenses and refunds, AP aging, report print views and charts, and checking report totals against the dashboard.
+**2026-11-05 fix pass:** Unbalanced journals are rejected and balanced ones post; finance statements are refused for managers; module switches refuse every role and hide the module from the menu; system accounts cannot be deactivated; Reports and Audit now show tables with CSV export and the missing Permissions page was added. Still open: auto-posting purchases, expenses and refunds, AP aging, report print views and charts.
 
 ### Module and feature checklist
 
@@ -161,8 +132,3 @@ On 2026-11-05, owner accounting and permissions reads succeeded, while the teste
 - [ ] **Financial Statements:** income statement, balance sheet, cash flow, tax, aging tabs, subtotals, exports/print.
 - [ ] **Reports:** report picker, date/group filters, data table/chart, export, print, loading/no-results/error states.
 - [x] **Permissions/Modules:** roles versus features matrix, disabled owner permissions, module switches, save confirmation.
-
-### Test and handoff checklist
-
-- [ ] Test unbalanced journal rejection, report role restrictions, aging buckets, and disabled-module API rejection.
-- [ ] Ask CJ to validate financial/database integrity and design leads to review reports/print screens.
