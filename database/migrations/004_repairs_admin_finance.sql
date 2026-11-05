@@ -1,5 +1,6 @@
 -- Additive operations and finance migration for MSMease.
--- Apply after database/schema.sql. No existing rows are rewritten.
+-- Apply after database/schema.sql, seed.sql and 001-003. No existing rows are rewritten.
+-- (Originally committed as 20261102_repairs_admin_finance.sql; renamed to keep NNN_ order.)
 
 create table if not exists repair_parts (
     id              bigserial primary key,
