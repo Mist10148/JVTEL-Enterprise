@@ -42,7 +42,7 @@ try {
         $value=json_encode(['tax_rate'=>(float)$rate, 'tax_enabled'=>$taxEnabled]);
         $q=$db->prepare("INSERT INTO settings(business_id,key,value) VALUES(?,'checkout',?::jsonb) ON CONFLICT(business_id,key) DO UPDATE SET value=excluded.value,updated_at=now()");
         $q->execute([$businessId, $value]);
-        $db->prepare('UPDATE businesses SET vat_registered=? WHERE id=?')->execute([$vat, $businessId]);
+        $db->prepare('UPDATE businesses SET vat_registered=? WHERE id=?')->execute([Database::bool($vat), $businessId]);
         Audit::record($db, $businessId, $user['id'], 'checkout_defaults_updated', 'settings', null, null, ['tax_rate'=>(float)$rate, 'tax_enabled'=>$taxEnabled, 'vat_registered'=>$vat]);
         $db->commit();
         Response::ok(['saved'=>true]);

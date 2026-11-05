@@ -169,7 +169,7 @@ function updateAccount($db, $businessId, $user, $input)
         $newName = $name !== '' ? $name : $old['name'];
         $active = $isActive ?? Auth::boolValue($old['is_active']);
         $update = $db->prepare('UPDATE accounts SET name = ?, is_active = ? WHERE id = ? AND business_id = ?');
-        $update->execute([$newName, $active, $id, $businessId]);
+        $update->execute([$newName, Database::bool($active), $id, $businessId]);
         Audit::record($db, $businessId, $user['id'], 'account_updated', 'accounts', $id, $old, [
             'code' => $old['code'], 'name' => $newName, 'account_type' => $old['account_type'],
             'is_active' => $active,

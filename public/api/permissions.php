@@ -84,7 +84,11 @@ function savePermissions($db, $businessId, $actor, $roles, $features, $permissio
                 can_edit = EXCLUDED.can_edit, can_delete = EXCLUDED.can_delete'
         );
         foreach ($clean as $row) {
-            $stmt->execute([$businessId, $row['role'], $row['feature'], $row['view'], $row['create'], $row['edit'], $row['delete']]);
+            $stmt->execute([
+                $businessId, $row['role'], $row['feature'],
+                Database::bool($row['view']), Database::bool($row['create']),
+                Database::bool($row['edit']), Database::bool($row['delete']),
+            ]);
         }
         if ($cleanModules !== null) {
             $moduleStmt = $db->prepare(

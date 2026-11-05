@@ -135,7 +135,7 @@ function updateUser($db, $businessId, $actor, $input)
             'UPDATE users SET name = ?, email = ?, role = ?::user_role, is_active = ?
              WHERE id = ? AND business_id = ?'
         );
-        $update->execute([$name, $email, $role, $isActive, $id, $businessId]);
+        $update->execute([$name, $email, $role, Database::bool($isActive), $id, $businessId]);
         $newValue = ['name' => $name, 'email' => $email, 'role' => $role, 'is_active' => $isActive];
         Audit::record($db, $businessId, $actor['id'], 'user_updated', 'users', $id, $old, $newValue);
         $db->commit();
