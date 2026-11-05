@@ -82,6 +82,8 @@
 
 ## Sol — Full-stack Dev 1 — Customers and warranty
 
+**Related progress (commit `61a5c7d`, CzarinaManingo):** Customer and warranty API code was added; the complete assigned workflows and their tests still need verification.
+
 ### Module and feature checklist
 
 - [ ] Build customer create/search/update behavior with validation for contact details.
@@ -146,6 +148,8 @@
 - [ ] Ask CJ to review stock/transaction integrity and design leads to review workflow screens.
 
 ## Czarina — Full-stack Dev 3 — Repairs and administration
+
+**Progress (commit `61a5c7d`):** Added repair, user-management and audit interfaces and APIs, plus a database migration. The complete workflows, permissions and database integration still need verification.
 
 ### Module and feature checklist
 
