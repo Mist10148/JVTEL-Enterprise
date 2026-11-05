@@ -219,6 +219,7 @@ function createSale($db, $businessId, $user)
         $sale = insertSale($db, $businessId, $user['id'], $customerId, $subtotal, $discount, $tax, $total);
         saveSaleLines($db, $businessId, $user['id'], $sale, $lines, $discount, $subtotal);
         savePayments($db, $businessId, $sale['id'], $payments);
+        saveSaleWarranties($db, $businessId, $sale, $lines);
         postSaleJournal($db, $businessId, $user['id'], $sale, $lines, $payments, $subtotal - $discount, $tax);
 
         Audit::record($db, $businessId, $user['id'], 'sale_completed', 'sales', $sale['id'], null, [
@@ -364,7 +365,7 @@ function calculateTax($checkout, $taxableCents)
 function lockSaleLines($db, $businessId, $items)
 {
     $stmt = $db->prepare(
-        'SELECT id, name, stock_qty, selling_price, cost_price
+        'SELECT id, name, stock_qty, selling_price, cost_price, warranty_days
          FROM products WHERE id = ? AND business_id = ? FOR UPDATE'
     );
     $quantities = [];
@@ -499,6 +500,27 @@ function savePayments($db, $businessId, $saleId, $payments)
             $businessId, $saleId, $payment['method'], centsToMoney($payment['cents']),
             $reference === '' ? null : $reference,
         ]);
+    }
+}
+
+// Products sold with warranty days get a warranty record the customer can look up
+// by receipt number on the public Warranty page.
+function saveSaleWarranties($db, $businessId, $sale, $lines)
+{
+    $stmt = $db->prepare(
+        "INSERT INTO warranties (business_id, source_type, source_id, receipt_no, coverage, starts_on, ends_on)
+         VALUES (?, 'sale', ?, ?, ?, current_date, current_date + ?::integer)"
+    );
+
+    foreach ($lines as $line) {
+        $days = min((int) ($line['product']['warranty_days'] ?? 0), 3650);
+
+        if ($days > 0) {
+            $stmt->execute([
+                $businessId, $sale['id'], $sale['receipt_no'],
+                $line['product']['name'] . ' — ' . $days . '-day warranty', $days,
+            ]);
+        }
     }
 }
 
