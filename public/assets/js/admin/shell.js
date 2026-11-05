@@ -137,6 +137,13 @@ function renderShell(user, permissions) {
   document.body.prepend(header);
 
   if (!NO_WIDGET_PAGES.includes(currentPage) && !isAdminPreviewMode()) {
+    // The widget's floating styles live in ai.css; add it once if the page did not.
+    if (!document.querySelector('link[href$="ai.css"]')) {
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = new URL('../../css/ai.css', import.meta.url).href;
+      document.head.append(styles);
+    }
     mountAssistantWidget();
   }
 }
