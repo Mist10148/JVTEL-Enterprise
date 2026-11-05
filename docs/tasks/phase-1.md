@@ -4,6 +4,8 @@
 
 Use this document as a checklist. Tick an item only after it works with real or safe sample data. Every protected action must be checked in the API as well as hidden in the screen.
 
+**Verification note (2026-11-05):** The public catalog loaded seeded products, and owner, manager, cashier, technician, and bookkeeper test accounts could sign in. Anonymous requests to the tested staff APIs were rejected. Invalid inventory, sales, settings, and permissions requests were rejected. These checks do not cover complete screen, checkout, stock, or permissions workflows. The inventory API denied technicians and bookkeepers despite the PRD describing limited inventory access; dashboard data was returned to every signed-in role, so its role-specific visibility needs review.
+
 ## CJ — Lead / AI / Database
 
 ### Module and feature checklist

@@ -151,6 +151,8 @@
 
 **Progress (commit `61a5c7d`):** Added repair, user-management and audit interfaces and APIs, plus a database migration. The complete workflows, permissions and database integration still need verification.
 
+On 2026-11-05, owner reads of repairs, customers, warranty, users and audit APIs succeeded; a temporary customer was created through the API and removed afterward. Full write workflows and role restrictions remain to be verified.
+
 ### Module and feature checklist
 
 - [ ] Build repair jobs, status history, technician assignment, estimates, approval, parts, labor, and release behavior.

@@ -134,6 +134,8 @@
 
 **Progress (commit `61a5c7d`):** Added accounting and reports interfaces and APIs, permissions API code, and a finance migration. Calculations, access controls and database integration still need verification.
 
+On 2026-11-05, owner accounting and permissions reads succeeded, while the tested cashier could not access accounting or permissions. Report calculations, financial writes and remaining role restrictions still need verification.
+
 ### Module and feature checklist
 
 - [ ] Build chart of accounts and balanced manual journal entries.
