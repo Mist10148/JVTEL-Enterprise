@@ -6,9 +6,7 @@
 
 ### Module and feature checklist
 
-- [ ] Review and approve migrations for customers, repairs, warranties, suppliers, purchase orders, returns, and audit data.
-- [ ] Confirm new tables have `business_id`, timestamps, constraints, indexes, RLS, and seed-data decisions.
-- [ ] Coordinate Supabase Storage for product, testimonial, repair-condition, and future receipt images.
+- [ ] New business tables use `business_id`, timestamps, constraints, indexes, and RLS.
 - [ ] Build the staff assistant with role-safe data lookup, draft generation, and explicit confirmation before actions run.
 - [ ] Keep AI from generating or running raw SQL; use approved server-side operations only.
 
@@ -23,12 +21,6 @@
 ### Screen checklist
 
 - [ ] Staff assistant has clear loading, answer, error, confirmation, and cancel states.
-- [ ] Confirmation view shows exactly what data/action will be saved before staff approve it.
-
-### Test and handoff checklist
-
-- [ ] Test that a cashier cannot get profit, accounting, or other restricted data through AI.
-- [ ] Review integrations among repairs, warranty, customers, purchasing, stock, and audit log.
 
 ## UX/UI Designer
 
@@ -49,12 +41,7 @@
 
 ### Screen checklist
 
-- [ ] Review Customer Profile, Repair Intake, Repair Board, Tracker, Warranty, Supplier, PO, Goods Receipt, End-of-Day, Users, and Audit Log flows.
 - [ ] Include empty/loading/error and permission-denied states.
-
-### Test and handoff checklist
-
-- [ ] Walk through normal shop scenarios with a cashier and technician perspective before final approval.
 
 ## Frontend Lead
 
@@ -75,10 +62,6 @@
 
 - [ ] Repair and purchasing tables remain readable and actionable on phone.
 - [ ] Camera/scan/upload controls have clear permissions and failure messages.
-
-### Test and handoff checklist
-
-- [ ] Review workflow screens for consistent buttons, status colors, keyboard use, and theme behavior.
 
 ## Sol — Full-stack Dev 1 — Customers and warranty
 
@@ -110,11 +93,6 @@
 - [x] **Repair Tracker:** job-number input, safe status/timeline result, invalid-job message, and privacy-safe output.
 - [x] **Warranty Checker/Claims:** IMEI/receipt lookup, coverage result, claim form/status for staff, and no-result state.
 
-### Test and handoff checklist
-
-- [x] Test public lookup never exposes another customer's private contact or internal repair data.
-- [ ] Ask CJ to approve migrations/data safety and design leads to approve screens.
-
 ## Julia — Full-stack Dev 2 — Purchasing and sales operations
 
 ### Module and feature checklist
@@ -143,11 +121,6 @@
 - [ ] **Suppliers/POs:** supplier list/detail, draft/approval/order status, line items, and printable PO.
 - [ ] **Goods Receipt:** PO selection, delivered quantities, shortage handling, confirmation, and stock-update result.
 - [ ] **Quotations:** customer, items, totals, status, convert-to-invoice action, and discount approval state.
-
-### Test and handoff checklist
-
-- [ ] Test duplicate receipt, invalid quantity, unauthorized void, and partial delivery cases.
-- [ ] Ask CJ to review stock/transaction integrity and design leads to review workflow screens.
 
 ## Czarina — Full-stack Dev 3 — Repairs and administration
 
@@ -182,8 +155,3 @@ On 2026-11-05, owner reads of repairs, customers, warranty, users and audit APIs
 - [ ] **Repair Job:** status update, technician, estimate/approval, parts/labor, timeline, and release confirmation.
 - [ ] **Users:** staff list, create/edit/deactivate controls, role picker, reset-password confirmation, owner-only access.
 - [x] **Audit Log:** date/filter/search controls, actor/action/entity details, empty state, and read-only behavior.
-
-### Test and handoff checklist
-
-- [ ] Test technician/cashier/manager limits and ensure every important change has an audit record.
-- [ ] Ask CJ to review migrations and design leads to review repair workflows.
