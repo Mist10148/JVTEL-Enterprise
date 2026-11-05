@@ -672,3 +672,55 @@
   background: var(--color-surface);
   font: inherit;
 }
+
+/* ---------- Customers and warranty screens ---------- */
+.split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.split-layout > .card {
+  padding: 18px;
+}
+@media (max-width: 860px) {
+  .split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  color: var(--color-primary);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.history-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.claim-form {
+  padding: 14px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+.claim-update {
+  min-width: 180px;
+  gap: 6px;
+}
+.claim-update select,
+.claim-update input {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}

@@ -1,0 +1,164 @@
+import { apiGet, apiPost, apiPut, requireUser, can } from '../api.js';
+import { formatDate, formatDateTime, statusLabel } from './format.js';
+import { showMessage, showStatus, createCell, createButton, createEmptyRow } from './ui-helpers.js';
+
+const user = await requireUser();
+
+const searchForm = document.querySelector('#warranty-search-form');
+const searchInput = document.querySelector('#warranty-search');
+const warrantyRows = document.querySelector('#warranty-rows');
+const warrantyMessage = document.querySelector('#warranty-message');
+const claimForm = document.querySelector('#claim-form');
+const claimRows = document.querySelector('#claim-rows');
+const claimsMessage = document.querySelector('#claims-message');
+const claimStatus = document.querySelector('#claim-status');
+
+// Matches warranty.php: approve/deny are manager decisions; later steps need edit access.
+const NEXT_STATUSES = {
+  new: ['approved', 'denied'],
+  approved: ['repaired', 'closed'],
+  denied: ['closed'],
+  repaired: ['closed'],
+  closed: [],
+};
+const isManager = ['owner', 'manager'].includes(user?.role);
+const canCreate = can('warranties', 'create');
+const canEdit = can('warranties', 'edit');
+
+function badge(status) {
+  const span = document.createElement('span');
+  const kind = { active: 'success', approved: 'success', repaired: 'success', expired: 'danger', denied: 'danger', new: 'warning' }[status];
+  span.className = 'badge' + (kind ? ' badge-' + kind : '');
+  span.textContent = statusLabel(status);
+  const cell = document.createElement('td');
+  cell.append(span);
+  return cell;
+}
+
+async function searchWarranties() {
+  const term = searchInput.value.trim();
+  showStatus(warrantyMessage, 'Searching…');
+  try {
+    const warranties = await apiGet('warranty.php?view=warranties&q=' + encodeURIComponent(term));
+    warrantyRows.replaceChildren();
+    if (warranties.length === 0) warrantyRows.append(createEmptyRow(7, 'No warranty matches that search.'));
+    warranties.forEach((w) => {
+      const row = document.createElement('tr');
+      const action = document.createElement('td');
+      if (canCreate) {
+        const file = createButton('File claim');
+        file.addEventListener('click', () => openClaimForm(w));
+        action.append(file);
+      }
+      row.append(
+        createCell(w.coverage || statusLabel(w.source_type)),
+        createCell(w.receipt_no),
+        createCell(w.serial_or_imei),
+        createCell(w.customer_name || 'Walk-in'),
+        createCell(formatDate(w.ends_on)),
+        badge(w.status),
+        action,
+      );
+      warrantyRows.append(row);
+    });
+    showStatus(warrantyMessage, warranties.length + (warranties.length === 1 ? ' warranty.' : ' warranties.'));
+  } catch (error) {
+    showMessage(warrantyMessage, error.message, true);
+  }
+}
+
+function openClaimForm(warranty) {
+  claimForm.hidden = false;
+  claimForm.elements.warranty_id.value = warranty.id;
+  document.querySelector('#claim-title').textContent =
+    'File a claim · ' + (warranty.coverage || '') + (warranty.status === 'expired' ? ' (expired)' : '');
+  claimForm.elements.issue.focus();
+}
+
+async function loadClaims() {
+  showStatus(claimsMessage, 'Loading claims…');
+  try {
+    const claims = await apiGet('warranty.php' + (claimStatus.value ? '?status=' + claimStatus.value : ''));
+    claimRows.replaceChildren();
+    if (claims.length === 0) claimRows.append(createEmptyRow(5, 'No claims yet.'));
+    claims.forEach((claim) => claimRows.append(claimRow(claim)));
+    showStatus(claimsMessage, claims.length + (claims.length === 1 ? ' claim.' : ' claims.'));
+  } catch (error) {
+    claimRows.replaceChildren();
+    showMessage(claimsMessage, error.message, true);
+  }
+}
+
+function claimRow(claim) {
+  const row = document.createElement('tr');
+  const options = (NEXT_STATUSES[claim.status] || []).filter((status) =>
+    ['approved', 'denied'].includes(status) ? isManager : canEdit,
+  );
+
+  const update = document.createElement('td');
+  if (options.length) {
+    const wrap = document.createElement('div');
+    wrap.className = 'admin-stack claim-update';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'New status for ' + claim.claim_no);
+    options.forEach((status) => select.append(new Option(statusLabel(status), status)));
+    const note = document.createElement('input');
+    note.maxLength = 2000;
+    note.placeholder = 'Resolution note';
+    note.setAttribute('aria-label', 'Resolution note for ' + claim.claim_no);
+    const save = createButton('Update');
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      try {
+        await apiPut('warranty.php', { id: claim.id, status: select.value, resolution: note.value.trim() });
+        showMessage(claimsMessage, claim.claim_no + ' updated.');
+        await loadClaims();
+      } catch (error) {
+        showMessage(claimsMessage, error.message, true);
+        save.disabled = false;
+      }
+    });
+    wrap.append(select, note, save);
+    update.append(wrap);
+  } else {
+    update.textContent = claim.resolution || '—';
+  }
+
+  row.append(
+    createCell(claim.claim_no + ' · ' + formatDateTime(claim.created_at)),
+    createCell([claim.customer_name || 'Walk-in', claim.serial_or_imei || claim.receipt_no].filter(Boolean).join(' · ')),
+    createCell(claim.issue),
+    badge(claim.status),
+    update,
+  );
+  return row;
+}
+
+searchForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  searchWarranties();
+});
+claimForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    const claim = await apiPost('warranty.php', {
+      warranty_id: Number(claimForm.elements.warranty_id.value),
+      issue: claimForm.elements.issue.value.trim(),
+    });
+    claimForm.reset();
+    claimForm.hidden = true;
+    showMessage(warrantyMessage, 'Claim ' + claim.claim_no + ' filed.');
+    await loadClaims();
+  } catch (error) {
+    showMessage(warrantyMessage, error.message, true);
+  }
+});
+document.querySelector('#cancel-claim').addEventListener('click', () => {
+  claimForm.hidden = true;
+});
+claimStatus.addEventListener('change', loadClaims);
+
+if (user) {
+  searchWarranties();
+  loadClaims();
+}
