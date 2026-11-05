@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ | JVTEL Enterprise</title>
+  <meta name="description" content="Frequently asked questions about JVTEL Enterprise products, repairs, warranty and payments.">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/public.css">
+  <link rel="stylesheet" href="assets/css/ai.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-intro">
+      <h1>Frequently asked questions</h1>
+      <p>Search below, or ask our assistant if you can’t find your answer.</p>
+    </header>
+
+    <div class="faq-search">
+      <label for="faq-search" class="sr-only">Search questions</label>
+      <input id="faq-search" type="search" placeholder="Search e.g. warranty, hours, GCash">
+    </div>
+    <p id="faq-status" class="muted" role="status"></p>
+    <div id="faq-list" class="faq-list"></div>
+
+    <div id="faq-empty" class="card" hidden>
+      <h2>No matching question</h2>
+      <p>Our assistant can answer questions about products, warranty and store information.</p>
+      <div class="cta-row">
+        <button class="btn btn-primary" type="button" data-open-chat>Ask the assistant</button>
+        <a class="btn" href="contact.html">Contact us</a>
+      </div>
+    </div>
+
+    <section class="section card" aria-labelledby="ask-title">
+      <h2 id="ask-title">Still have a question?</h2>
+      <div class="cta-row">
+        <button class="btn btn-primary" type="button" data-open-chat>Chat with our assistant</button>
+        <a class="btn" href="contact.html">Send us a message</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="assets/js/nav.js"></script>
+  <script type="module" src="assets/js/pages/faq.js"></script>
+</body>
+</html>

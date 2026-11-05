@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warranty Check | JVTEL Enterprise</title>
+  <meta name="description" content="Check the warranty of a product or repair from JVTEL Enterprise using your IMEI or receipt number.">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/public.css">
+  <link rel="stylesheet" href="assets/css/ai.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-intro">
+      <h1>Warranty check</h1>
+      <p>Brand-new units come with a store warranty, and our repairs come with a workmanship warranty. Check yours with the IMEI/serial number or the receipt or repair job number.</p>
+    </header>
+
+    <form id="warranty-form" class="lookup-form card" novalidate>
+      <div class="field">
+        <label for="lookup-type">Look up by</label>
+        <select id="lookup-type" name="lookup_type">
+          <option value="receipt_no">Receipt or job number</option>
+          <option value="imei">IMEI / serial number</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lookup-value">Number</label>
+        <input id="lookup-value" name="lookup_value" maxlength="100" autocomplete="off" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Check warranty</button>
+    </form>
+    <p id="warranty-status" class="form-status" role="status" aria-live="polite"></p>
+    <div id="warranty-results"></div>
+
+    <section class="section card" aria-labelledby="claim-title">
+      <h2 id="claim-title">Need to make a claim?</h2>
+      <p>Bring the item and your receipt or claim slip to the store. Our staff will check it and file the claim for you.</p>
+      <a href="contact.html">Contact us first</a>
+    </section>
+  </main>
+
+  <script type="module" src="assets/js/nav.js"></script>
+  <script type="module" src="assets/js/pages/warranty.js"></script>
+</body>
+</html>

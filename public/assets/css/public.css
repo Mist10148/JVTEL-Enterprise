@@ -451,3 +451,9 @@ main {
     padding-bottom: 96px;
   }
 }
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
