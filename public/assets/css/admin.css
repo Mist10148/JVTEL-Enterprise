@@ -724,3 +724,30 @@
   background: var(--color-surface);
   font: inherit;
 }
+
+/* ---------- Website inbox ---------- */
+.inbox-list {
+  display: grid;
+  gap: 12px;
+}
+.inbox-item {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.inbox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.inbox-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inbox-item .admin-actions {
+  margin: 0;
+}

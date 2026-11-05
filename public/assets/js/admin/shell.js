@@ -28,6 +28,7 @@ const NAV_GROUPS = [
     ['Reports', 'reports.html', 'reports', 'view'],
   ]],
   ['Administration', [
+    ['Website inbox', 'website.html', 'website', 'view'],
     ['Staff', 'users.html', 'user_management', 'view'],
     ['Permissions', 'permissions.html', 'owner', 'view'],
     ['Settings', 'settings.html', 'settings', 'view'],
