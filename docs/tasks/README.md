@@ -67,7 +67,7 @@ Finish Phase 1 before beginning Phase 2. Start a later phase only when the earli
 
 ### How to use the phase checklists
 
-- Each phase gives every person a **module/feature checklist** and a **screen checklist**.
+- Each phase lists the features/modules and screens/pages owned by each person, along with a feature-to-screen map.
 - Start with the module checklist. It explains the data and behavior that must work.
 - Then complete the screen checklist. It explains what a user must be able to see and do.
 - Tick an item only after testing it yourself. If a task depends on another module, use safe sample data until that module is ready.
