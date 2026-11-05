@@ -1,3 +1,7 @@
+# Database foundation
+
+- Add migration 007 for missing creation/update timestamps and extend foundation verification. Historical timestamps are approximations as documented in Supabase operations.
+
 # Changelog
 
 Notable changes to MSMease, newest first. Each entry names the commits so reviewers can read the details.

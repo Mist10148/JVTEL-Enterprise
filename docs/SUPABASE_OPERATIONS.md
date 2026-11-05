@@ -14,6 +14,7 @@ Run `database/schema.sql` once for a new project, then run `database/seed.sql`. 
 | `004_repairs_admin_finance.sql` | Repair parts and payments, chart of accounts, balanced journals, expenses, role permissions, warranty claims, customer tags |
 | `005_permission_features.sql` | Lets role permissions cover dashboard, sales, inventory and website |
 | `006_standard_accounts_for_new_businesses.sql` | Gives every business (including new ones) the standard accounts that POS and repairs post to |
+| `007_business_timestamps.sql` | Backfills missing business timestamps and maintains update timestamps |
 
 Name new migrations `NNN_short_description.sql` with the next number, make them safe to run twice (`if not exists`, `on conflict do nothing`, `drop … if exists`), never rewrite existing rows without a backup plan, and add a check for the new objects to `database/verify_schema.sql`. Record the migration in the table above and in [CHANGELOG.md](CHANGELOG.md).
 
@@ -50,3 +51,5 @@ Use Supabase backups and point-in-time recovery according to the project plan. T
 ## Integration checks
 
 Product, POS, inventory, repair, warranty, customer, website and dashboard endpoints are implemented. After a migration or a change to those modules, run the live smoke checklist in [tests/README.md](../tests/README.md) against a development database and remove the temporary records it creates.
+
+Migration 007 uses the parent sale creation time for existing sale items and the parent journal entry time for journal lines; for settings and role permissions it uses the existing update time as an approximation because their original creation time was not recorded. The migration does not overwrite timestamps already populated.

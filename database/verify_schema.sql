@@ -46,3 +46,45 @@ select
     exists(select 1 from pg_trigger where tgname = 'trg_journal_lines_balanced') as balanced_journal_trigger_exists,
     pg_get_constraintdef((select oid from pg_constraint where conname = 'role_permissions_feature_check')) like '%dashboard%'
         as permission_features_widened;
+
+
+-- Foundation checks: every tenant table needs a non-null tenant foreign key,
+-- primary key, creation timestamp and RLS. Updated timestamps are required on
+-- mutable records that already use them, including the three migration targets.
+with expected(table_name) as (
+    values ('businesses'), ('users'), ('categories'), ('products'), ('product_units'),
+      ('stock_movements'), ('customers'), ('sales'), ('sale_items'), ('payments'),
+      ('repair_jobs'), ('repair_status_log'), ('warranties'), ('testimonials'), ('faqs'),
+      ('inquiries'), ('settings'), ('audit_log'), ('rag_documents'), ('rag_chunks'),
+      ('ai_audit_events'), ('repair_parts'), ('repair_payments'), ('accounts'),
+      ('journal_entries'), ('journal_lines'), ('expenses'), ('role_permissions'), ('warranty_claims')
+)
+select e.table_name,
+    exists (select 1 from information_schema.table_constraints c where c.table_schema = 'public'
+        and c.table_name = e.table_name and c.constraint_type = 'PRIMARY KEY') as has_primary_key,
+    (e.table_name = 'businesses' or exists (
+        select 1 from information_schema.columns c
+        join information_schema.key_column_usage k on k.table_schema = c.table_schema
+          and k.table_name = c.table_name and k.column_name = c.column_name
+        join information_schema.referential_constraints r on r.constraint_schema = k.constraint_schema
+          and r.constraint_name = k.constraint_name
+        join information_schema.constraint_column_usage u on u.constraint_schema = r.unique_constraint_schema
+          and u.constraint_name = r.unique_constraint_name
+        where c.table_schema = 'public' and c.table_name = e.table_name and c.column_name = 'business_id'
+          and c.is_nullable = 'NO' and u.table_schema = 'public' and u.table_name = 'businesses' and u.column_name = 'id'
+    )) as has_tenant_key,
+    exists (select 1 from information_schema.columns c where c.table_schema = 'public'
+        and c.table_name = e.table_name and c.column_name = 'created_at' and c.is_nullable = 'NO'
+        and c.column_default is not null) as has_created_at,
+    coalesce((select p.rowsecurity from pg_tables p where p.schemaname = 'public' and p.tablename = e.table_name), false) as rls_enabled
+from expected e order by e.table_name;
+
+select e.table_name,
+    exists (select 1 from information_schema.columns c where c.table_schema = 'public'
+        and c.table_name = e.table_name and c.column_name = 'updated_at'
+        and c.is_nullable = 'NO' and c.column_default is not null) as has_updated_at,
+    exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relname = e.table_name and t.tgname = 'trg_' || e.table_name || '_updated_at'
+          and not t.tgisinternal and t.tgenabled <> 'D') as has_update_trigger
+from (values ('sale_items'), ('settings'), ('role_permissions')) e(table_name);
