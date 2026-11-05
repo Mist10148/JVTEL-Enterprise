@@ -132,6 +132,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 ## Julia — Full-stack Dev 2 — Products, inventory, and sales
 
+**Progress (commit `f8e0d45`):** Added the public catalog and filters, inventory and POS interfaces, sales history, and products/inventory/sales API code. These items remain open pending end-to-end verification against the checklist.
+
 ### Module and feature checklist
 
 - [ ] Build product create/edit/list behavior with category, price, variant, publish, reorder, and image data.
@@ -167,6 +169,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Ask CJ to review database/stock integrity; ask design leads to review POS and table layout.
 
 ## Czarina — Full-stack Dev 3 — Admin core
+
+**Progress (commits `61a5c7d`, `a6bddca`):** Added login, dashboard, settings and admin navigation code, related APIs, and placeholder admin styling. A sample-data preview is available; real authentication, permissions and database workflows still need verification.
 
 ### Module and feature checklist
 
