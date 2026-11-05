@@ -609,3 +609,66 @@
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Customer picker (admin/customer-picker.js) ---------- */
+.customer-picker {
+  position: relative;
+}
+.customer-picker-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.customer-picker-results {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 15;
+  margin: 2px 0 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+.customer-picker-option {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.customer-picker-option:hover,
+.customer-picker-option:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+.customer-picker-option.is-add {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.customer-picker-new {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+}
+.customer-picker-new input {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}

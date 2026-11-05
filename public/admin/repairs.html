@@ -22,18 +22,12 @@
             <label for="problem">Reported problem</label
             ><input id="problem" name="problem" required maxlength="2000" />
           </div>
+          <div data-customer-picker data-input-id="customer-id"></div>
           <div class="admin-field">
-            <label for="customer-id">Customer ID (optional)</label
-            ><input id="customer-id" name="customer_id" type="number" min="1" />
-          </div>
-          <div class="admin-field">
-            <label for="technician-id">Technician user ID (optional)</label
-            ><input
-              id="technician-id"
-              name="technician_id"
-              type="number"
-              min="1"
-            />
+            <label for="technician-id">Technician</label
+            ><select id="technician-id" name="technician_id">
+              <option value="">Assign later</option>
+            </select>
           </div>
           <div class="admin-field">
             <label for="imei">IMEI / serial</label

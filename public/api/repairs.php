@@ -18,6 +18,12 @@ if ($method === 'GET') {
     if (($_GET['view'] ?? '') === 'parts') {
         listRepairParts($db, $businessId, $user);
     }
+    if (($_GET['view'] ?? '') === 'technicians') {
+        // Names only, so the intake form can offer a technician list without staff admin access.
+        $stmt = $db->prepare("SELECT id, name FROM users WHERE business_id = ? AND role = 'technician' AND is_active = true ORDER BY name");
+        $stmt->execute([$businessId]);
+        Response::ok($stmt->fetchAll());
+    }
     listRepairs($db, $businessId, $user);
 }
 

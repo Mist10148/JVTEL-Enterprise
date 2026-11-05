@@ -1,8 +1,10 @@
 import { apiGet, apiPost, requireUser } from '../api.js';
 import { formatPeso, paymentLabel } from './format.js';
 import { showMessage, showStatus, createCell, createButton, createEmptyRow, debounce } from './ui-helpers.js';
+import { mountCustomerPickers } from './customer-picker.js';
 
 await requireUser();
+mountCustomerPickers();
 
 // Replaced by the methods enabled in Settings once the catalog loads.
 let PAYMENT_METHODS = ['cash', 'gcash', 'maya', 'card', 'bank'];

@@ -1,4 +1,5 @@
 import { apiGet, apiPost, apiPut, requireUser } from "../api.js";
+import { mountCustomerPickers } from "./customer-picker.js";
 
 const statusLabels = {
   received: "Received",
@@ -17,7 +18,21 @@ const search = document.querySelector("#search");
 const statusFilter = document.querySelector("#status-filter");
 
 const currentUser = await requireUser();
+mountCustomerPickers(form);
+loadTechnicians();
 await loadRepairs();
+
+async function loadTechnicians() {
+  const select = document.querySelector("#technician-id");
+  try {
+    const technicians = await apiGet("repairs.php?view=technicians");
+    for (const technician of technicians) {
+      select.append(new Option(technician.name, technician.id));
+    }
+  } catch (error) {
+    /* Intake still works; the job can be assigned later. */
+  }
+}
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -35,6 +50,7 @@ form.addEventListener("submit", async (event) => {
   try {
     const job = await apiPost("repairs.php", payload);
     form.reset();
+    form.querySelector("[data-customer-picker]")?.resetPicker?.();
     setMessage(formMessage, `Repair job ${job.job_no} created.`, "success");
     await loadRepairs();
   } catch (error) {
