@@ -20,6 +20,7 @@ const lowStockOnly = document.querySelector('#low-stock-only');
 const stockTools = document.querySelector('#stock-tools');
 const adjustForm = document.querySelector('#adjust-form');
 const adjustMessage = document.querySelector('#adjust-message');
+const stockHint = document.querySelector('#quantity-hint');
 
 // Empty-state rows must span only the columns visible to this user.
 const COLUMN_COUNT = 8 + (CAN_SEE_COST ? 1 : 0);
@@ -50,6 +51,10 @@ function resetForm() {
   form.elements.id.value = '';
   document.querySelector('#product-form-title').textContent = 'Add product';
   document.querySelector('#cancel-edit').hidden = true;
+
+  // Quantity is only typed in as opening stock for a new product.
+  form.elements.stock_qty.disabled = false;
+  stockHint.hidden = true;
 }
 
 function fillFormForEdit(product) {
@@ -64,6 +69,9 @@ function fillFormForEdit(product) {
   form.elements.cost_price.value = product.cost_price ?? 0;
   form.elements.selling_price.value = product.selling_price;
   form.elements.stock_qty.value = product.stock_qty;
+  // Disabled fields are left out of the request, so saving cannot overwrite stock.
+  form.elements.stock_qty.disabled = true;
+  stockHint.hidden = false;
   form.elements.reorder_point.value = product.reorder_point;
   form.elements.image_url.value = product.image_url || '';
 

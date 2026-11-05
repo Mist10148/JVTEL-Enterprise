@@ -88,7 +88,8 @@
         </div>
         <div class="admin-field">
           <label for="quantity">Quantity on hand</label>
-          <input id="quantity" name="stock_qty" type="number" min="0" step="1" required value="0">
+          <input id="quantity" name="stock_qty" type="number" min="0" step="1" required value="0" aria-describedby="quantity-hint">
+          <small id="quantity-hint" class="admin-hint" hidden>Use “Adjust stock” to change the quantity so every change is recorded.</small>
         </div>
         <div class="admin-field">
           <label for="reorder">Low-stock alert at</label>

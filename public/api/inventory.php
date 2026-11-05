@@ -1,7 +1,6 @@
 <?php
 
 require_once __DIR__ . '/../../src/bootstrap.php';
-require_once __DIR__ . '/../../src/Audit.php';
 
 Response::allowMethods(['GET', 'POST', 'PUT']);
 
@@ -255,13 +254,12 @@ function updateProduct($db, $businessId, $user, $input)
         Response::error('Product ID is required');
     }
 
-    $product = readProductInput($db, $businessId, $input);
     $db->beginTransaction();
 
     try {
-        // Lock the row so stock changes cannot occur between reading and updating it.
         $stmt = $db->prepare(
-            'SELECT id, sku, name, cost_price, selling_price, stock_qty, reorder_point, category_id, is_published
+            'SELECT id, sku, barcode, name, brand, variant, image_url, cost_price, selling_price,
+                    stock_qty, reorder_point, category_id, is_published
              FROM products WHERE id = ? AND business_id = ? FOR UPDATE'
         );
         $stmt->execute([$productId, $businessId]);
@@ -272,34 +270,36 @@ function updateProduct($db, $businessId, $user, $input)
             Response::error('Product not found', 404);
         }
 
+        // Fields left out of the request keep their saved values instead of being reset.
+        $current = $old;
+        $current['variant'] = json_decode($old['variant'] ?? '{}', true) ?: [];
+        $current['is_published'] = Auth::boolValue($old['is_published']);
+        $current['category_id'] = $old['category_id'] ?? '';
+        $product = readProductInput($db, $businessId, $input + $current);
+
         // Preserve the existing cost when the user cannot access cost data.
         $cost = canSeeCost($user) ? $product['cost_price'] : $old['cost_price'];
 
+        // Stock is never written here: a form loaded before a sale would undo that sale.
+        // Quantity changes go through the "adjust_stock" action so each one is recorded.
         $stmt = $db->prepare(
             'UPDATE products
              SET category_id = ?, sku = ?, barcode = ?, name = ?, brand = ?, variant = ?::jsonb, image_url = ?,
-                 cost_price = ?, selling_price = ?, stock_qty = ?, reorder_point = ?, is_published = ?
+                 cost_price = ?, selling_price = ?, reorder_point = ?, is_published = ?
              WHERE id = ? AND business_id = ?'
         );
         $stmt->execute([
             $product['category_id'], $product['sku'], $product['barcode'], $product['name'], $product['brand'],
             $product['variant'], $product['image_url'], $cost, $product['selling_price'],
-            $product['stock_qty'], $product['reorder_point'], $product['is_published'] ? 'true' : 'false',
+            $product['reorder_point'], Database::bool($product['is_published']),
             $productId, $businessId,
         ]);
-
-        // Record only the quantity difference so movement history matches the stock change.
-        $change = $product['stock_qty'] - (int) $old['stock_qty'];
-
-        if ($change !== 0) {
-            recordMovement($db, $businessId, $productId, $change, 'Inventory form adjustment', $user['id']);
-        }
 
         Audit::record($db, $businessId, $user['id'], 'product_updated', 'products', $productId, $old, [
             'name' => $product['name'],
             'sku' => $product['sku'],
             'selling_price' => $product['selling_price'],
-            'stock_qty' => $product['stock_qty'],
+            'reorder_point' => $product['reorder_point'],
             'is_published' => $product['is_published'],
         ]);
         $db->commit();
