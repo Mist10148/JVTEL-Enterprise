@@ -20,7 +20,7 @@ if ($method === 'GET') {
     }
 
     if ($view === 'movements') {
-        listMovements($db, $businessId);
+        listMovements($db, $businessId, $user);
     }
 
     listProducts($db, $businessId, $user, $view === 'low_stock');
@@ -66,6 +66,11 @@ function listProducts($db, $businessId, $user, $lowStockOnly)
     $costColumn = canSeeCost($user) ? 'p.cost_price,' : '';
     $lowStockFilter = $lowStockOnly ? 'AND p.stock_qty <= p.reorder_point' : '';
 
+    // Technicians work with repair parts only (PRD role table).
+    if ($user['role'] === 'technician') {
+        $lowStockFilter .= " AND c.type = 'part'";
+    }
+
     $stmt = $db->prepare(
         'SELECT p.id, p.sku, p.barcode, p.name, p.brand, p.category_id, c.name AS category_name,
                 ' . $costColumn . ' p.selling_price, p.stock_qty, p.reorder_point,
@@ -83,12 +88,24 @@ function listProducts($db, $businessId, $user, $lowStockOnly)
     Response::ok($stmt->fetchAll());
 }
 
-function listMovements($db, $businessId)
+function listMovements($db, $businessId, $user)
 {
     $productId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
     if (!$productId) {
         Response::error('Product ID is required');
+    }
+
+    if ($user['role'] === 'technician') {
+        $stmt = $db->prepare(
+            "SELECT 1 FROM products p JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id
+             WHERE p.id = ? AND p.business_id = ? AND c.type = 'part'"
+        );
+        $stmt->execute([$productId, $businessId]);
+
+        if (!$stmt->fetchColumn()) {
+            Response::error('Product not found', 404);
+        }
     }
 
     $stmt = $db->prepare(

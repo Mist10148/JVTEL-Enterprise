@@ -99,59 +99,90 @@ class Auth
         return $user;
     }
 
+    // Every feature that role permissions and module switches can control.
+    public const FEATURES = [
+        'dashboard', 'sales', 'inventory', 'repairs', 'purchases', 'customers', 'warranties',
+        'website', 'accounting', 'reports', 'audit', 'user_management', 'settings',
+    ];
+    public const ACTIONS = ['view', 'create', 'edit', 'delete'];
+
     public static function requireFeature($feature, $action = 'view')
     {
         $user = self::requireLogin();
-        $actions = ['view' => 'can_view', 'create' => 'can_create', 'edit' => 'can_edit', 'delete' => 'can_delete'];
-        $features = ['repairs', 'purchases', 'customers', 'warranties', 'accounting', 'reports', 'audit', 'user_management', 'settings', 'inventory', 'sales'];
-        if (!in_array($feature, $features, true) || !isset($actions[$action])) {
+        if (!in_array($feature, self::FEATURES, true) || !in_array($action, self::ACTIONS, true)) {
             Response::error('Unknown access permission', 500);
         }
 
-        $db = Database::connect();
-        $moduleStmt = $db->prepare("SELECT value FROM settings WHERE business_id = ? AND key = 'modules'");
-        $moduleStmt->execute([$user['business_id']]);
-        $moduleValue = $moduleStmt->fetchColumn();
-        $modules = $moduleValue ? json_decode($moduleValue, true) : [];
-        if (is_array($modules) && array_key_exists($feature, $modules) && $modules[$feature] === false) {
+        $permissions = self::permissionsFor($user);
+        if (!array_key_exists($feature, $permissions)) {
             Response::error('This module is currently disabled for the business', 403);
         }
-
-        if ($user['role'] === 'owner') {
-            return $user;
-        }
-
-        $stmt = $db->prepare(
-            'SELECT ' . $actions[$action] . ' FROM role_permissions
-             WHERE business_id = ? AND role = ?::user_role AND feature = ?'
-        );
-        $stmt->execute([$user['business_id'], $user['role'], $feature]);
-        $permissionRow = $stmt->fetch();
-        if ($permissionRow !== false) {
-            $custom = $permissionRow[$actions[$action]];
-            if (!in_array($custom, [true, 1, '1', 't', 'true'], true)) {
-                Response::error('You do not have access to this', 403);
-            }
-            return $user;
-        }
-
-        $defaults = self::defaultFeaturePermissions();
-        if (empty($defaults[$user['role']][$feature][$action])) {
+        if (empty($permissions[$feature][$action])) {
             Response::error('You do not have access to this', 403);
         }
         return $user;
     }
 
+    // Returns [feature => [view, create, edit, delete]] for the user, after applying
+    // module switches (disabled modules are left out) and any custom role permissions.
+    // The admin menu uses this, so it shows exactly what the API will allow.
+    public static function permissionsFor($user)
+    {
+        $db = Database::connect();
+        $moduleStmt = $db->prepare("SELECT value FROM settings WHERE business_id = ? AND key = 'modules'");
+        $moduleStmt->execute([$user['business_id']]);
+        $moduleValue = $moduleStmt->fetchColumn();
+        $modules = $moduleValue ? json_decode($moduleValue, true) : [];
+        $modules = is_array($modules) ? $modules : [];
+
+        $custom = [];
+        if ($user['role'] !== 'owner') {
+            $stmt = $db->prepare(
+                'SELECT feature, can_view, can_create, can_edit, can_delete FROM role_permissions
+                 WHERE business_id = ? AND role = ?::user_role'
+            );
+            $stmt->execute([$user['business_id'], $user['role']]);
+            foreach ($stmt->fetchAll() as $row) {
+                $custom[$row['feature']] = [
+                    'view' => self::boolValue($row['can_view']), 'create' => self::boolValue($row['can_create']),
+                    'edit' => self::boolValue($row['can_edit']), 'delete' => self::boolValue($row['can_delete']),
+                ];
+            }
+        }
+
+        $defaults = self::defaultFeaturePermissions();
+        $result = [];
+        foreach (self::FEATURES as $feature) {
+            if (($modules[$feature] ?? true) === false) {
+                continue;
+            }
+            if ($user['role'] === 'owner') {
+                $result[$feature] = array_fill_keys(self::ACTIONS, true);
+                continue;
+            }
+            $granted = $custom[$feature] ?? ($defaults[$user['role']][$feature] ?? []);
+            $actions = [];
+            foreach (self::ACTIONS as $action) {
+                $actions[$action] = !empty($granted[$action]);
+            }
+            $result[$feature] = $actions;
+        }
+        return $result;
+    }
+
+    // Default access by role, following the PRD role table. The owner always has everything.
     public static function defaultFeaturePermissions()
     {
         return [
             'manager' => [
+                'dashboard' => ['view' => true],
                 'inventory' => ['view' => true, 'create' => true, 'edit' => true],
                 'sales' => ['view' => true, 'create' => true],
                 'repairs' => ['view' => true, 'create' => true, 'edit' => true],
                 'purchases' => ['view' => true, 'create' => true, 'edit' => true],
                 'customers' => ['view' => true, 'create' => true, 'edit' => true],
                 'warranties' => ['view' => true, 'create' => true, 'edit' => true],
+                'website' => ['view' => true, 'edit' => true],
                 'reports' => ['view' => true], 'audit' => ['view' => true],
             ],
             'cashier' => [
@@ -162,11 +193,14 @@ class Auth
                 'warranties' => ['view' => true],
             ],
             'technician' => [
+                // Parts inventory only; inventory.php filters the list to repair parts.
+                'inventory' => ['view' => true],
                 'repairs' => ['view' => true, 'create' => true, 'edit' => true],
                 'customers' => ['view' => true],
                 'warranties' => ['view' => true, 'create' => true, 'edit' => true],
             ],
             'bookkeeper' => [
+                'dashboard' => ['view' => true],
                 'accounting' => ['view' => true, 'create' => true, 'edit' => true],
                 'reports' => ['view' => true],
             ],

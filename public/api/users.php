@@ -114,9 +114,9 @@ function updateUser($db, $businessId, $actor, $input)
             $db->rollBack();
             Response::error('Account active state must be true or false');
         }
-        if ((int) $id === (int) $actor['id'] && (!$isActive || $role !== 'owner')) {
+        if ((int) $id === (int) $actor['id'] && (!$isActive || $role !== $old['role'])) {
             $db->rollBack();
-            Response::error('You cannot deactivate yourself or remove your own owner access');
+            Response::error('You cannot deactivate yourself or change your own role');
         }
         if ($actor['role'] !== 'owner' && ($old['role'] === 'owner' || $role === 'owner')) {
             $db->rollBack();

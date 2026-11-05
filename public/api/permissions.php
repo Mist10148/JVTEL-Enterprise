@@ -6,7 +6,7 @@ Response::allowMethods(['GET', 'POST']);
 $user = Auth::requireRole(['owner']);
 $db = Database::connect();
 $businessId = (int) $user['business_id'];
-$features = ['repairs', 'purchases', 'customers', 'warranties', 'accounting', 'reports', 'audit', 'user_management', 'settings'];
+$features = Auth::FEATURES;
 $roles = ['owner', 'manager', 'cashier', 'technician', 'bookkeeper'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
