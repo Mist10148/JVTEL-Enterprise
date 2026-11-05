@@ -1,20 +1,25 @@
 // Small helpers for talking to the PHP API.
 // Usage in a page script:
 //   import { apiGet, apiPost } from '../api.js';
-//   const products = await apiGet('products.php?search=iphone');
+//   const products = await apiGet('products.php?q=iphone');
 
 // Works with both "php -S" and XAMPP sub-folders because it is relative to this file.
 const API_BASE = new URL("../../api/", import.meta.url);
 
+// Preview mode shows admin screens with sample data and no PHP/database. It is a
+// local design aid only: it can never turn on for a deployed site or a public page.
 const PREVIEW_KEY = "msmease-admin-preview";
-const localHost = ["localhost", "127.0.0.1", "::1"].includes(
+const PREVIEW_DATA_KEY = "msmease-admin-preview-data";
+const localHost = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(
   window.location.hostname,
 );
-const liveServerPreview =
-  localHost && ["5500", "5501"].includes(window.location.port);
+const adminPage = window.location.pathname.includes("/admin/");
+const previewAllowed = localHost && adminPage;
+const liveServerPreview = ["5500", "5501"].includes(window.location.port);
 const previewRequested =
-  new URLSearchParams(window.location.search).get("preview") === "1" ||
-  liveServerPreview;
+  previewAllowed &&
+  (new URLSearchParams(window.location.search).get("preview") === "1" ||
+    liveServerPreview);
 if (previewRequested) {
   try {
     sessionStorage.setItem(PREVIEW_KEY, "1");
@@ -24,9 +29,20 @@ if (previewRequested) {
 }
 let previewMode = previewRequested;
 try {
-  previewMode ||= sessionStorage.getItem(PREVIEW_KEY) === "1";
+  previewMode ||= previewAllowed && sessionStorage.getItem(PREVIEW_KEY) === "1";
 } catch (error) {
   /* Storage may be disabled. */
+}
+
+// Leaves preview mode and returns to the real sign-in page.
+export function exitAdminPreview() {
+  try {
+    sessionStorage.removeItem(PREVIEW_KEY);
+    sessionStorage.removeItem(PREVIEW_DATA_KEY);
+  } catch (error) {
+    /* Reload normally. */
+  }
+  window.location.href = new URL("../../admin/login.html", import.meta.url);
 }
 
 let csrfToken = "";
@@ -125,10 +141,41 @@ export async function apiUpload(path, formData) {
   return result.data;
 }
 
+// Admin page names that may be used as a ?next= target after sign-in.
+export function isSafeAdminPage(pageName) {
+  return (
+    typeof pageName === "string" &&
+    /^[a-z][a-z-]*\.html$/.test(pageName) &&
+    pageName !== "login.html"
+  );
+}
+
+let currentPermissions = null;
+
+// Feature permissions for the signed-in user ({ feature: { view, create, edit, delete } }).
+export function userPermissions() {
+  return currentPermissions || {};
+}
+
+export function can(feature, action = "view") {
+  return Boolean(userPermissions()[feature]?.[action]);
+}
+
+const PREVIEW_FEATURES = [
+  "dashboard", "sales", "inventory", "repairs", "purchases", "customers", "warranties",
+  "website", "accounting", "reports", "audit", "user_management", "settings",
+];
+
 // For admin pages: returns the signed-in user or sends them to the login page.
 export async function requireUser() {
   if (previewMode) {
     showPreviewNotice();
+    currentPermissions = Object.fromEntries(
+      PREVIEW_FEATURES.map((feature) => [
+        feature,
+        { view: true, create: true, edit: true, delete: true },
+      ]),
+    );
     return {
       id: 1,
       business_id: 1,
@@ -141,24 +188,13 @@ export async function requireUser() {
   try {
     const data = await apiGet("auth/me.php");
     setCsrfToken(data.csrf_token);
+    currentPermissions = data.permissions || {};
     return data.user;
   } catch (error) {
     const loginUrl = new URL("../../admin/login.html", import.meta.url);
     const pageName = window.location.pathname.split("/").pop();
-    const allowedPages = [
-      "accounting.html",
-      "repairs.html",
-      "users.html",
-      "reports.html",
-      "audit.html",
-      "permissions.html",
-      "dashboard.html",
-      "inventory.html",
-      "pos.html",
-      "settings.html",
-    ];
-    if (allowedPages.includes(pageName)) {
-      loginUrl.searchParams.set("next", pageName);
+    if (isSafeAdminPage(pageName)) {
+      loginUrl.searchParams.set("next", pageName + window.location.search);
     }
     window.location.href = loginUrl;
     return null;
@@ -167,7 +203,7 @@ export async function requireUser() {
 
 // Local, session-only demo data. Normal pages still use the real authenticated API.
 function previewState() {
-  const key = "msmease-admin-preview-data";
+  const key = PREVIEW_DATA_KEY;
   try {
     const saved = sessionStorage.getItem(key);
     if (saved) return JSON.parse(saved);
@@ -334,7 +370,7 @@ function previewState() {
 
 function savePreviewState(state) {
   try {
-    sessionStorage.setItem("msmease-admin-preview-data", JSON.stringify(state));
+    sessionStorage.setItem(PREVIEW_DATA_KEY, JSON.stringify(state));
   } catch (error) {
     /* Keep changes in memory for this request. */
   }
@@ -371,14 +407,18 @@ function previewRequest(method, path, body = {}) {
     };
   }
   if (route === "inventory.php" && method === "GET") {
+    if (url.searchParams.get("view") === "movements") return [];
     if (url.searchParams.get("view") === "categories")
       return [
         { id: 1, name: "Chargers" },
         { id: 2, name: "Accessories" },
       ];
     const q = (url.searchParams.get("q") || "").toLowerCase();
+    const lowOnly = url.searchParams.get("view") === "low_stock";
     return state.products.filter(
-      (p) => !q || `${p.name} ${p.sku}`.toLowerCase().includes(q),
+      (p) =>
+        (!q || `${p.name} ${p.sku}`.toLowerCase().includes(q)) &&
+        (!lowOnly || p.stock_qty <= p.reorder_point),
     );
   }
   if (route === "inventory.php" && method === "POST") {
@@ -400,7 +440,7 @@ function previewRequest(method, path, body = {}) {
         ? {
             ...p,
             ...body,
-            stock_qty: Number(body.stock_qty),
+            stock_qty: p.stock_qty,
             cost_price: Number(body.cost_price).toFixed(2),
             selling_price: Number(body.selling_price).toFixed(2),
           }
@@ -409,8 +449,22 @@ function previewRequest(method, path, body = {}) {
     return done({ id: body.id, name: body.name });
   }
   if (route === "sales.php" && method === "GET") {
+    const view = url.searchParams.get("view");
+    const sales = state.sales || [];
+    if (view === "history") return { sales };
+    if (view === "receipt") {
+      const sale = sales.find((s) => String(s.id) === url.searchParams.get("id"));
+      if (!sale) throw new Error("Receipt not found");
+      return {
+        business: state.business,
+        sale: { ...sale, subtotal: sale.total, discount: "0.00", tax: "0.00", customer_name: null },
+        items: sale.items,
+        payments: sale.payments,
+      };
+    }
     const q = (url.searchParams.get("q") || "").toLowerCase();
     return {
+      payment_methods: ["cash", "gcash", "maya", "card", "bank"],
       products: state.products.filter(
         (p) =>
           p.stock_qty > 0 &&
@@ -433,6 +487,27 @@ function previewRequest(method, path, body = {}) {
         .reduce((sum, p) => sum + Number(p.amount), 0)
         .toFixed(2),
     };
+    state.sales = state.sales || [];
+    state.sales.unshift({
+      id: result.id,
+      receipt_no: result.receipt_no,
+      created_at: new Date().toISOString(),
+      total: result.total,
+      status: "completed",
+      cashier_name: "Preview Owner",
+      item_count: (body.items || []).reduce((n, item) => n + Number(item.qty), 0),
+      payment_methods: (body.payments || []).map((p) => p.method).join(", "),
+      items: (body.items || []).map((item) => {
+        const p = state.products.find((x) => Number(x.id) === Number(item.product_id)) || {};
+        return {
+          name: p.name || "Item",
+          qty: item.qty,
+          unit_price: p.selling_price || "0.00",
+          line_total: (Number(p.selling_price || 0) * Number(item.qty)).toFixed(2),
+        };
+      }),
+      payments: body.payments || [],
+    });
     state.journals.unshift({
       id: result.id,
       entry_no: result.receipt_no,
@@ -577,19 +652,7 @@ function previewRequest(method, path, body = {}) {
   if (route === "permissions.php" && method === "GET")
     return {
       roles: ["owner", "manager", "cashier", "technician", "bookkeeper"],
-      features: [
-        "repairs",
-        "purchases",
-        "customers",
-        "warranties",
-        "accounting",
-        "reports",
-        "audit",
-        "user_management",
-        "settings",
-        "inventory",
-        "sales",
-      ],
+      features: PREVIEW_FEATURES,
       permissions: state.permissions,
       modules: state.modules,
     };
@@ -617,14 +680,6 @@ function showPreviewNotice() {
   notice.setAttribute("role", "status");
   notice.innerHTML =
     '<strong>Preview mode</strong><span>Sample data only. Changes stay in this browser tab and are not saved to the database.</span><button type="button">Exit preview</button>';
-  notice.querySelector("button").addEventListener("click", () => {
-    try {
-      sessionStorage.removeItem(PREVIEW_KEY);
-      sessionStorage.removeItem("msmease-admin-preview-data");
-    } catch (error) {
-      /* Reload normally. */
-    }
-    window.location.href = "login.html";
-  });
+  notice.querySelector("button").addEventListener("click", exitAdminPreview);
   document.body.prepend(notice);
 }
