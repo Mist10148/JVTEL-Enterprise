@@ -12,8 +12,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 - [x] Create and document the Supabase project connection for the team.
 - [x] Run and verify the base PostgreSQL schema and seed data.
-- [ ] Base business tables use `business_id`, required timestamps, keys, and RLS. Existing timestamp gaps remain in `sale_items`, `settings`, and `role_permissions`.
-- [ ] Public chatbot responses exclude cost, private customer data, internal stock quantities, and staff data.
+- [x] Base business tables use `business_id`, required timestamps, keys, and RLS. Migration 007 fills the identified timestamp gaps; the development schema and triggers were verified.
+- [x] Public chatbot responses exclude cost, private customer data, internal stock quantities, and staff data through a reviewed-content boundary. Review published content before approving it for chat; unreviewed or changed content hands off.
 - [x] Configure Gemini server-side only; never expose its key to browser code.
 - [x] Build the public chatbot using FAQ, published products, and warranty information only.
 - [x] Add rate limiting and a clear Contact/Messenger handoff when the chatbot cannot answer.

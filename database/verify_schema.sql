@@ -8,7 +8,7 @@ with expected_tables(table_name) as (
         ('testimonials'), ('faqs'), ('inquiries'), ('settings'), ('audit_log'),
         ('rag_documents'), ('rag_chunks'), ('ai_audit_events'),
         ('repair_parts'), ('repair_payments'), ('accounts'), ('journal_entries'),
-        ('journal_lines'), ('expenses'), ('role_permissions'), ('warranty_claims')
+        ('journal_lines'), ('expenses'), ('role_permissions'), ('warranty_claims'), ('public_chat_reviews')
 )
 select e.table_name, case when c.column_name is null then 'missing business_id' else 'ok' end as tenant_column
 from expected_tables e
@@ -25,7 +25,7 @@ where schemaname = 'public'
       'warranties', 'testimonials', 'faqs', 'inquiries', 'settings', 'audit_log',
       'rag_documents', 'rag_chunks', 'ai_audit_events',
       'repair_parts', 'repair_payments', 'accounts', 'journal_entries', 'journal_lines',
-      'expenses', 'role_permissions', 'warranty_claims'
+      'expenses', 'role_permissions', 'warranty_claims', 'public_chat_reviews'
   )
 order by tablename;
 
@@ -57,7 +57,7 @@ with expected(table_name) as (
       ('repair_jobs'), ('repair_status_log'), ('warranties'), ('testimonials'), ('faqs'),
       ('inquiries'), ('settings'), ('audit_log'), ('rag_documents'), ('rag_chunks'),
       ('ai_audit_events'), ('repair_parts'), ('repair_payments'), ('accounts'),
-      ('journal_entries'), ('journal_lines'), ('expenses'), ('role_permissions'), ('warranty_claims')
+      ('journal_entries'), ('journal_lines'), ('expenses'), ('role_permissions'), ('warranty_claims'), ('public_chat_reviews')
 )
 select e.table_name,
     exists (select 1 from information_schema.table_constraints c where c.table_schema = 'public'

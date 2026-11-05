@@ -5,6 +5,7 @@
 ```bash
 php tests/rag_chunk_test.php
 php tests/ai_policy_test.php
+php tests/public_chat_test.php
 ```
 
 They check knowledge chunking, AI request validation, draft safety and role-tool isolation. Use `docs/ai-evals.jsonl` for manual Gemini evaluation after migrations and credentials are available.

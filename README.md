@@ -36,7 +36,7 @@ MSMease is a mini ERP plus a public website for micro, small and medium enterpri
 | Contact | Phone, email, hours, map and an inquiry form | ✅ |
 | Testimonials | Approved customer reviews and a review form | ✅ (photos planned) |
 | Warranty check | Coverage lookup by IMEI/serial or receipt/job number | ✅ |
-| FAQ | Searchable FAQ with an entry to the **AI chatbot (Gemini)** | ✅ |
+| FAQ | Searchable FAQ with an entry to the **reviewed-content chatbot** | ✅ |
 | Repair tracker | Repair progress by job number | ✅ |
 | Search & filters | Keyword, brand, category, price and availability filters | ✅ |
 | Light / dark mode | Theme toggle that remembers the visitor's choice | ✅ |

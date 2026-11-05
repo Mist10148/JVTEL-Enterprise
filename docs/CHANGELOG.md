@@ -1,10 +1,11 @@
-# Database foundation
-
-- Add migration 007 for missing creation/update timestamps and extend foundation verification. Historical timestamps are approximations as documented in Supabase operations.
-
 # Changelog
 
-Notable changes to MSMease, newest first. Each entry names the commits so reviewers can read the details.
+Notable changes to MSMease, newest first.
+
+## 2026-11-05 — Business foundation and public chatbot privacy
+
+- Add migration 007 for missing timestamps, backfill historical values, and extend schema verification.
+- Add migration 008 and a review workflow; public chat uses exact matches against reviewed content and hands other requests to Contact.
 
 ## 2026-11-05 — Fixes and completion pass after the 2026-11-04 collaborator work
 
