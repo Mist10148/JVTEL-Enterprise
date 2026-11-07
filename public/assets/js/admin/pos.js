@@ -24,6 +24,7 @@ const addPaymentButton = document.querySelector('#add-payment');
 // Key cart entries by product ID so adding the same product increases its quantity.
 const cart = new Map();
 const paymentLines = [{ method: 'cash', amount: '', reference: '' }];
+let isSubmitting = false;
 let taxSettings = { tax_enabled: false, tax_rate: 0 };
 
 // Money is counted in centavos so adding prices never produces 0.30000000000000004.
@@ -243,6 +244,9 @@ function renderBalance() {
   const totals = calculateTotals();
   const remaining = remainingCentavos();
   const discountIsValid = totals.discount >= 0 && totals.discount <= totals.subtotal;
+  const paymentsAreValid = paymentLines.every(function (line) {
+    return /^\d{1,9}(\.\d{1,2})?$/.test(line.amount) && toCentavos(line.amount) > 0;
+  });
 
   if (totals.total <= 0) {
     showStatus(balanceMessage, '');
@@ -250,12 +254,15 @@ function renderBalance() {
     showStatus(balanceMessage, 'Still to pay: ' + formatCentavos(remaining));
   } else if (remaining < 0) {
     showMessage(balanceMessage, 'Payments are ' + formatCentavos(-remaining) + ' over the total.', true);
+  } else if (!paymentsAreValid) {
+    showMessage(balanceMessage, 'Each payment must be greater than zero and have at most two decimal places.', true);
   } else {
     showMessage(balanceMessage, 'Payments match the total.');
   }
 
   // Enable checkout only when the cart, discount, and payment balance pass these checks.
-  completeButton.disabled = cart.size === 0 || !discountIsValid || totals.total <= 0 || remaining !== 0;
+  completeButton.disabled = isSubmitting || cart.size === 0 || !discountIsValid
+    || totals.total <= 0 || remaining !== 0 || !paymentsAreValid;
 }
 
 function renderSale() {
@@ -276,10 +283,14 @@ function renderSale() {
 }
 
 async function completeSale() {
+  renderBalance();
+  if (completeButton.disabled) return;
+
   const totals = calculateTotals();
 
-  // Disable the button while submitting to discourage repeated checkout clicks.
-  completeButton.disabled = true;
+  // Keep checkout disabled even if the form is rendered again during the request.
+  isSubmitting = true;
+  renderBalance();
   showStatus(saleMessage, 'Recording sale…');
 
   try {
@@ -301,6 +312,8 @@ async function completeSale() {
 
     // Stock may have changed since the list loaded, so refresh it.
     await loadProducts();
+    isSubmitting = false;
+    renderBalance();
   }
 }
 

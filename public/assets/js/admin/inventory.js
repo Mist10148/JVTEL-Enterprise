@@ -70,6 +70,7 @@ function fillFormForEdit(product) {
   form.elements.cost_price.value = product.cost_price ?? 0;
   form.elements.selling_price.value = product.selling_price;
   form.elements.stock_qty.value = product.stock_qty;
+  
   // Disabled fields are left out of the request, so saving cannot overwrite stock.
   form.elements.stock_qty.disabled = true;
   stockHint.hidden = false;
@@ -188,10 +189,13 @@ async function loadCategories() {
 
 async function loadMovements(productId) {
   const body = document.querySelector('#movement-rows');
-  body.replaceChildren();
+  body.replaceChildren(createEmptyRow(5, 'Loading stock movements…'));
 
   try {
     const movements = await apiGet('inventory.php?view=movements&id=' + encodeURIComponent(productId));
+
+    if (productId !== stockProductId) return;
+    body.replaceChildren();
 
     if (movements.length === 0) {
       body.append(createEmptyRow(5, 'No stock movements yet.'));
@@ -211,6 +215,8 @@ async function loadMovements(productId) {
       body.append(row);
     });
   } catch (error) {
+    if (productId !== stockProductId) return;
+    body.replaceChildren();
     showMessage(adjustMessage, 'Could not load movement history. ' + error.message, true);
   }
 }
