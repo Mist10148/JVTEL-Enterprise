@@ -12,9 +12,10 @@
 <body>
   <main class="admin-page receipt-page">
     <nav class="receipt-actions no-print" aria-label="Receipt actions">
-      <a class="btn" href="pos.html">New sale</a>
-      <a class="btn" href="sales-history.html">Sales history</a>
-      <button id="print-receipt" class="btn btn-primary" type="button" disabled>Print receipt</button>
+      <a class="btn" href="pos.html">New Sale</a>
+      <a class="btn" href="sales-history.html">Sales History</a>
+      <a id="review-void" class="btn" hidden>Review Void</a>
+      <button id="print-receipt" class="btn btn-primary" type="button" disabled>Print Receipt</button>
     </nav>
 
     <p id="receipt-message" class="admin-message no-print" role="status">Loading receipt…</p>
@@ -27,7 +28,7 @@
       </header>
 
       <dl class="receipt-meta">
-        <div><dt>Receipt no.</dt><dd id="receipt-no"></dd></div>
+        <div><dt>Receipt No.</dt><dd id="receipt-no"></dd></div>
         <div><dt>Date</dt><dd id="receipt-date"></dd></div>
         <div><dt>Cashier</dt><dd id="receipt-cashier"></dd></div>
         <div><dt>Customer</dt><dd id="receipt-customer"></dd></div>
