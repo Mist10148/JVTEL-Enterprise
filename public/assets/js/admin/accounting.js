@@ -75,6 +75,15 @@ async function initialize() {
   byId("add-journal-line").addEventListener("click", () => addJournalLine());
   byId("journal-filters").addEventListener("submit", loadJournals);
   byId("ledger-filters").addEventListener("submit", loadLedger);
+  byId("reconciliation-import-form").addEventListener(
+    "submit",
+    importStatement,
+  );
+  byId("reconciliation-import").addEventListener("change", loadReconciliationLines);
+  byId("reload-reconciliation").addEventListener("click", async () => {
+    await loadReconciliationImports();
+    await loadReconciliationLines();
+  });
   await loadAccounts();
   addJournalLine();
   addJournalLine();
@@ -91,6 +100,269 @@ function openTab(name) {
     panel.hidden = panel.id !== `${name}-panel`;
   });
   if (name === "journals") loadJournals();
+  if (name === "reconciliation") loadReconciliation();
+}
+
+async function loadReconciliation() {
+  await Promise.all([loadReconciliationAccounts(), loadReconciliationImports()]);
+  await loadReconciliationLines();
+}
+
+async function loadReconciliationAccounts() {
+  const select = byId("reconciliation-account");
+  const previous = select.value;
+  try {
+    const choices = await apiGet("reconciliation.php?view=accounts");
+    select.replaceChildren();
+    choices.forEach((account) => {
+      const option = document.createElement("option");
+      option.value = account.id;
+      option.textContent = `${account.code} · ${account.name}`;
+      select.append(option);
+    });
+    if (previous) select.value = previous;
+    if (!choices.length) {
+      setMessage(
+        byId("reconciliation-message"),
+        "Add an active cash, bank, or e-wallet asset account before importing statements.",
+        "error",
+      );
+    }
+  } catch (error) {
+    setMessage(byId("reconciliation-message"), error.message, "error");
+  }
+}
+
+async function loadReconciliationImports() {
+  const select = byId("reconciliation-import");
+  const previous = select.value;
+  try {
+    const imports = await apiGet("reconciliation.php?view=imports");
+    select.replaceChildren();
+    imports.forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = `${item.account_code} · ${item.source_name} · ${item.matched_count}/${item.row_count} matched`;
+      select.append(option);
+    });
+    if (previous && imports.some((item) => String(item.id) === previous)) {
+      select.value = previous;
+    }
+    byId("reconciliation-empty").hidden = imports.length > 0;
+    if (!imports.length) {
+      byId("reconciliation-summary").textContent = "No statements imported yet.";
+      byId("reconciliation-rows").replaceChildren();
+    }
+  } catch (error) {
+    setMessage(byId("reconciliation-message"), error.message, "error");
+  }
+}
+
+async function loadReconciliationLines() {
+  const importId = byId("reconciliation-import").value;
+  const rows = byId("reconciliation-rows");
+  rows.replaceChildren();
+  if (!importId) return;
+  try {
+    const lines = await apiGet(
+      `reconciliation.php?view=lines&import_id=${encodeURIComponent(importId)}`,
+    );
+    const matched = lines.filter((line) => line.matched_journal_line_id != null);
+    const matchedAmount = matched.reduce(
+      (sum, line) => sum + Number(line.amount),
+      0,
+    );
+    byId("reconciliation-summary").textContent =
+      `${matched.length} of ${lines.length} matched · ${fmt(matchedAmount)} matched statement total`;
+    byId("reconciliation-empty").hidden = lines.length > 0;
+    lines.forEach((line) => rows.append(createReconciliationRow(line)));
+  } catch (error) {
+    setMessage(byId("reconciliation-message"), error.message, "error");
+  }
+}
+
+function createReconciliationRow(line) {
+  const row = document.createElement("tr");
+  row.append(
+    cell(formatDate(line.transaction_date)),
+    cell(line.description),
+    cell(line.reference),
+    numericCell(line.amount),
+  );
+  const status = document.createElement("td");
+  const actions = document.createElement("td");
+  if (line.matched_journal_line_id != null) {
+    status.textContent = `Matched · ${line.matched_entry_no || "Journal entry"}`;
+    const undo = actionButton("Unmatch", "btn btn-quiet");
+    undo.addEventListener("click", async () => {
+      undo.disabled = true;
+      try {
+        await apiPost("reconciliation.php", {
+          action: "unmatch",
+          line_id: line.id,
+        });
+        await loadReconciliationLines();
+        await loadReconciliationImports();
+      } catch (error) {
+        setMessage(byId("reconciliation-message"), error.message, "error");
+        undo.disabled = false;
+      }
+    });
+    actions.append(undo);
+  } else {
+    status.textContent = "Unmatched";
+    const find = actionButton("Find matches", "btn btn-quiet");
+    find.addEventListener("click", () =>
+      findReconciliationCandidates(line, status, actions),
+    );
+    actions.append(find);
+  }
+  row.append(status, actions);
+  return row;
+}
+
+async function findReconciliationCandidates(line, status, actions) {
+  actions.replaceChildren();
+  status.textContent = "Finding exact amount matches…";
+  try {
+    const candidates = await apiGet(
+      `reconciliation.php?view=candidates&line_id=${encodeURIComponent(line.id)}`,
+    );
+    if (!candidates.length) {
+      status.textContent = "No exact amount match within seven days. Record the missing ledger item first.";
+      const close = actionButton("Close", "btn btn-quiet");
+      close.addEventListener("click", loadReconciliationLines);
+      actions.append(close);
+      return;
+    }
+    status.textContent = "Select the ledger entry to match";
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", `Ledger match for statement row ${line.row_number}`);
+    candidates.forEach((candidate) => {
+      const option = document.createElement("option");
+      option.value = candidate.journal_line_id;
+      option.textContent = `${formatDate(candidate.entry_date)} · ${candidate.entry_no} · ${candidate.memo} · ${fmt(candidate.amount)}`;
+      select.append(option);
+    });
+    const match = actionButton("Match", "btn btn-primary");
+    match.addEventListener("click", async () => {
+      match.disabled = true;
+      try {
+        await apiPost("reconciliation.php", {
+          action: "match",
+          line_id: line.id,
+          journal_line_id: select.value,
+        });
+        await loadReconciliationLines();
+        await loadReconciliationImports();
+        setMessage(byId("reconciliation-message"), "Statement row matched.");
+      } catch (error) {
+        setMessage(byId("reconciliation-message"), error.message, "error");
+        match.disabled = false;
+      }
+    });
+    actions.append(select, match);
+  } catch (error) {
+    status.textContent = "Could not load matches.";
+    setMessage(byId("reconciliation-message"), error.message, "error");
+  }
+}
+
+async function importStatement(event) {
+  event.preventDefault();
+  const file = byId("statement-file").files[0];
+  const accountId = byId("reconciliation-account").value;
+  if (!file || !accountId) return;
+  if (file.size > 5 * 1024 * 1024) {
+    setMessage(byId("reconciliation-message"), "Choose a CSV file up to 5 MB.", "error");
+    return;
+  }
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  setMessage(byId("reconciliation-message"), "Reading and checking statement rows…");
+  try {
+    const rows = parseStatementCsv(await file.text());
+    await apiPost("reconciliation.php", {
+      action: "import",
+      account_id: accountId,
+      filename: file.name,
+      rows,
+    });
+    event.currentTarget.reset();
+    await loadReconciliationImports();
+    await loadReconciliationLines();
+    setMessage(byId("reconciliation-message"), `${rows.length} statement rows imported. Match each row to a posted ledger entry.`);
+  } catch (error) {
+    setMessage(byId("reconciliation-message"), error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function parseStatementCsv(text) {
+  const records = [];
+  let record = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"' && text[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        field += char;
+      }
+    } else if (char === '"' && field === "") {
+      quoted = true;
+    } else if (char === ",") {
+      record.push(field.trim());
+      field = "";
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[index + 1] === "\n") index += 1;
+      record.push(field.trim());
+      if (record.some((value) => value !== "")) records.push(record);
+      record = [];
+      field = "";
+    } else {
+      field += char;
+    }
+  }
+  if (quoted) throw new Error("The CSV has an unclosed quoted field.");
+  record.push(field.trim());
+  if (record.some((value) => value !== "")) records.push(record);
+  if (records.length < 2) throw new Error("The CSV needs a header and at least one transaction row.");
+
+  const headers = records[0].map((value, index) =>
+    (index === 0 ? value.replace(/^\uFEFF/, "") : value).toLowerCase(),
+  );
+  const dateIndex = headers.indexOf("date");
+  const descriptionIndex = headers.indexOf("description");
+  const amountIndex = headers.indexOf("amount");
+  const referenceIndex = headers.indexOf("reference");
+  if ([dateIndex, descriptionIndex, amountIndex].some((index) => index < 0)) {
+    throw new Error("CSV headers must include date, description, and amount. Reference is optional.");
+  }
+  const data = records.slice(1);
+  if (data.length > 500) throw new Error("Import up to 500 transaction rows at a time.");
+  return data.map((values, index) => {
+    const date = values[dateIndex] || "";
+    const amount = values[amountIndex] || "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`))) {
+      throw new Error(`Row ${index + 2}: date must use YYYY-MM-DD.`);
+    }
+    if (!/^[+-]?\d{1,10}(?:\.\d{1,2})?$/.test(amount) || Number(amount) === 0) {
+      throw new Error(`Row ${index + 2}: amount must be non-zero, signed if needed, and use up to 2 decimals.`);
+    }
+    return {
+      date,
+      description: values[descriptionIndex] || "",
+      amount,
+      reference: referenceIndex < 0 ? "" : values[referenceIndex] || "",
+    };
+  });
 }
 
 function openJournalComposer() {

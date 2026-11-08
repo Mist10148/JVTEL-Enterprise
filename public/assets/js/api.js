@@ -170,7 +170,12 @@ function previewState() {
   const key = "msmease-admin-preview-data";
   try {
     const saved = sessionStorage.getItem(key);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const state = JSON.parse(saved);
+      state.reconciliationImports ||= [];
+      state.reconciliationLines ||= [];
+      return state;
+    }
   } catch (error) {
     /* Start with fresh sample data. */
   }
@@ -329,6 +334,8 @@ function previewState() {
     checkout: { tax_rate: 0, tax_enabled: false },
     permissions: {},
     modules: {},
+    reconciliationImports: [],
+    reconciliationLines: [],
   };
 }
 
@@ -599,15 +606,47 @@ function previewRequest(method, path, body = {}) {
     return done({ updated: (body.permissions || []).length });
   }
   if (route === "audit.php" && method === "GET") return [];
+  if (route === "reconciliation.php" && method === "GET") {
+    const view = url.searchParams.get("view");
+    if (view === "accounts") return state.accounts.filter((a) => a.account_type === "asset" && a.is_active && (/^10/.test(a.code) || /cash|bank|wallet|gcash|maya/i.test(a.name))).map((a) => ({ id: a.id, code: a.code, name: a.name }));
+    if (view === "imports") return state.reconciliationImports.map((item) => ({ ...item, matched_count: state.reconciliationLines.filter((line) => line.import_id === item.id && line.matched_journal_line_id).length }));
+    if (view === "lines") return state.reconciliationLines.filter((line) => line.import_id === Number(url.searchParams.get("import_id")));
+    if (view === "candidates") {
+      const line = state.reconciliationLines.find((item) => item.id === Number(url.searchParams.get("line_id")));
+      if (!line || line.matched_journal_line_id) return [];
+      return [{ journal_line_id: 900000 + line.id, entry_date: line.transaction_date, entry_no: `JRN-DEMO-${line.id}`, memo: `Preview match: ${line.description}`, description: line.reference || "Sample exact amount match", amount: Number(line.amount).toFixed(2) }];
+    }
+  }
+  if (route === "reconciliation.php" && method === "POST") {
+    if (body.action === "import") {
+      const id = Date.now();
+      state.reconciliationImports.unshift({ id, account_id: Number(body.account_id), account_code: state.accounts.find((a) => Number(a.id) === Number(body.account_id))?.code || "", account_name: state.accounts.find((a) => Number(a.id) === Number(body.account_id))?.name || "", source_name: body.filename || "statement.csv", row_count: body.rows.length, imported_at: new Date().toISOString() });
+      body.rows.forEach((row, index) => state.reconciliationLines.push({ id: id + index + 1, import_id: id, row_number: index + 1, transaction_date: row.date, description: row.description, reference: row.reference || "", amount: Number(row.amount).toFixed(2), matched_journal_line_id: null }));
+      return done({ id, row_count: body.rows.length });
+    }
+    const line = state.reconciliationLines.find((item) => item.id === Number(body.line_id));
+    if (!line) throw new Error("Statement row not found.");
+    if (body.action === "match") { line.matched_journal_line_id = Number(body.journal_line_id); line.matched_entry_no = `JRN-DEMO-${line.id}`; line.matched_memo = `Preview match: ${line.description}`; line.matched_entry_date = line.transaction_date; return done({ matched: true }); }
+    if (body.action === "unmatch") { line.matched_journal_line_id = null; delete line.matched_entry_no; delete line.matched_memo; delete line.matched_entry_date; return done({ matched: false }); }
+  }
   if (route === "reports.php" && method === "GET")
     return {
       report: url.searchParams.get("report"),
       from: url.searchParams.get("from"),
       to: url.searchParams.get("to"),
-      data: [],
+      data: previewReportData(state, url.searchParams.get("report")),
     };
   if (route === "warranty.php" || route === "customers.php") return [];
   return {};
+}
+
+function previewReportData(state, report) {
+  if (report === "inventory") return state.products.filter((p) => Number(p.stock_qty) <= Number(p.reorder_point)).map((p) => ({ sku: p.sku, product: p.name, stock: p.stock_qty, reorder_point: p.reorder_point }));
+  if (report === "repairs") return state.repairs.map((r) => ({ job: r.job_no, device: r.device, customer: r.customer_name, technician: r.technician_name, status: r.status }));
+  if (report === "profit_by_product") return state.products.map((p) => ({ sku: p.sku, product: p.name, units_in_stock: p.stock_qty, unit_cost: p.cost_price, unit_price: p.selling_price, gross_margin: (Number(p.selling_price) - Number(p.cost_price)).toFixed(2) }));
+  if (report === "staff_performance" || report === "technician_performance") return state.users.map((u) => ({ staff: u.name, role: u.role, completed_work: 0 }));
+  if (report === "sales_summary" || report === "payment_methods") return [{ metric: report === "sales_summary" ? "Preview sales total" : "Cash payments", amount: "12450.00", transactions: state.journals.length }];
+  return [{ account: "Preview records", amount: "0.00", note: "Sample data only; database-backed values appear when connected to PHP." }];
 }
 
 function showPreviewNotice() {

@@ -93,6 +93,14 @@
             data-tab="ledger"
           >
             General ledger
+          </button><button
+            role="tab"
+            aria-selected="false"
+            aria-controls="reconciliation-panel"
+            id="tab-reconciliation"
+            data-tab="reconciliation"
+          >
+            Bank &amp; e-wallet
           </button>
         </nav>
         <section
@@ -481,6 +489,73 @@
             </div>
             <p id="ledger-empty" class="finance-empty" hidden>
               No posted activity for this account in the selected date range.
+            </p>
+          </div>
+        </section>
+        <section
+          class="finance-tab-panel"
+          role="tabpanel"
+          id="reconciliation-panel"
+          aria-labelledby="tab-reconciliation"
+          hidden
+        >
+          <div class="finance-card">
+            <div class="finance-card-heading">
+              <div>
+                <p class="finance-overline">STATEMENT REVIEW</p>
+                <h2>Bank and e-wallet reconciliation</h2>
+                <p class="finance-help">
+                  Import a CSV statement, then match each bank or wallet line to
+                  a posted entry in the selected account.
+                </p>
+              </div>
+            </div>
+            <p class="finance-reconciliation-note">
+              CSV columns: <code>date, description, amount, reference</code>.
+              Use dates as YYYY-MM-DD. Deposits are positive and withdrawals
+              are negative. Amounts must match the ledger exactly; statement
+              dates may differ by up to seven days.
+                <a href="../assets/reconciliation-sample.csv" download
+                >Download sample CSV</a
+              >
+            </p>
+            <form id="reconciliation-import-form" class="finance-inline-form">
+              <div class="admin-field">
+                <label for="reconciliation-account">Cash, bank, or e-wallet account</label>
+                <select id="reconciliation-account" required></select>
+              </div>
+              <div class="admin-field">
+                <label for="statement-file">Statement CSV (up to 500 rows)</label>
+                <input id="statement-file" type="file" accept=".csv,text/csv" required />
+              </div>
+              <button class="btn btn-primary" type="submit">Import statement</button>
+            </form>
+            <p id="reconciliation-message" class="admin-message" role="status"></p>
+            <div class="finance-toolbar">
+              <div class="admin-field">
+                <label for="reconciliation-import">Imported statement</label>
+                <select id="reconciliation-import"></select>
+              </div>
+              <button id="reload-reconciliation" class="btn" type="button">Refresh</button>
+              <span id="reconciliation-summary" class="finance-help"></span>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table finance-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Reference</th>
+                    <th class="numeric">Amount</th>
+                    <th>Status / match</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="reconciliation-rows"></tbody>
+              </table>
+            </div>
+            <p id="reconciliation-empty" class="finance-empty" hidden>
+              Select an imported statement to review its transactions.
             </p>
           </div>
         </section>

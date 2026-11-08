@@ -7,6 +7,7 @@ require_once __DIR__ . '/Env.php';
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/Response.php';
 require_once __DIR__ . '/Auth.php';
+require_once __DIR__ . '/Audit.php';
 require_once __DIR__ . '/Gemini.php';
 require_once __DIR__ . '/Rag.php';
 require_once __DIR__ . '/AiTools.php';

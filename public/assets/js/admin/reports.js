@@ -18,6 +18,10 @@ const reportOptions = [
 const select = document.querySelector("#report");
 const message = document.querySelector("#report-message");
 const result = document.querySelector("#report-result");
+const exportButtons = ["#export-csv", "#export-excel", "#export-pdf"].map((id) =>
+  document.querySelector(id),
+);
+let loadedReport = null;
 for (const [value, label] of reportOptions) {
   const option = document.createElement("option");
   option.value = value;
@@ -52,6 +56,8 @@ document
   .addEventListener("submit", async (event) => {
     event.preventDefault();
     result.textContent = "";
+    loadedReport = null;
+    exportButtons.forEach((button) => (button.disabled = true));
     setMessage("Loading report…");
     const params = new URLSearchParams({
       report: select.value,
@@ -60,12 +66,68 @@ document
     });
     try {
       const data = await apiGet(`reports.php?${params.toString()}`);
+      loadedReport = data;
       result.textContent = JSON.stringify(data, null, 2);
+      exportButtons.forEach((button) => (button.disabled = false));
       setMessage("Report loaded.");
     } catch (error) {
       setMessage(error.message, "error");
     }
   });
+
+document.querySelector("#export-csv").addEventListener("click", () => {
+  if (loadedReport) downloadReport("csv", csvText(loadedReport));
+});
+document.querySelector("#export-excel").addEventListener("click", () => {
+  if (loadedReport) downloadReport("xls", excelHtml(loadedReport));
+});
+document.querySelector("#export-pdf").addEventListener("click", () => {
+  if (!loadedReport) return;
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) return setMessage("Allow pop-ups to print or save this report as PDF.", "error");
+  printWindow.document.write(`<title>${escapeHtml(loadedReport.report || "Report")}</title><pre>${escapeHtml(JSON.stringify(loadedReport, null, 2))}</pre>`);
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+});
+
+function rowsFor(data) {
+  if (Array.isArray(data.data)) return data.data;
+  if (Array.isArray(data.data?.rows)) return data.data.rows;
+  return [{ report: data.report, from: data.from, to: data.to, result: JSON.stringify(data.data) }];
+}
+function csvText(data) {
+  const rows = rowsFor(data);
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  return [columns, ...rows.map((row) => columns.map((key) => row[key] ?? ""))]
+    .map((row) => row.map(csvCell).join(",")).join("\r\n");
+}
+function csvCell(value) {
+  let text = typeof value === "object" && value !== null ? JSON.stringify(value) : String(value);
+  if (/^[\s]*[=+@]/.test(text) || (/^[\s]*-/.test(text) && !/^\s*-?\d+(\.\d+)?\s*$/.test(text))) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+function excelHtml(data) {
+  const rows = rowsFor(data);
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  return `<meta charset="utf-8"><table><thead><tr>${columns.map((key) => `<th>${escapeHtml(key)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map((key) => `<td>${escapeHtml(safeSpreadsheetValue(row[key] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function safeSpreadsheetValue(value) {
+  const text = typeof value === "object" && value !== null ? JSON.stringify(value) : String(value);
+  return /^[\s]*[=+@]/.test(text) || (/^[\s]*-/.test(text) && !/^\s*-?\d+(\.\d+)?\s*$/.test(text)) ? `'${text}` : text;
+}
+function escapeHtml(value) {
+  const text = typeof value === "object" && value !== null ? JSON.stringify(value) : String(value);
+  return text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+function downloadReport(extension, content) {
+  const blob = new Blob(["\ufeff", content], { type: extension === "csv" ? "text/csv;charset=utf-8" : "application/vnd.ms-excel;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${loadedReport.report || "report"}-${loadedReport.from || ""}-to-${loadedReport.to || ""}.${extension}`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 function setMessage(text, kind = "") {
   message.textContent = text;
