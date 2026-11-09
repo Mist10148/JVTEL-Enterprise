@@ -15,6 +15,15 @@ if ($method === 'GET') {
     }
 
     $user = Auth::requireFeature('repairs', 'view');
+    if (($_GET['view'] ?? '') === 'parts') {
+        listRepairParts($db, $businessId, $user);
+    }
+    if (($_GET['view'] ?? '') === 'technicians') {
+        // Names only, so the intake form can offer a technician list without staff admin access.
+        $stmt = $db->prepare("SELECT id, name FROM users WHERE business_id = ? AND role = 'technician' AND is_active = true ORDER BY name");
+        $stmt->execute([$businessId]);
+        Response::ok($stmt->fetchAll());
+    }
     listRepairs($db, $businessId, $user);
 }
 
@@ -24,9 +33,44 @@ if ($method === 'POST') {
     createRepair($db, $businessId, $user);
 }
 
-$user = Auth::requireFeature('repairs', 'edit');
+$input = Response::readJson();
+
+// Taking payment is a front-counter job: cashiers may do it, technicians may not.
+if (($input['action'] ?? '') === 'record_payment') {
+    $user = Auth::requireFeature('repairs', 'view');
+    if (!in_array($user['role'], ['owner', 'manager', 'cashier'], true)) {
+        Response::error('Only the front counter can record repair payments', 403);
+    }
+} else {
+    $user = Auth::requireFeature('repairs', 'edit');
+}
 Auth::checkCsrf();
-updateRepair($db, $businessId, $user);
+updateRepair($db, $businessId, $user, $input);
+
+// Parts used on one job. Cost is only shown to roles that may see cost.
+function listRepairParts($db, $businessId, $user)
+{
+    $jobId = positiveIntOrNull($_GET['id'] ?? null, 'Repair ID');
+    if ($jobId === null) {
+        Response::error('Repair ID is required');
+    }
+    $job = $db->prepare('SELECT technician_id FROM repair_jobs WHERE id = ? AND business_id = ?');
+    $job->execute([$jobId, $businessId]);
+    $row = $job->fetch();
+    if (!$row || ($user['role'] === 'technician' && (int) $row['technician_id'] !== (int) $user['id'])) {
+        Response::error('Repair job was not found', 404);
+    }
+    $costColumn = in_array($user['role'], ['owner', 'manager', 'bookkeeper'], true) ? 'rp.unit_cost,' : '';
+    $stmt = $db->prepare(
+        'SELECT rp.id, rp.product_id, p.name AS product_name, rp.qty, ' . $costColumn . ' rp.unit_price, rp.created_at
+         FROM repair_parts rp
+         JOIN products p ON p.id = rp.product_id AND p.business_id = rp.business_id
+         WHERE rp.business_id = ? AND rp.job_id = ?
+         ORDER BY rp.id'
+    );
+    $stmt->execute([$businessId, $jobId]);
+    Response::ok($stmt->fetchAll());
+}
 
 function listRepairs($db, $businessId, $user)
 {
@@ -173,9 +217,8 @@ function createRepair($db, $businessId, $user)
     }
 }
 
-function updateRepair($db, $businessId, $user)
+function updateRepair($db, $businessId, $user, $input)
 {
-    $input = Response::readJson();
     $jobId = positiveIntOrNull($input['id'] ?? null, 'Repair ID');
     if ($jobId === null) {
         Response::error('Repair ID is required');
@@ -205,6 +248,15 @@ function updateRepair($db, $businessId, $user)
             $db->commit();
             Response::ok(['id' => $jobId, 'part_added' => true]);
         }
+        if ($action === 'return_part') {
+            if (!in_array($user['role'], ['owner', 'manager', 'technician'], true)) {
+                $db->rollBack();
+                Response::error('You cannot return parts for this repair', 403);
+            }
+            returnRepairPart($db, $businessId, $user, $old, $input);
+            $db->commit();
+            Response::ok(['id' => $jobId, 'part_returned' => true]);
+        }
         if ($action === 'record_payment') {
             recordRepairPayment($db, $businessId, $user, $old, $input);
             $db->commit();
@@ -212,7 +264,24 @@ function updateRepair($db, $businessId, $user)
         }
 
         $changes = [];
+        $closed = in_array($old['status'], ['released', 'cancelled'], true);
+
+        // Labor is read first so a release in the same save bills the new amount.
+        if (array_key_exists('labor_charge', $input)) {
+            $labor = moneyValue($input['labor_charge'], 'Labor charge');
+            if ($labor !== number_format((float) $old['labor_charge'], 2, '.', '')) {
+                if ($closed) {
+                    $db->rollBack();
+                    Response::error('The labor charge cannot be changed after the repair is closed');
+                }
+                $changes['labor_charge'] = $labor;
+            }
+        }
+
         $status = $input['status'] ?? null;
+        if ($status === $old['status']) {
+            $status = null;
+        }
         if ($status !== null) {
             $transitions = [
                 'received' => ['diagnosing', 'cancelled'],
@@ -239,7 +308,7 @@ function updateRepair($db, $businessId, $user)
                 }
             }
             if ($status === 'released') {
-                releaseRepair($db, $businessId, $user, $old);
+                releaseRepair($db, $businessId, $user, array_merge($old, $changes));
                 $changes['released_at'] = date('c');
             }
             $changes['status'] = $status;
@@ -248,7 +317,7 @@ function updateRepair($db, $businessId, $user)
         if (array_key_exists('estimate', $input)) {
             $newEstimate = optionalMoney($input['estimate'], 'Estimate');
             if ((float) $newEstimate !== (float) $old['estimate']) {
-                if (in_array($old['status'], ['repairing', 'ready', 'released'], true)) {
+                if (in_array($old['status'], ['repairing', 'ready', 'released', 'cancelled'], true)) {
                     $db->rollBack();
                     Response::error('The estimate cannot be changed after repair work has started');
                 }
@@ -266,9 +335,6 @@ function updateRepair($db, $businessId, $user)
             }
             $currentApproval = array_key_exists('approved_at', $changes) ? $changes['approved_at'] : $old['approved_at'];
             $changes['approved_at'] = $currentApproval ?: date('Y-m-d H:i:sP');
-        }
-        if (array_key_exists('labor_charge', $input)) {
-            $changes['labor_charge'] = moneyValue($input['labor_charge'], 'Labor charge');
         }
         if (array_key_exists('technician_id', $input)) {
             if ($user['role'] === 'technician') {
@@ -364,6 +430,41 @@ function addRepairPart($db, $businessId, $user, $job, $input)
     Audit::record($db, $businessId, $user['id'], 'repair_part_used', 'repair_jobs', $job['id'], null, [
         'product_id' => $productId, 'product_name' => $part['name'], 'qty' => $qty,
     ]);
+}
+
+// Puts one recorded part line back into stock so a job can be cancelled or corrected.
+function returnRepairPart($db, $businessId, $user, $job, $input)
+{
+    if (in_array($job['status'], ['released', 'cancelled'], true)) {
+        Response::error('Parts cannot be returned from a closed repair');
+    }
+    $partId = positiveIntOrNull($input['part_id'] ?? null, 'Part line ID');
+    if ($partId === null) {
+        Response::error('Choose the part line to return');
+    }
+    $stmt = $db->prepare(
+        'SELECT rp.id, rp.product_id, rp.qty, p.name
+         FROM repair_parts rp
+         JOIN products p ON p.id = rp.product_id AND p.business_id = rp.business_id
+         WHERE rp.id = ? AND rp.business_id = ? AND rp.job_id = ?
+         FOR UPDATE OF rp, p'
+    );
+    $stmt->execute([$partId, $businessId, $job['id']]);
+    $part = $stmt->fetch();
+    if (!$part) {
+        Response::error('That part line was not found on this repair', 404);
+    }
+
+    $db->prepare('UPDATE products SET stock_qty = stock_qty + ? WHERE id = ? AND business_id = ?')
+        ->execute([$part['qty'], $part['product_id'], $businessId]);
+    $db->prepare('DELETE FROM repair_parts WHERE id = ? AND business_id = ?')->execute([$partId, $businessId]);
+    $db->prepare(
+        'INSERT INTO stock_movements (business_id, product_id, qty_change, reason, reference_id, note, user_id)
+         VALUES (?, ?, ?, \'return\', ?, ?, ?)'
+    )->execute([$businessId, $part['product_id'], $part['qty'], $job['id'], 'Returned from repair ' . $job['job_no'], $user['id']]);
+    Audit::record($db, $businessId, $user['id'], 'repair_part_returned', 'repair_jobs', $job['id'], [
+        'part_id' => $partId, 'product_id' => $part['product_id'], 'product_name' => $part['name'], 'qty' => $part['qty'],
+    ], null);
 }
 
 function recordRepairPayment($db, $businessId, $user, $job, $input)
@@ -479,11 +580,17 @@ function releaseRepair($db, $businessId, $user, $job)
     $exists = $db->prepare("SELECT 1 FROM warranties WHERE business_id = ? AND source_type = 'repair' AND source_id = ?");
     $exists->execute([$businessId, $job['id']]);
     if (!$exists->fetchColumn()) {
+        // The job number doubles as the receipt number so customers can look the warranty up.
         $warranty = $db->prepare(
-            "INSERT INTO warranties (business_id, source_type, source_id, serial_or_imei, coverage, starts_on, ends_on)
-             VALUES (?, 'repair', ?, ?, ?, current_date, current_date + ?::integer)"
+            "INSERT INTO warranties (business_id, source_type, source_id, serial_or_imei, receipt_no, coverage, starts_on, ends_on)
+             VALUES (?, 'repair', ?, ?, ?, ?, current_date, current_date + ?::integer)
+             RETURNING id, ends_on"
         );
-        $warranty->execute([$businessId, $job['id'], $job['serial_or_imei'], 'Repair workmanship', $days]);
+        $warranty->execute([$businessId, $job['id'], $job['serial_or_imei'], $job['job_no'], 'Repair workmanship', $days]);
+        $created = $warranty->fetch();
+        Audit::record($db, $businessId, $user['id'], 'warranty_created', 'warranties', $created['id'], null, [
+            'source_type' => 'repair', 'job_id' => $job['id'], 'ends_on' => $created['ends_on'],
+        ]);
     }
 }
 

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customers | JVTEL Enterprise</title>
+    <script src="../assets/js/theme.js"></script>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Service</p>
+          <h1>Customers</h1>
+          <p>Look up a customer's purchases, repairs and warranties.</p>
+        </div>
+      </header>
+
+      <div class="split-layout">
+        <section class="card admin-stack" aria-labelledby="list-title">
+          <div class="admin-header">
+            <h2 id="list-title">Customer list</h2>
+            <button id="new-customer" class="btn btn-primary" type="button" hidden>Add customer</button>
+          </div>
+          <div class="admin-field">
+            <label for="customer-search">Search</label>
+            <input id="customer-search" type="search" placeholder="Name, phone or email" />
+          </div>
+          <p id="list-message" class="admin-message" role="status">Loading customers…</p>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Phone</th>
+                  <th scope="col" class="numeric">Sales</th>
+                  <th scope="col" class="numeric">Repairs</th>
+                </tr>
+              </thead>
+              <tbody id="customer-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="customer-panel" class="card admin-stack" aria-labelledby="panel-title" hidden>
+          <h2 id="panel-title">Customer</h2>
+          <form id="customer-form" class="admin-stack">
+            <input type="hidden" name="id" />
+            <div class="admin-field">
+              <label for="c-name">Name</label>
+              <input id="c-name" name="name" required maxlength="160" />
+            </div>
+            <div class="admin-field">
+              <label for="c-phone">Phone</label>
+              <input id="c-phone" name="phone" type="tel" maxlength="40" />
+            </div>
+            <div class="admin-field">
+              <label for="c-email">Email</label>
+              <input id="c-email" name="email" type="email" maxlength="254" />
+            </div>
+            <div class="admin-field">
+              <label for="c-tags">Tags</label>
+              <input id="c-tags" name="tags" maxlength="400" placeholder="e.g. VIP, reseller (comma separated)" />
+            </div>
+            <div class="admin-field">
+              <label for="c-notes">Notes</label>
+              <textarea id="c-notes" name="notes" maxlength="3000"></textarea>
+            </div>
+            <div class="admin-actions">
+              <button id="save-customer" class="btn btn-primary" type="submit">Save</button>
+              <button id="close-panel" class="btn" type="button">Close</button>
+            </div>
+            <p id="form-message" class="admin-message" role="status"></p>
+          </form>
+
+          <div id="customer-history" class="admin-stack" hidden>
+            <h3>Purchases</h3>
+            <ul id="history-sales" class="history-list"></ul>
+            <h3>Repairs</h3>
+            <ul id="history-repairs" class="history-list"></ul>
+            <h3>Warranties</h3>
+            <ul id="history-warranties" class="history-list"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="../assets/js/admin/shell.js"></script>
+    <script type="module" src="../assets/js/admin/customers.js"></script>
+  </body>
+</html>

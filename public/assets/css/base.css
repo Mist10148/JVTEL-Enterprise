@@ -28,6 +28,23 @@
   --max-width: 1120px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #111418;
+    --color-surface: #1a1e24;
+    --color-text: #e8eaed;
+    --color-muted: #9aa3ad;
+    --color-border: #2c323a;
+    --color-primary: #5b8ef7;
+    --color-primary-hover: #7aa4f9;
+    --color-on-primary: #0b0d10;
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --color-danger: #f87171;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
 [data-theme="dark"] {
   --color-bg: #111418;
   --color-surface: #1a1e24;

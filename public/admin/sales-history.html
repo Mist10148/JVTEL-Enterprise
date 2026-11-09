@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales History | JVTEL Enterprise</title>
+ 
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/sales-stock.css">
+</head>
+<body>
+  <main class="admin-page sales-page">
+    <header class="admin-header">
+      <div>
+        <p class="admin-muted">JVTEL Enterprise · Sales</p>
+        <h1>Sales History</h1>
+        <p>Look up previous transactions and open their receipts.</p>
+      </div>
+    </header>
+
+
+    <section class="card admin-stack" aria-labelledby="history-title">
+      <h2 id="history-title">Transactions</h2>
+      <form id="filter-form" class="admin-toolbar">
+        <div class="admin-field">
+          <label for="from-date">From</label>
+          <input id="from-date" type="date">
+        </div>
+        <div class="admin-field">
+          <label for="to-date">To</label>
+          <input id="to-date" type="date">
+        </div>
+        <div class="admin-field">
+          <label for="receipt-search">Receipt no.</label>
+          <input id="receipt-search" type="search" placeholder="e.g. POS-2611">
+        </div>
+        <div class="admin-field">
+          <label for="status-filter">Status</label>
+          <select id="status-filter">
+            <option value="">All</option>
+            <option value="completed">Completed</option>
+            <option value="voided">Voided</option>
+            <option value="refunded">Refunded</option>
+            <option value="partially_refunded">Partially refunded</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+      </form>
+
+      <!-- Announce loading and result updates without moving keyboard focus. -->
+      <p id="history-message" class="admin-message" role="status">Loading sales…</p>
+      <p id="history-summary" class="admin-muted"></p>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Receipt</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="col-wide">Cashier</th>
+              <th scope="col" class="numeric col-wide">Items</th>
+              <th scope="col" class="col-wide">Payment</th>
+              <th scope="col" class="numeric">Total</th>
+              <th scope="col">Status</th>
+
+              <!-- Give the receipt action column a heading for screen reader users. -->
+              <th scope="col"><span class="sr-only">Open</span></th>
+            </tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="../assets/js/admin/shell.js"></script>
+  <script type="module" src="../assets/js/admin/sales-history.js"></script>
+</body>
+</html>

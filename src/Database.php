@@ -26,4 +26,11 @@ class Database
 
         return self::$pdo;
     }
+
+    // PDO sends PHP false as an empty string when prepares are not emulated,
+    // which PostgreSQL rejects for boolean columns. Pass booleans through this.
+    public static function bool($value)
+    {
+        return $value ? 'true' : 'false';
+    }
 }

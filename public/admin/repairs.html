@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../assets/js/theme.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Repairs | JVTEL Enterprise</title>
@@ -10,15 +11,6 @@
   <body>
     <main class="admin-page">
       <header class="admin-header"><h1>Repairs</h1></header>
-      <nav class="admin-nav" aria-label="Repairs navigation">
-        <a class="nav-back" href="dashboard.html">← Dashboard</a
-        ><span class="admin-nav-group"
-          ><span class="admin-nav-label">REPAIRS</span
-          ><a href="repairs.html" aria-current="page">Repair board</a
-          ><a href="users.html">Technicians &amp; staff</a
-          ><a href="reports.html">Repair reports</a></span
-        >
-      </nav>
       <section class="card admin-stack" aria-labelledby="intake-title">
         <h2 id="intake-title">New repair intake</h2>
         <form id="repair-form" class="admin-form">
@@ -30,18 +22,12 @@
             <label for="problem">Reported problem</label
             ><input id="problem" name="problem" required maxlength="2000" />
           </div>
+          <div data-customer-picker data-input-id="customer-id"></div>
           <div class="admin-field">
-            <label for="customer-id">Customer ID (optional)</label
-            ><input id="customer-id" name="customer_id" type="number" min="1" />
-          </div>
-          <div class="admin-field">
-            <label for="technician-id">Technician user ID (optional)</label
-            ><input
-              id="technician-id"
-              name="technician_id"
-              type="number"
-              min="1"
-            />
+            <label for="technician-id">Technician</label
+            ><select id="technician-id" name="technician_id">
+              <option value="">Assign later</option>
+            </select>
           </div>
           <div class="admin-field">
             <label for="imei">IMEI / serial</label
@@ -113,6 +99,7 @@
         </div>
       </section>
     </main>
+    <script type="module" src="../assets/js/admin/shell.js"></script>
     <script type="module" src="../assets/js/admin/repairs.js"></script>
   </body>
 </html>

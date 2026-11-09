@@ -114,9 +114,9 @@ function updateUser($db, $businessId, $actor, $input)
             $db->rollBack();
             Response::error('Account active state must be true or false');
         }
-        if ((int) $id === (int) $actor['id'] && (!$isActive || $role !== 'owner')) {
+        if ((int) $id === (int) $actor['id'] && (!$isActive || $role !== $old['role'])) {
             $db->rollBack();
-            Response::error('You cannot deactivate yourself or remove your own owner access');
+            Response::error('You cannot deactivate yourself or change your own role');
         }
         if ($actor['role'] !== 'owner' && ($old['role'] === 'owner' || $role === 'owner')) {
             $db->rollBack();
@@ -135,7 +135,7 @@ function updateUser($db, $businessId, $actor, $input)
             'UPDATE users SET name = ?, email = ?, role = ?::user_role, is_active = ?
              WHERE id = ? AND business_id = ?'
         );
-        $update->execute([$name, $email, $role, $isActive, $id, $businessId]);
+        $update->execute([$name, $email, $role, Database::bool($isActive), $id, $businessId]);
         $newValue = ['name' => $name, 'email' => $email, 'role' => $role, 'is_active' => $isActive];
         Audit::record($db, $businessId, $actor['id'], 'user_updated', 'users', $id, $old, $newValue);
         $db->commit();

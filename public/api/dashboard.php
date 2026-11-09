@@ -1,7 +1,8 @@
 <?php
 require_once __DIR__ . '/../../src/bootstrap.php';
 Response::allowMethods(['GET']);
-$user = Auth::requireLogin();
+// Owner, manager and bookkeeper by default (PRD); other roles land on their own module.
+$user = Auth::requireFeature('dashboard', 'view');
 $db = Database::connect();
 $businessId = (int) $user['business_id'];
 $today = date('Y-m-d');

@@ -15,6 +15,9 @@ $user = Auth::requireFeature('warranties', $action);
 $businessId = (int) $user['business_id'];
 
 if ($method === 'GET') {
+    if (($_GET['view'] ?? '') === 'warranties') {
+        listWarranties($db, $businessId);
+    }
     listWarrantyClaims($db, $businessId);
 }
 Auth::checkCsrf();
@@ -45,6 +48,33 @@ function publicWarrantyLookup($db, $businessId)
     $warranties = $stmt->fetchAll();
     if (!$warranties) Response::error('No warranty was found for that number', 404);
     Response::ok(['warranties' => $warranties]);
+}
+
+// Staff search for warranty records, so a claim can be filed against the right one.
+function listWarranties($db, $businessId)
+{
+    $search = trim((string) ($_GET['q'] ?? ''));
+    if (strlen($search) > 100) Response::error('Search is too long');
+    $term = '%' . $search . '%';
+    $stmt = $db->prepare(
+        "SELECT w.id, w.source_type, w.source_id, w.serial_or_imei, w.receipt_no, w.coverage,
+                w.starts_on, w.ends_on,
+                CASE WHEN current_date < w.starts_on THEN 'not_started'
+                     WHEN current_date <= w.ends_on THEN 'active' ELSE 'expired' END AS status,
+                COALESCE(sc.name, rc.name) AS customer_name
+         FROM warranties w
+         LEFT JOIN sales s ON w.source_type = 'sale' AND s.id = w.source_id AND s.business_id = w.business_id
+         LEFT JOIN customers sc ON sc.id = s.customer_id AND sc.business_id = w.business_id
+         LEFT JOIN repair_jobs r ON w.source_type = 'repair' AND r.id = w.source_id AND r.business_id = w.business_id
+         LEFT JOIN customers rc ON rc.id = r.customer_id AND rc.business_id = w.business_id
+         WHERE w.business_id = ?
+           AND (COALESCE(w.serial_or_imei, '') ILIKE ? OR COALESCE(w.receipt_no, '') ILIKE ?
+                OR COALESCE(sc.name, rc.name, '') ILIKE ?)
+         ORDER BY w.ends_on DESC, w.id DESC
+         LIMIT 100"
+    );
+    $stmt->execute([$businessId, $term, $term, $term]);
+    Response::ok($stmt->fetchAll());
 }
 
 function listWarrantyClaims($db, $businessId)
@@ -147,6 +177,11 @@ function updateWarrantyClaim($db, $businessId, $user, $input)
         if (!$claim) {
             $db->rollBack();
             Response::error('Warranty claim was not found', 404);
+        }
+        // Approving or denying a claim is a manager decision (PRD role table).
+        if (in_array($status, ['approved', 'denied'], true) && !in_array($user['role'], ['owner', 'manager'], true)) {
+            $db->rollBack();
+            Response::error('Only a manager or owner can approve or deny a warranty claim', 403);
         }
         if ($user['role'] === 'technician') {
             if ($claim['repair_job_id'] === null) {

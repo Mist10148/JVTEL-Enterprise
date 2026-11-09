@@ -6,7 +6,7 @@ MSMease keeps AI behind the PHP application boundary. Browsers never receive Gem
 
 ### Public assistant
 
-`POST /api/ai/chatbot.php` answers only from published FAQs and products. It exposes selling price, warranty days, and an in-stock/out-of-stock label, never cost price, exact stock, staff information, or customer data. When trusted context is insufficient it hands the visitor to Messenger or Contact.
+`POST /api/ai/chatbot.php` returns only exact matches for published FAQ questions and product names that a trusted reviewer has approved. Product responses contain only reviewed names, brands, selling prices and warranty days. Changes invalidate approval; unreviewed or unknown requests hand off to Messenger or Contact. The public chatbot does not send messages or history to Gemini. See [Supabase operations](SUPABASE_OPERATIONS.md) for the review process and its limits.
 
 ### Staff assistant
 
@@ -17,7 +17,7 @@ Staff requests have two modes:
 - `chat` retrieves role-filtered knowledge and may run one allowlisted read-only lookup.
 - `draft` generates a reviewable customer reply, quote, supplier email, or product description. Drafts are returned to the browser only; they create no record and perform no ERP action.
 
-## Request flow
+## Staff request flow
 
 ```text
 browser -> session + CSRF -> PHP policy -> approved tools/RAG -> Gemini -> validated response -> audit metadata

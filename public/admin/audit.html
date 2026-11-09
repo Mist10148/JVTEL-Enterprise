@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../assets/js/theme.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Audit log | JVTEL Enterprise</title>
@@ -10,15 +11,6 @@
   <body>
     <main class="admin-page">
       <header class="admin-header"><h1>Audit log</h1></header>
-      <nav class="admin-nav" aria-label="Administration navigation">
-        <a class="nav-back" href="dashboard.html">← Dashboard</a
-        ><span class="admin-nav-group"
-          ><span class="admin-nav-label">ADMINISTRATION</span
-          ><a href="users.html">Staff accounts</a
-          ><a href="permissions.html">Permissions</a
-          ><a href="audit.html" aria-current="page">Audit log</a></span
-        >
-      </nav>
       <section class="card admin-stack">
         <h2>Change history</h2>
         <form id="audit-filters" class="admin-form">
@@ -44,9 +36,26 @@
         <p id="audit-message" class="admin-message" role="status">
           Choose filters or search to view recent changes.
         </p>
-        <pre id="audit-result" class="admin-pre"></pre>
+        <div class="admin-actions">
+          <button id="export-audit" class="btn" type="button" hidden>Export CSV</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">User</th>
+                <th scope="col">Action</th>
+                <th scope="col">Record</th>
+                <th scope="col">Change</th>
+              </tr>
+            </thead>
+            <tbody id="audit-rows"></tbody>
+          </table>
+        </div>
       </section>
     </main>
+    <script type="module" src="../assets/js/admin/shell.js"></script>
     <script type="module" src="../assets/js/admin/audit.js"></script>
   </body>
 </html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warranty | JVTEL Enterprise</title>
+    <script src="../assets/js/theme.js"></script>
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Service</p>
+          <h1>Warranty</h1>
+          <p>Find a warranty by IMEI, receipt or job number, then file and track claims.</p>
+        </div>
+      </header>
+
+      <section class="card admin-stack" aria-labelledby="lookup-title">
+        <h2 id="lookup-title">Find a warranty</h2>
+        <form id="warranty-search-form" class="admin-toolbar">
+          <div class="admin-field">
+            <label for="warranty-search">IMEI / serial, receipt or job no., or customer</label>
+            <input id="warranty-search" type="search" maxlength="100" />
+          </div>
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <p id="warranty-message" class="admin-message" role="status"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Coverage</th>
+                <th scope="col">Receipt / job</th>
+                <th scope="col">IMEI / serial</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Ends</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">File claim</span></th>
+              </tr>
+            </thead>
+            <tbody id="warranty-rows"></tbody>
+          </table>
+        </div>
+
+        <form id="claim-form" class="admin-stack claim-form" hidden>
+          <h3 id="claim-title">File a claim</h3>
+          <input type="hidden" name="warranty_id" />
+          <div class="admin-field">
+            <label for="claim-issue">What is wrong?</label>
+            <textarea id="claim-issue" name="issue" required maxlength="2000"></textarea>
+          </div>
+          <div class="admin-actions">
+            <button class="btn btn-primary" type="submit">File claim</button>
+            <button id="cancel-claim" class="btn" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card admin-stack" aria-labelledby="claims-title">
+        <div class="admin-header">
+          <h2 id="claims-title">Claims</h2>
+          <div class="admin-field">
+            <label for="claim-status">Status</label>
+            <select id="claim-status">
+              <option value="">All</option>
+              <option value="new">New</option>
+              <option value="approved">Approved</option>
+              <option value="denied">Denied</option>
+              <option value="repaired">Repaired</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+        </div>
+        <p id="claims-message" class="admin-message" role="status">Loading claims…</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Claim</th>
+                <th scope="col">Customer / item</th>
+                <th scope="col">Issue</th>
+                <th scope="col">Status</th>
+                <th scope="col">Update</th>
+              </tr>
+            </thead>
+            <tbody id="claim-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="../assets/js/admin/shell.js"></script>
+    <script type="module" src="../assets/js/admin/warranty.js"></script>
+  </body>
+</html>

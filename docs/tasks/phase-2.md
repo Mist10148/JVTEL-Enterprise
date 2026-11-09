@@ -6,9 +6,7 @@
 
 ### Module and feature checklist
 
-- [ ] Review and approve migrations for customers, repairs, warranties, suppliers, purchase orders, returns, and audit data.
-- [ ] Confirm new tables have `business_id`, timestamps, constraints, indexes, RLS, and seed-data decisions.
-- [ ] Coordinate Supabase Storage for product, testimonial, repair-condition, and future receipt images.
+- [ ] New business tables use `business_id`, timestamps, constraints, indexes, and RLS.
 - [ ] Build the staff assistant with role-safe data lookup, draft generation, and explicit confirmation before actions run.
 - [ ] Keep AI from generating or running raw SQL; use approved server-side operations only.
 
@@ -23,12 +21,6 @@
 ### Screen checklist
 
 - [ ] Staff assistant has clear loading, answer, error, confirmation, and cancel states.
-- [ ] Confirmation view shows exactly what data/action will be saved before staff approve it.
-
-### Test and handoff checklist
-
-- [ ] Test that a cashier cannot get profit, accounting, or other restricted data through AI.
-- [ ] Review integrations among repairs, warranty, customers, purchasing, stock, and audit log.
 
 ## UX/UI Designer
 
@@ -49,12 +41,7 @@
 
 ### Screen checklist
 
-- [ ] Review Customer Profile, Repair Intake, Repair Board, Tracker, Warranty, Supplier, PO, Goods Receipt, End-of-Day, Users, and Audit Log flows.
 - [ ] Include empty/loading/error and permission-denied states.
-
-### Test and handoff checklist
-
-- [ ] Walk through normal shop scenarios with a cashier and technician perspective before final approval.
 
 ## Frontend Lead
 
@@ -76,19 +63,19 @@
 - [ ] Repair and purchasing tables remain readable and actionable on phone.
 - [ ] Camera/scan/upload controls have clear permissions and failure messages.
 
-### Test and handoff checklist
-
-- [ ] Review workflow screens for consistent buttons, status colors, keyboard use, and theme behavior.
-
 ## Sol — Full-stack Dev 1 — Customers and warranty
+
+**Related progress (commit `61a5c7d`, CzarinaManingo):** Customer and warranty API code was added.
+
+**2026-11-05 fix pass (built by CJ with approval):** Added staff warranty search, sale warranties at checkout, receipt numbers on repair warranties, the Customers and Warranty screens, the public tracker and warranty checker pages, and the Website inbox. Verified items are ticked.
 
 ### Module and feature checklist
 
-- [ ] Build customer create/search/update behavior with validation for contact details.
-- [ ] Show purchase, repair, and warranty history only to authorized staff.
-- [ ] Create warranty records from eligible sales/repairs and link claims to repair jobs.
-- [ ] Build public repair tracker and warranty checker with safe, limited public data.
-- [ ] Build website-content tools for authorized staff where assigned.
+- [x] Build customer create/search/update behavior with validation for contact details.
+- [x] Show purchase, repair, and warranty history only to authorized staff.
+- [x] Create warranty records from eligible sales/repairs and link claims to repair jobs.
+- [x] Build public repair tracker and warranty checker with safe, limited public data.
+- [x] Build website-content tools for authorized staff where assigned.
 
 ### Feature-to-screen map
 
@@ -101,15 +88,10 @@
 
 ### Screen checklist
 
-- [ ] **Customers:** search by name/phone, customer creation, loading/no-results/error states.
-- [ ] **Customer Profile:** contact data, purchase history, repair history, warranty list, and allowed edit actions.
-- [ ] **Repair Tracker:** job-number input, safe status/timeline result, invalid-job message, and privacy-safe output.
-- [ ] **Warranty Checker/Claims:** IMEI/receipt lookup, coverage result, claim form/status for staff, and no-result state.
-
-### Test and handoff checklist
-
-- [ ] Test public lookup never exposes another customer's private contact or internal repair data.
-- [ ] Ask CJ to approve migrations/data safety and design leads to approve screens.
+- [x] **Customers:** search by name/phone, customer creation, loading/no-results/error states.
+- [x] **Customer Profile:** contact data, purchase history, repair history, warranty list, and allowed edit actions.
+- [x] **Repair Tracker:** job-number input, safe status/timeline result, invalid-job message, and privacy-safe output.
+- [x] **Warranty Checker/Claims:** IMEI/receipt lookup, coverage result, claim form/status for staff, and no-result state.
 
 ## Julia — Full-stack Dev 2 — Purchasing and sales operations
 
@@ -140,18 +122,19 @@
 - [ ] **Goods Receipt:** PO selection, delivered quantities, shortage handling, confirmation, and stock-update result.
 - [ ] **Quotations:** customer, items, totals, status, convert-to-invoice action, and discount approval state.
 
-### Test and handoff checklist
-
-- [ ] Test duplicate receipt, invalid quantity, unauthorized void, and partial delivery cases.
-- [ ] Ask CJ to review stock/transaction integrity and design leads to review workflow screens.
-
 ## Czarina — Full-stack Dev 3 — Repairs and administration
+
+**Progress (commit `61a5c7d`):** Added repair, user-management and audit interfaces and APIs, plus a database migration. The complete workflows, permissions and database integration still need verification.
+
+On 2026-11-05, owner reads of repairs, customers, warranty, users and audit APIs succeeded; a temporary customer was created through the API and removed afterward.
+
+**2026-11-05 fix pass:** Release now bills the current labor charge, money fields lock after release, parts can be returned so jobs can be cancelled, cashiers (not technicians) record repair payments, and only owners/managers approve warranty claims. The full repair workflow, user activation and password reset were verified live. Still open: IMEI/serial unit tracking, a parts and payments UI on the repair board (the API actions exist), job-slip printing and intake photos, and audit coverage for voids (no void feature yet).
 
 ### Module and feature checklist
 
-- [ ] Build repair jobs, status history, technician assignment, estimates, approval, parts, labor, and release behavior.
+- [x] Build repair jobs, status history, technician assignment, estimates, approval, parts, labor, and release behavior.
 - [ ] Track IMEI/serial units and ensure part use reduces the correct inventory quantity.
-- [ ] Build staff user management, activation/deactivation, and owner-led password reset.
+- [x] Build staff user management, activation/deactivation, and owner-led password reset.
 - [ ] Build audit logging for price changes, stock adjustments, voids, role changes, and other important actions.
 
 ### Feature-to-screen map
@@ -171,9 +154,4 @@
 - [ ] **Repair Intake/Job Slip:** customer/device/problem/IMEI/accessories/photos, validation, save, print/share action.
 - [ ] **Repair Job:** status update, technician, estimate/approval, parts/labor, timeline, and release confirmation.
 - [ ] **Users:** staff list, create/edit/deactivate controls, role picker, reset-password confirmation, owner-only access.
-- [ ] **Audit Log:** date/filter/search controls, actor/action/entity details, empty state, and read-only behavior.
-
-### Test and handoff checklist
-
-- [ ] Test technician/cashier/manager limits and ensure every important change has an audit record.
-- [ ] Ask CJ to review migrations and design leads to review repair workflows.
+- [x] **Audit Log:** date/filter/search controls, actor/action/entity details, empty state, and read-only behavior.

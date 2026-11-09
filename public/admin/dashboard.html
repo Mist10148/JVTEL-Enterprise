@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../assets/js/theme.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Admin dashboard | MSMease</title>
@@ -15,25 +16,7 @@
           <h1>Dashboard</h1>
           <p id="welcome">Loading your workspace…</p>
         </div>
-        <a href="settings.html">Business settings</a>
       </header>
-      <nav class="admin-nav admin-hub-nav" aria-label="Admin work areas">
-        <span class="admin-nav-group"
-          ><span class="admin-nav-label">OPERATIONS</span
-          ><a href="inventory.html">Inventory</a
-          ><a href="pos.html">Point of sale</a
-          ><a href="repairs.html">Repairs</a></span
-        ><span class="admin-nav-group"
-          ><span class="admin-nav-label">FINANCE</span
-          ><a href="accounting.html">Accounting</a
-          ><a href="reports.html">Reports</a></span
-        ><span class="admin-nav-group"
-          ><span class="admin-nav-label">ADMINISTRATION</span
-          ><a href="settings.html">Settings</a><a href="users.html">Staff</a
-          ><a href="permissions.html">Permissions</a
-          ><a href="audit.html">Audit log</a></span
-        >
-      </nav>
       <p id="message" class="admin-message" role="status"></p>
       <section class="accounting-stats">
         <article class="card admin-stack">
@@ -83,6 +66,7 @@
         </div>
         <div id="repair-summary" class="admin-actions"></div>
       </section>
+      <script type="module" src="../assets/js/admin/shell.js"></script>
       <script type="module" src="../assets/js/admin/dashboard.js"></script>
     </main>
   </body>

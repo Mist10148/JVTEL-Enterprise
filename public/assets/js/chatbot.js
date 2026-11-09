@@ -7,7 +7,9 @@ export function mountPublicChatbot() {
   launcher.textContent = 'Chat with us';
   launcher.setAttribute('aria-expanded', 'false');
 
-  const panel = createPanel('JVTEL assistant', 'Ask about products, warranty, or store information.');
+  const panel = createPanel('JVTEL assistant', 'Hi! Enter a product name or an exact question from our FAQ. For anything else, we can connect you with the shop.');
+  panel.id = 'public-chat-panel';
+  launcher.setAttribute('aria-controls', panel.id);
   launcher.addEventListener('click', function () {
     const isOpen = !panel.hidden;
     panel.hidden = isOpen;

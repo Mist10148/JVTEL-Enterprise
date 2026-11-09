@@ -321,29 +321,29 @@ All tables carry `business_id` (multi-tenant) plus `created_at` / `updated_at`. 
 | `settings` | Key/value business settings | key, value (JSONB) |
 | `audit_log` | Who did what | user_id, action, entity, entity_id, old_value, new_value |
 
-Phase 2–3 tables (suppliers, purchase_orders, accounts, journal_entries, expenses) are added in later migrations.
+Migrations in `database/migrations/` add the AI tables (001–003); repair parts and payments, chart of accounts, journals, expenses, role permissions and warranty claims (004–006). Supplier and purchase-order tables are still to come with the purchasing module.
 
 ## 11. API endpoints
 
-All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "error": … }`, and check the session role before doing anything.
+All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "error": … }`, and check the session and feature permission before doing anything. The complete list of actions, parameters and default role access is in the [API reference](API.md).
 
 | Endpoint | Methods | Access | Purpose |
 |----------|---------|--------|---------|
-| `auth/login.php` | POST | Public | Sign in, start session |
-| `auth/logout.php` | POST | Signed in | End session |
-| `auth/me.php` | GET | Signed in | Current user and role |
-| `products.php` | GET | Public (published only) / Staff (all) | List, search, filter products |
-| `products.php` | POST, PUT, DELETE | Owner, Manager | Manage products |
-| `inventory.php` | GET, POST | Owner, Manager, Technician (parts) | Stock levels, adjustments, low-stock list |
-| `sales.php` | GET, POST | Owner, Manager, Cashier | Create sale (POS), list/view receipts |
-| `repairs.php` | GET, POST, PUT | Owner, Manager, Technician; Public GET by job_no | Job tickets and status tracker |
-| `warranty.php` | GET | Public | Warranty lookup by IMEI or receipt no. |
-| `testimonials.php` | GET / POST / PUT | Public (approved, submit) / Owner, Manager (approve) | Testimonials |
-| `inquiries.php` | POST / GET | Public (submit) / Staff (list) | Contact form |
+| `auth/login.php`, `auth/logout.php`, `auth/me.php` | POST / POST / GET | Public / Signed in | Sign in, sign out, current user with permissions |
+| `site.php` | GET | Public | Store details, published FAQs, service categories |
+| `products.php` | GET | Public | Published catalog with search and filters (no cost or quantities) |
+| `inventory.php` | GET, POST, PUT | Owner, Manager; Cashier view; Technician parts view | Products, stock adjustments, movements, low stock |
+| `sales.php` | GET, POST | Owner, Manager, Cashier | POS checkout, sales history, receipts |
+| `repairs.php` | GET, POST, PUT | Owner, Manager, Cashier (intake, payments), Technician (own jobs); Public GET by `job_no` | Repair jobs, parts, release, payments, tracker |
+| `customers.php` | GET, POST, PUT | Owner, Manager, Cashier, Technician (view) | Customer profiles and history |
+| `warranty.php` | GET, POST, PUT | Public lookup; staff search and claims (approve/deny: Owner, Manager) | Warranty checker and claims |
+| `testimonials.php` | GET, POST, PUT | Public (approved, submit) / Owner, Manager (moderate) | Reviews |
+| `inquiries.php` | POST / GET, PUT | Public (submit) / Owner, Manager | Contact form and inbox |
 | `dashboard.php` | GET | Owner, Manager, Bookkeeper | KPI widgets |
-| `settings.php` | GET / PUT | Public (business profile) / Owner | Business settings |
+| `accounting.php`, `reports.php` | GET, POST, PUT / GET | Owner, Bookkeeper; reports also Manager | Ledger, journals, expenses, reports |
+| `users.php`, `permissions.php`, `settings.php`, `audit.php` | various | Owner (audit also Manager) | Staff, role permissions, settings, audit log |
 | `ai/chatbot.php` | POST | Public | Public FAQ chatbot (Gemini) |
-| `ai/assistant.php` | POST | Signed in | Role-aware staff assistant (Gemini) |
+| `ai/assistant.php`, `ai/settings.php`, `ai/knowledge.php` | POST / GET, PUT | Signed in / Owner | Staff assistant, AI controls, knowledge base |
 
 ## 12. Open items and information needed from JVTEL
 

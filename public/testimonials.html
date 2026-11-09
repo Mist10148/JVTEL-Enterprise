@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Reviews | JVTEL Enterprise</title>
+  <meta name="description" content="Reviews from JVTEL Enterprise customers, and a form to share your own experience.">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/public.css">
+  <link rel="stylesheet" href="assets/css/ai.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-intro">
+      <h1>Customer reviews</h1>
+      <p>What our customers say about our products and repairs.</p>
+    </header>
+
+    <p id="review-status" class="form-status muted" role="status" aria-live="polite"></p>
+    <section id="review-list" class="card-grid" aria-label="Reviews"></section>
+
+    <section class="section card" aria-labelledby="share-title">
+      <h2 id="share-title">Share your experience</h2>
+      <p class="muted">Reviews are checked by our team before they appear.</p>
+      <form id="review-form" class="public-form" novalidate>
+        <div class="field">
+          <label for="review-name">Your name</label>
+          <input id="review-name" name="customer_name" maxlength="80" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="review-rating">Rating</label>
+          <select id="review-rating" name="rating" required>
+            <option value="">Choose a rating</option>
+            <option value="5">★★★★★ Excellent</option>
+            <option value="4">★★★★☆ Good</option>
+            <option value="3">★★★☆☆ Okay</option>
+            <option value="2">★★☆☆☆ Poor</option>
+            <option value="1">★☆☆☆☆ Bad</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="review-message">Your review</label>
+          <textarea id="review-message" name="message" maxlength="1000" required></textarea>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="review-website">Leave this empty</label>
+          <input id="review-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" type="submit">Submit review</button>
+        <p id="review-form-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="assets/js/nav.js"></script>
+  <script type="module" src="assets/js/pages/testimonials.js"></script>
+</body>
+</html>

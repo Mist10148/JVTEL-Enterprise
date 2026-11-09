@@ -27,34 +27,35 @@ MSMease is a mini ERP plus a public website for micro, small and medium enterpri
 
 ### Public website (for customers)
 
-| Page / feature | Description |
-|----------------|-------------|
-| Home | Hero banner, featured products, services overview, store hours |
-| About | Shop story, team and location map |
-| Products | Live catalog from inventory with prices and stock status |
-| Services | Repair services with turnaround times and starting prices |
-| Contact | Phone, email, Messenger link and contact form |
-| Testimonials | Customer reviews with photos (admin-approved) |
-| Warranty & Guarantee | Coverage details and warranty checker (IMEI / receipt no.) |
-| FAQ & Inquiry | Searchable FAQ with an **AI chatbot (Gemini)** |
-| Repair tracker | Check repair progress by job number |
-| Search & filters | Keyword search, brand, category, price and availability filters |
-| Light / dark mode | Theme toggle that remembers the visitor's choice |
+| Page / feature | Description | Status |
+|----------------|-------------|--------|
+| Home | Hero, featured products, repair services, store hours, reviews | ✅ |
+| About | Shop story, what we do, location and map link | ✅ |
+| Products | Live catalog from inventory with prices and in-stock status | ✅ |
+| Services | Phone, laptop and tablet repairs and how a repair works | ✅ |
+| Contact | Phone, email, hours, map and an inquiry form | ✅ |
+| Testimonials | Approved customer reviews and a review form | ✅ (photos planned) |
+| Warranty check | Coverage lookup by IMEI/serial or receipt/job number | ✅ |
+| FAQ | Searchable FAQ with an entry to the **reviewed-content chatbot** | ✅ |
+| Repair tracker | Repair progress by job number | ✅ |
+| Search & filters | Keyword, brand, category, price and availability filters | ✅ |
+| Light / dark mode | Theme toggle that remembers the visitor's choice | ✅ |
 
 ### Internal ERP (for staff and owner)
 
-| Module | Description |
-|--------|-------------|
-| Sales & POS | Checkout, split payments (cash, GCash, Maya, card, bank), receipts, returns |
-| Inventory | Real-time stock, low-stock alerts, variants, IMEI/serial tracking |
-| Repairs | Job tickets, status workflow, technician assignment, parts and labor |
-| Purchasing | Suppliers, purchase orders, goods receipt |
-| Accounting | Auto-posted ledger, AR/AP, expenses, financial statements |
-| Dashboard | Today's sales, best sellers, profit, low stock, repair board |
-| Customers & Warranty | Customer history, warranty records and claims |
-| Users & Audit | Role-based access and an audit log of changes |
-| Settings | Business profile, payment methods, tax, appearance |
-| AI assistant | Role-aware staff assistant powered by **Gemini** |
+| Module | Description | Status |
+|--------|-------------|--------|
+| Sales & POS | Checkout, split payments (cash, GCash, Maya, card, bank), printable receipts, sales history | ✅ (returns planned) |
+| Inventory | Stock, low-stock alerts, adjustments with movement history, variants | ✅ (IMEI units planned) |
+| Repairs | Intake, status workflow, technician assignment, parts, release, payments | ✅ |
+| Customers & Warranty | Customer history, warranty records and claims | ✅ |
+| Website inbox | Contact messages and review approval | ✅ |
+| Dashboard | Today's sales, low stock, repair workload | ✅ (best sellers planned) |
+| Accounting & Reports | Ledger, journals, expenses, financial and operational reports with CSV export | ✅ |
+| Users, Permissions & Audit | Staff accounts, owner-editable role permissions, audit log | ✅ |
+| Settings | Business profile and checkout tax | ✅ (logo, payment methods, appearance planned) |
+| Purchasing | Suppliers, purchase orders, goods receipt | ⏳ Planned |
+| AI assistant | Role-aware staff assistant powered by **Gemini** | ✅ |
 
 ## Tech stack
 
@@ -74,54 +75,41 @@ No build step, no `npm install` — open the pages through a PHP server and it r
 ```
 MSMease/
 ├── .env.example              # Template for environment variables (copy to .env)
-├── .gitignore
 ├── README.md
 ├── docs/
 │   ├── PRD.md                # Product requirements document
+│   ├── API.md                # Endpoint reference and default role permissions
+│   ├── CHANGELOG.md          # What changed, by date
+│   ├── FEATURES_PAGES_USE_CASES.md
+│   ├── SUPABASE_OPERATIONS.md, AI_*.md, RAG_ARCHITECTURE.md, ai-evals.jsonl
+│   ├── tasks/                # Team phases, checklists and coding guide
 │   └── reference/            # Original outline, feature list, business verification report
 ├── database/
-│   ├── schema.sql            # PostgreSQL tables (run in Supabase SQL editor)
-│   └── seed.sql              # Sample data for JVTEL Enterprise
+│   ├── schema.sql            # Base PostgreSQL tables (run in Supabase SQL editor)
+│   ├── seed.sql              # Sample data for JVTEL Enterprise
+│   ├── migrations/           # 001–006, apply in filename order
+│   └── verify_schema.sql     # Read-only deployment checks
 ├── src/                      # PHP helpers — NOT web-accessible
 │   ├── bootstrap.php         # Loads .env, starts session, includes helpers
-│   ├── Env.php               # .env file loader
-│   ├── Database.php          # PDO connection to Supabase PostgreSQL
-│   ├── Response.php          # JSON response helpers
-│   ├── Auth.php              # Login, session and role checks
-│   └── Gemini.php            # Google Gemini API client
+│   ├── Env.php, Database.php, Response.php
+│   ├── Auth.php              # Login, session, feature permissions
+│   ├── Audit.php             # Audit log writes
+│   ├── PublicForms.php       # Spam/rate-limit guard for public forms
+│   └── Gemini.php, Rag.php, AiChat.php, AiPolicy.php, AiTools.php
 ├── public/                   # Web root (point your server here)
-│   ├── index.html            # Home
-│   ├── about.html
-│   ├── products.html
-│   ├── services.html
-│   ├── contact.html
-│   ├── testimonials.html
-│   ├── warranty.html
-│   ├── faq.html
-│   ├── track.html            # Repair status tracker
-│   ├── admin/                # Internal ERP pages
-│   │   ├── login.html
-│   │   ├── dashboard.html
-│   │   ├── pos.html
-│   │   ├── inventory.html
-│   │   ├── repairs.html
-│   │   └── settings.html
-│   ├── api/                  # PHP JSON endpoints
+│   ├── index.html, about.html, products.html, services.html, contact.html,
+│   │   testimonials.html, warranty.html, faq.html, track.html
+│   ├── admin/                # ERP: login, dashboard, pos, receipt, sales-history, inventory,
+│   │                         # repairs, customers, warranty, website, accounting, reports,
+│   │                         # users, permissions, settings, audit, assistant
+│   ├── api/                  # PHP JSON endpoints (see docs/API.md)
 │   │   ├── auth/             # login.php, logout.php, me.php
-│   │   ├── ai/               # chatbot.php (public), assistant.php (staff)
-│   │   ├── products.php
-│   │   ├── inventory.php
-│   │   ├── sales.php
-│   │   ├── repairs.php
-│   │   ├── warranty.php
-│   │   ├── testimonials.php
-│   │   ├── inquiries.php
-│   │   ├── dashboard.php
-│   │   └── settings.php
+│   │   └── ai/               # chatbot.php, assistant.php, settings.php, knowledge.php
 │   └── assets/
-│       ├── css/              # base.css, public.css, admin.css
-│       ├── js/               # api.js, theme.js, nav.js, chatbot.js, pages/, admin/
-│       └── img/
+│       ├── css/              # base, public, admin, sales-stock, product, ai
+│       └── js/               # api.js, theme.js, nav.js (public shell), chatbot.js,
+│                             # pages/ (public), admin/ (shell.js + one script per screen)
+├── tests/                    # PHP tests and the live smoke checklist
 └── uploads/                  # Local uploads (contents git-ignored)
 ```
 
@@ -188,8 +176,8 @@ Then open:
 | `APP_TIMEZONE` | PHP timezone, default `Asia/Manila` |
 | `SESSION_NAME` / `SESSION_LIFETIME` | Session cookie name and inactivity timeout (seconds) |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` | Supabase PostgreSQL connection (Project Settings → Database) |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project API (used for Storage uploads) |
-| `SUPABASE_STORAGE_BUCKET` | Bucket for product / testimonial / repair photos |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project API (server-side AI knowledge uploads). `SUPABASE_ANON_KEY` is reserved and not used yet. |
+| `SUPABASE_STORAGE_BUCKET` | Reserved for product / testimonial / repair photos (not used yet); AI knowledge files use `RAG_STORAGE_BUCKET` |
 | `GEMINI_API_KEY` | Google Gemini API key — **server-side only** |
 | `GEMINI_MODEL` | Gemini model name, default `gemini-2.5-flash` |
 | `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS` | Generation settings |
@@ -201,40 +189,46 @@ Then open:
 
 ## User roles
 
-| Role | Can access |
+| Role | Can access by default |
 |------|-----------|
-| Owner | Everything, including settings and user management |
-| Manager | Daily operations, approvals and reports |
-| Cashier | POS, receipts, returns and customer lookup (no cost/profit) |
-| Technician | Repair tickets, parts inventory and warranty claims |
-| Bookkeeper | Accounting and financial reports |
+| Owner | Everything, including settings, staff accounts and role permissions |
+| Manager | Dashboard, POS, inventory, repairs, customers, warranty (approves claims), website inbox, reports, audit log |
+| Cashier | POS, receipts, sales history, customer lookup, repair intake and payments, stock view (no cost/profit) |
+| Technician | Own repair jobs, repair-parts inventory (no cost), customers (view), warranty claims |
+| Bookkeeper | Dashboard, accounting and all reports |
 
-Roles are enforced on the server in every API endpoint, and the AI assistant only sees data the signed-in user's role allows.
+The owner can change these on **Admin → Permissions**. Roles are enforced on the server in every API endpoint (see [API reference](docs/API.md)); the admin menu only shows what the user may open, and the AI assistant only sees data the signed-in user's role allows.
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |-------|-------|--------|
-| 1 — MVP | Public website (all pages), catalog, basic inventory, POS, receipts, dashboard, basic settings, light/dark mode, public FAQ chatbot | 🚧 In progress |
-| 2 | Repairs & tracker, warranty, customers, purchasing, roles & audit log, staff AI assistant | ⏳ Planned |
-| AI — Dedicated architecture | CJ-only staff AI integration, safe drafting, configuration, evaluations, and reusable workspace | ⏳ Planned |
-| 3 | Accounting, reconciliation, financial statements, full settings | ⏳ Planned |
+| 1 — MVP | Public website, catalog, inventory, POS, receipts, dashboard, basic settings, light/dark mode, public FAQ chatbot | 🚧 Built; final checks in progress |
+| 2 | Repairs & tracker, warranty, customers, purchasing, roles & audit log, staff AI assistant | 🚧 Purchasing, returns and IMEI units remaining |
+| AI — Dedicated architecture | Staff AI integration, safe drafting, configuration, evaluations, reusable workspace | ✅ Done |
+| 3 | Accounting, reconciliation, financial statements, full settings | 🚧 Accounting and reports built; reconciliation and full settings remaining |
 | 4 | AI forecasting, multi-branch, offline POS (PWA), SMS notifications | ⏳ Planned |
+
+Progress per person is tracked in the [phase checklists](docs/tasks/README.md); changes are listed in the [changelog](docs/CHANGELOG.md).
 
 ## Git workflow
 
 - `main` holds working code.
 - Create a branch per feature: `feature/pos-checkout`, `fix/login-redirect`.
 - Use clear commit messages: `feat:`, `fix:`, `docs:`, `chore:`, `style:`, `refactor:`.
-- Open a pull request into `main` and have a teammate review it.
+- Commit every file your change needs (new JS modules, pages, migrations) — run the page once from a fresh clone before pushing.
+- Open a pull request into `main`, go through the [PR checklist](docs/tasks/CODING_GUIDE.md#7-before-you-open-a-pr), and have a teammate review it.
+- Update the docs and tick your phase checklist items only after they are verified.
 
 ## Documentation
 
 - [Product Requirements Document](docs/PRD.md)
-- [Supabase operations](docs/SUPABASE_OPERATIONS.md)
-- [AI architecture](docs/AI_ARCHITECTURE.md)
-- [AI implementation plan](docs/AI_IMPLEMENTATION_PLAN.md)
-- [RAG architecture](docs/RAG_ARCHITECTURE.md)
+- [API reference](docs/API.md) — endpoints, actions and default role permissions
+- [Changelog](docs/CHANGELOG.md)
+- [Features, pages and use cases](docs/FEATURES_PAGES_USE_CASES.md)
+- [Supabase operations](docs/SUPABASE_OPERATIONS.md) — setup, migrations, deployment checks
+- [Tests and smoke checklist](tests/README.md) — including admin preview mode
+- [AI architecture](docs/AI_ARCHITECTURE.md) · [AI implementation plan](docs/AI_IMPLEMENTATION_PLAN.md) · [RAG architecture](docs/RAG_ARCHITECTURE.md) · [AI fine-tuning readiness](docs/AI_FINE_TUNING_READINESS.md)
 - [Team tasks by phase](docs/tasks/README.md) — who does what, coding guide and git workflow
 - [Project outline](docs/reference/Outline.docx)
 - [Feature list](docs/reference/Feature%20List.docx)

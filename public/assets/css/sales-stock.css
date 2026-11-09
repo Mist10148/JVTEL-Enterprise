@@ -1,0 +1,250 @@
+/* Point of sale, inventory, sales history, and receipt screens.
+   Uses the shared tokens from base.css so light and dark mode both work. */
+
+/* ---------- POS ---------- */
+.pos-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.pos-layout > .card {
+  padding: var(--space-3);
+}
+
+/* Keep the sale panel in view while scrolling a long product list. */
+.pos-layout > .card:last-child {
+  position: sticky;
+  top: 72px;
+}
+
+.pos-totals {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pos-totals div,
+.receipt-totals div,
+.receipt-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pos-totals dt,
+.receipt-totals dt,
+.receipt-meta dt {
+  color: var(--color-muted);
+}
+
+.pos-totals dd,
+.receipt-totals dd,
+.receipt-meta dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pos-grand-total,
+.receipt-grand-total {
+  padding-top: var(--space-1);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.pos-grand-total dt,
+.receipt-grand-total dt {
+  color: var(--color-text);
+}
+
+.payment-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(110px, 1fr) minmax(140px, 2fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.payment-row select,
+.payment-row input,
+.pos-layout .admin-table input {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.pos-layout .admin-table input[type="number"] {
+  max-width: 5.5rem;
+}
+
+#complete-sale {
+  min-height: 48px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ---------- Inventory and sales history ---------- */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.admin-toolbar .admin-field {
+  flex: 1 1 160px;
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table td.numeric,
+.admin-table th.numeric {
+  white-space: nowrap;
+}
+
+/* ---------- Receipt ---------- */
+.receipt-page {
+  max-width: 520px;
+}
+
+.receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.receipt {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.receipt-header {
+  text-align: center;
+}
+
+.receipt-header h1 {
+  margin-bottom: var(--space-1);
+  font-size: 1.4rem;
+}
+
+.receipt-header p {
+  margin: 0;
+}
+
+.receipt-meta,
+.receipt-totals {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.receipt-items {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.receipt-items th,
+.receipt-items td {
+  padding: 6px 4px;
+  border-bottom: 1px dashed var(--color-border);
+  text-align: left;
+}
+
+.receipt-items th.numeric,
+.receipt-items td.numeric {
+  text-align: right;
+}
+
+.receipt-subtitle {
+  margin-bottom: var(--space-1);
+  font-size: 1rem;
+}
+
+.receipt-payments {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.receipt-thanks {
+  margin: 0;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+/* ---------- Narrow screens (down to 360px) ---------- */
+@media (max-width: 860px) {
+  .pos-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .pos-layout > .card:last-child {
+    position: static;
+  }
+
+  .col-wide {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .payment-row .payment-reference {
+    grid-column: 1 / -1;
+  }
+
+  .receipt {
+    padding: var(--space-3);
+  }
+}
+
+/* ---------- Printing: only the receipt, in black on white ---------- */
+@media print {
+  .no-print,
+  .admin-shell,
+  .staff-ai-widget,
+  .preview-notice {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .receipt-page {
+    width: 100%;
+    max-width: 80mm;
+    padding: 0;
+  }
+
+  .receipt {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+
+  .receipt-meta dt,
+  .receipt-totals dt,
+  .receipt-thanks {
+    color: #000;
+  }
+}

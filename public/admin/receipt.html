@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt | JVTEL Enterprise</title>
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/sales-stock.css">
+</head>
+<body>
+  <main class="admin-page receipt-page">
+    <nav class="receipt-actions no-print" aria-label="Receipt actions">
+      <a class="btn" href="pos.html">New Sale</a>
+      <a class="btn" href="sales-history.html">Sales History</a>
+      <a id="review-void" class="btn" hidden>Review Void</a>
+      <button id="print-receipt" class="btn btn-primary" type="button" disabled>Print Receipt</button>
+    </nav>
+
+    <p id="receipt-message" class="admin-message no-print" role="status">Loading receipt…</p>
+
+    <article id="receipt" class="card receipt" hidden aria-labelledby="receipt-business">
+      <header class="receipt-header">
+        <h1 id="receipt-business">JVTEL Enterprise</h1>
+        <p id="receipt-address" class="admin-muted"></p>
+        <p id="receipt-phone" class="admin-muted"></p>
+      </header>
+
+      <dl class="receipt-meta">
+        <div><dt>Receipt No.</dt><dd id="receipt-no"></dd></div>
+        <div><dt>Date</dt><dd id="receipt-date"></dd></div>
+        <div><dt>Cashier</dt><dd id="receipt-cashier"></dd></div>
+        <div><dt>Customer</dt><dd id="receipt-customer"></dd></div>
+        <div><dt>Status</dt><dd id="receipt-status"></dd></div>
+      </dl>
+
+      <table class="receipt-items">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="numeric">Qty</th>
+            <th scope="col" class="numeric">Price</th>
+            <th scope="col" class="numeric">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="receipt-items"></tbody>
+      </table>
+
+      <dl class="receipt-totals">
+        <div><dt>Subtotal</dt><dd id="receipt-subtotal"></dd></div>
+        <div><dt>Discount</dt><dd id="receipt-discount"></dd></div>
+        <div><dt>Tax</dt><dd id="receipt-tax"></dd></div>
+        <div class="receipt-grand-total"><dt>Total</dt><dd id="receipt-total"></dd></div>
+      </dl>
+
+      <section aria-labelledby="receipt-payments-title">
+        <h2 id="receipt-payments-title" class="receipt-subtitle">Payments</h2>
+        <ul id="receipt-payments" class="receipt-payments"></ul>
+      </section>
+
+      <p class="receipt-thanks">Thank you for shopping with us!</p>
+    </article>
+  </main>
+  <script type="module" src="../assets/js/admin/shell.js"></script>
+  <script type="module" src="../assets/js/admin/receipt.js"></script>
+</body>
+</html>

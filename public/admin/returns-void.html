@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Returns and Voids | JVTEL Enterprise</title>
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/sales-stock.css">
+</head>
+<body>
+  <main class="admin-page sales-page">
+    <header class="admin-header">
+      <h1>Returns and Voids</h1>
+    </header>
+
+    <nav class="admin-actions" aria-label="Sales navigation">
+      <a class="btn" href="sales-history.html">Sales History</a>
+      <a class="btn" href="pos.html">Point of Sale</a>
+    </nav>
+
+    <p id="void-message" class="admin-message" role="status"></p>
+
+    <section id="void-sale" class="card admin-stack" hidden>
+      <h2 id="void-receipt"></h2>
+      <p id="void-sale-summary"></p>
+      <a id="void-receipt-link" href="sales-history.html">Review items and payments on the receipt</a>
+
+      <form id="void-form" class="admin-form" hidden>
+        <p>Draft only. Reviewing the draft does not submit a void request or change the sale.</p>
+        <div class="admin-field">
+          <label for="void-reason">Reason for voiding the full sale</label>
+          <textarea id="void-reason" required maxlength="500"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Review Void Draft</button>
+      </form>
+
+      <p id="void-draft" class="admin-message" role="status"></p>
+    </section>
+  </main>
+
+  <script type="module" src="../assets/js/admin/shell.js"></script>
+  <script type="module" src="../assets/js/admin/returns-void.js"></script>
+</body>
+</html>
