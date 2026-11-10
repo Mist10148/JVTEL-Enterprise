@@ -19,6 +19,10 @@ $businessId = (int) $user['business_id'];
 if ($method === 'GET') {
     $view = $_GET['view'] ?? 'products';
 
+    if ($view === 'cash_summary') {
+        showCashSummary($db, $businessId, $user);
+    }
+
     if ($view === 'history') {
         listSales($db, $businessId);
     }
@@ -33,6 +37,34 @@ if ($method === 'GET') {
 // Validate CSRF before allowing a signed-in user to record a sale.
 Auth::checkCsrf();
 createSale($db, $businessId, $user);
+
+function showCashSummary($db, $businessId, $user)
+{
+    if (!in_array($user['role'], ['owner', 'manager'], true)) {
+        Response::error('Only owners and managers can view the cash summary', 403);
+    }
+
+    $date = $_GET['date'] ?? date('Y-m-d');
+    if (!is_string($date) || !isValidDate($date)) {
+        Response::error('Choose a valid business date');
+    }
+
+    // Use local midnight boundaries so a UTC database session cannot shift the business day.
+    $start = new DateTimeImmutable($date);
+    $end = $start->modify('+1 day');
+    $stmt = $db->prepare(
+        "SELECT COUNT(*) AS sale_count, COALESCE(SUM(s.total), 0) AS sales_total,
+                COALESCE(SUM((
+                    SELECT SUM(p.amount) FROM payments p
+                    WHERE p.sale_id = s.id AND p.business_id = s.business_id AND p.method = 'cash'
+                )), 0) AS expected_cash
+         FROM sales s
+         WHERE s.business_id = ? AND s.status = 'completed'
+           AND s.created_at >= ?::timestamptz AND s.created_at < ?::timestamptz"
+    );
+    $stmt->execute([$businessId, $start->format(DATE_ATOM), $end->format(DATE_ATOM)]);
+    Response::ok(['date' => $date] + $stmt->fetch());
+}
 
 function loadCheckoutSettings($db, $businessId)
 {

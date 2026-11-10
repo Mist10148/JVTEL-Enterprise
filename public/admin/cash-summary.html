@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Cash Summary | JVTEL Enterprise</title>
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/sales-stock.css">
+</head>
+<body>
+  <main class="admin-page">
+    <h1>Daily Cash Summary</h1>
+    <nav class="admin-actions" aria-label="Sales navigation">
+      <a class="btn" href="sales-history.html">Sales History</a>
+    </nav>
+    <form id="cash-date-form" class="card admin-form" hidden>
+      <div class="admin-field">
+        <label for="cash-date">Business date</label>
+        <input id="cash-date" type="date" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Load Summary</button>
+    </form>
+    <p id="cash-message" class="admin-message" role="status"></p>
+    <section id="cash-summary" class="card admin-stack" hidden>
+      <h2>Completed POS Sales</h2>
+      <p>Expected cash includes cash payments from completed POS sales. Compare it with the cash collected for those sales.</p>
+      <dl>
+        <dt>Transactions</dt><dd id="cash-sale-count"></dd>
+        <dt>Total sales</dt><dd id="cash-sales-total"></dd>
+        <dt>Expected POS cash</dt><dd id="cash-expected"></dd>
+      </dl>
+      <div class="admin-field">
+        <label for="cash-counted">Counted POS cash (₱)</label>
+        <input id="cash-counted" type="number" min="0" step="0.01">
+      </div>
+      <p id="cash-difference" role="status"></p>
+      <p>This comparison is a preview. It does not save a closeout.</p>
+    </section>
+  </main>
+  <script type="module" src="../assets/js/admin/shell.js"></script>
+  <script type="module" src="../assets/js/admin/cash-summary.js"></script>
+</body>
+</html>

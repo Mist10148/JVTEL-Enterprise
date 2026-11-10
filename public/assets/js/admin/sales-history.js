@@ -3,6 +3,7 @@ import { formatPeso, formatDateTime, paymentLabel, statusLabel } from './format.
 import { showMessage, showStatus, createCell, createButton, createEmptyRow } from './ui-helpers.js';
 
 const user = await requireUser();
+document.querySelector("#cash-summary-link").hidden = !["owner", "manager"].includes(user?.role);
 
 const form = document.querySelector('#filter-form');
 const fromInput = document.querySelector('#from-date');
