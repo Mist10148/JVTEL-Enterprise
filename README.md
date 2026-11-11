@@ -2,7 +2,7 @@
 
 **School prototype: a public shop website and a sales and inventory application.**
 
-MSMease is a mini ERP plus a public website for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a gadget retail and repair shop at Marymart Mall, Iloilo City. JVTEL has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales, stock and repairs.
+MSMease is a mini ERP plus a public website for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a gadget retail and repair shop at Marymart Mall, Iloilo City. JVTEL has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales and stock.
 
 > Full requirements are in the [Product Requirements Document](docs/PRD.md).
 
@@ -74,8 +74,7 @@ MSMease/
 │   ├── index.html, about.html, products.html, services.html, contact.html,
 │   │   testimonials.html, warranty.html, faq.html, track.html
 │   ├── admin/                # ERP: login, dashboard, pos, receipt, sales-history, inventory,
-│   │                         # repairs, customers, warranty, website, accounting, reports,
-│   │                         # users, permissions, settings, audit, assistant
+│   │                         # customers, warranty, users, settings, audit, assistant
 │   ├── api/                  # PHP JSON endpoints (see docs/API.md)
 │   │   ├── auth/             # login.php, logout.php, me.php
 │   │   └── ai/               # chatbot.php, assistant.php, settings.php, knowledge.php
@@ -163,27 +162,11 @@ Then open:
 
 ## User roles
 
-| Role | Can access by default |
-|------|-----------|
-| Owner | Everything, including settings, staff accounts and role permissions |
-| Manager | Dashboard, POS, inventory, repairs, customers, warranty (approves claims), website inbox, reports, audit log |
-| Cashier | POS, receipts, sales history, customer lookup, repair intake and payments, stock view (no cost/profit) |
-| Technician | Own repair jobs, repair-parts inventory (no cost), customers (view), warranty claims |
-| Bookkeeper | Dashboard, accounting and all reports |
+Staff accounts retain the existing owner, manager, cashier, technician and bookkeeper roles. Access to the remaining screens and APIs is controlled by the existing server-side permissions. The permission editor is not included in this prototype. Some roles have fewer usable screens now that their specialist modules are removed; choose accounts appropriate to the classroom demonstration.
 
-The owner can change these on **Admin → Permissions**. Roles are enforced on the server in every API endpoint (see [API reference](docs/API.md)); the admin menu only shows what the user may open, and the AI assistant only sees data the signed-in user's role allows.
+## Roadmap
 
-## Original roadmap (outside prototype scope)
-
-| Phase | Scope | Status |
-|-------|-------|--------|
-| 1 — MVP | Public website, catalog, inventory, POS, receipts, dashboard, basic settings, light/dark mode, public FAQ chatbot | 🚧 Built; final checks in progress |
-| 2 | Repairs & tracker, warranty, customers, purchasing, roles & audit log, staff AI assistant | 🚧 Purchasing, returns and IMEI units remaining |
-| AI — Dedicated architecture | Staff AI integration, safe drafting, configuration, evaluations, reusable workspace | ✅ Done |
-| 3 | Accounting, reconciliation, financial statements, full settings | 🚧 Accounting and reports built; reconciliation and full settings remaining |
-| 4 | AI forecasting, multi-branch, offline POS (PWA), SMS notifications | ⏳ Planned |
-
-Progress per person is tracked in the [phase checklists](docs/tasks/README.md); changes are listed in the [changelog](docs/CHANGELOG.md).
+See the [prototype scope and recommendations](docs/FEATURES_PAGES_USE_CASES.md). The original phase plans are retained as historical commission documentation.
 
 ## Git workflow
 
