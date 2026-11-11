@@ -1,10 +1,8 @@
-import { apiGet, apiPost } from '../api.js';
+import { apiGet } from '../api.js';
 import { el, formatDate, setStatus } from './common.js';
 
 const list = document.querySelector('#review-list');
 const listStatus = document.querySelector('#review-status');
-const form = document.querySelector('#review-form');
-const formStatus = document.querySelector('#review-form-status');
 
 async function loadReviews() {
   setStatus(listStatus, 'Loading reviews…');
@@ -12,7 +10,7 @@ async function loadReviews() {
     const reviews = await apiGet('testimonials.php');
     if (reviews.length === 0) {
       list.replaceChildren();
-      setStatus(listStatus, 'No reviews yet. Be the first to share your experience!');
+      setStatus(listStatus, 'No reviews yet.');
       return;
     }
     list.replaceChildren(
@@ -34,30 +32,5 @@ async function loadReviews() {
   }
 }
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const values = Object.fromEntries(new FormData(form));
-  if (!values.customer_name.trim() || !values.message.trim() || !values.rating) {
-    setStatus(formStatus, 'Please add your name, a star rating and your review.', 'error');
-    return;
-  }
-  const button = form.querySelector('button[type="submit"]');
-  button.disabled = true;
-  setStatus(formStatus, 'Sending…');
-  try {
-    await apiPost('testimonials.php', {
-      customer_name: values.customer_name.trim(),
-      rating: Number(values.rating),
-      message: values.message.trim(),
-      website: values.website,
-    });
-    form.reset();
-    setStatus(formStatus, 'Thank you! Your review will appear after our team checks it.', 'success');
-  } catch (error) {
-    setStatus(formStatus, error.message, 'error');
-  } finally {
-    button.disabled = false;
-  }
-});
 
 loadReviews();

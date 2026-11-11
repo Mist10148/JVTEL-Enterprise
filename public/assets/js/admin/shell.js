@@ -23,7 +23,6 @@ const NAV_GROUPS = [
     ['Warranty', 'warranty.html', 'warranties', 'view'],
   ]],
   ['Administration', [
-    ['Website inbox', 'website.html', 'website', 'view'],
     ['Staff', 'users.html', 'user_management', 'view'],
     ['Settings', 'settings.html', 'settings', 'view'],
     ['Audit log', 'audit.html', 'audit', 'view'],
