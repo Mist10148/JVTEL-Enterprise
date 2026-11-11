@@ -57,9 +57,6 @@ function render(data) {
   document.title = 'Receipt ' + sale.receipt_no + ' | JVTEL Enterprise';
   receipt.hidden = false;
   printButton.disabled = false;
-  const reviewVoid = document.querySelector('#review-void');
-  reviewVoid.href = 'returns-void.html?id=' + encodeURIComponent(saleId);
-  reviewVoid.hidden = sale.status !== 'completed';
 }
 
 async function loadReceipt() {

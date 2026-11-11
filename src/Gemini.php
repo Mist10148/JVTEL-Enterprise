@@ -21,11 +21,11 @@ class Gemini
     public static function classifyStaffRequest($message)
     {
         $instruction = 'Classify an ERP request. Return JSON only with tool and query. '
-            . 'tool must be one of none, stock_status, sales_summary, repair_status, business_settings. '
+            . 'tool must be one of none, stock_status, sales_summary, business_settings. '
             . 'Use none for writing, deleting, unknown, or unsafe requests.';
 
         $result = self::generateJson($instruction, $message, []);
-        $allowed = ['none', 'stock_status', 'sales_summary', 'repair_status', 'business_settings'];
+        $allowed = ['none', 'stock_status', 'sales_summary', 'business_settings'];
         $tool = $result['tool'] ?? 'none';
 
         if (!in_array($tool, $allowed, true)) {

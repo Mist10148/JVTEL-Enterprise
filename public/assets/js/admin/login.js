@@ -63,7 +63,6 @@ if (isAdminPreviewMode()) {
 const LANDING_PAGES = [
   ["dashboard", "dashboard.html"],
   ["sales", "pos.html"],
-  ["repairs", "repairs.html"],
   ["accounting", "accounting.html"],
   ["inventory", "inventory.html"],
 ];

@@ -7,7 +7,6 @@ const LINKS = [
   ['Home', 'index.html'],
   ['Products', 'products.html'],
   ['Services', 'services.html'],
-  ['Track repair', 'track.html'],
   ['Warranty', 'warranty.html'],
   ['FAQ', 'faq.html'],
   ['Contact', 'contact.html'],

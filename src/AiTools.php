@@ -15,9 +15,6 @@ class AiTools
         if ($tool === 'sales_summary') {
             return self::salesSummary($db, $businessId);
         }
-        if ($tool === 'repair_status') {
-            return self::repairStatus($db, $businessId, $query);
-        }
         if ($tool === 'business_settings') {
             return self::businessSettings($db, $businessId);
         }
@@ -30,7 +27,6 @@ class AiTools
         $allowed = [
             'stock_status' => ['owner', 'manager', 'cashier', 'technician'],
             'sales_summary' => ['owner', 'manager', 'bookkeeper'],
-            'repair_status' => ['owner', 'manager', 'technician'],
             'business_settings' => ['owner', 'manager', 'cashier', 'technician', 'bookkeeper'],
         ];
 
@@ -69,16 +65,6 @@ class AiTools
         );
         $stmt->execute([$businessId]);
         return ['today' => $stmt->fetch()];
-    }
-
-    private static function repairStatus($db, $businessId, $query)
-    {
-        $stmt = $db->prepare(
-            'SELECT job_no, device, status, promised_on, released_at
-             FROM repair_jobs WHERE business_id = ? AND job_no ILIKE ? LIMIT 1'
-        );
-        $stmt->execute([$businessId, '%' . $query . '%']);
-        return ['repair' => $stmt->fetch() ?: null];
     }
 
     private static function businessSettings($db, $businessId)

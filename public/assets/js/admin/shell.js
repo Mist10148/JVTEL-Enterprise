@@ -19,7 +19,6 @@ const NAV_GROUPS = [
     ['Inventory', 'inventory.html', 'inventory', 'view'],
   ]],
   ['Service', [
-    ['Repairs', 'repairs.html', 'repairs', 'view'],
     ['Customers', 'customers.html', 'customers', 'view'],
     ['Warranty', 'warranty.html', 'warranties', 'view'],
   ]],

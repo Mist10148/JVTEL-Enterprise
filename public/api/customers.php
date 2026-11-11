@@ -33,8 +33,7 @@ function listCustomers($db, $businessId)
         Response::error('Search text is too long');
     }
     $sql = 'SELECT c.id, c.name, c.phone, c.email, c.tags, c.created_at,
-                   (SELECT count(*) FROM sales s WHERE s.business_id = c.business_id AND s.customer_id = c.id) AS sale_count,
-                   (SELECT count(*) FROM repair_jobs r WHERE r.business_id = c.business_id AND r.customer_id = c.id) AS repair_count
+                   (SELECT count(*) FROM sales s WHERE s.business_id = c.business_id AND s.customer_id = c.id) AS sale_count
             FROM customers c WHERE c.business_id = ?';
     $params = [$businessId];
     if ($search !== '') {
@@ -61,11 +60,6 @@ function customerProfile($db, $businessId, $customerId)
          WHERE business_id = ? AND customer_id = ? ORDER BY created_at DESC LIMIT 100'
     );
     $sales->execute([$businessId, $customerId]);
-    $repairs = $db->prepare(
-        'SELECT id, job_no, device, status, promised_on, released_at, created_at
-         FROM repair_jobs WHERE business_id = ? AND customer_id = ? ORDER BY created_at DESC LIMIT 100'
-    );
-    $repairs->execute([$businessId, $customerId]);
     $warranties = $db->prepare(
         "SELECT w.source_type, w.serial_or_imei, w.receipt_no, w.coverage, w.starts_on, w.ends_on
          FROM warranties w
@@ -76,7 +70,6 @@ function customerProfile($db, $businessId, $customerId)
     );
     $warranties->execute([$businessId, $customerId, $customerId]);
     $customer['sales'] = $sales->fetchAll();
-    $customer['repairs'] = $repairs->fetchAll();
     $customer['warranties'] = $warranties->fetchAll();
     Response::ok($customer);
 }

@@ -73,8 +73,6 @@ async function openCustomer(id) {
       link.textContent = sale.receipt_no + ' · ' + formatPeso(sale.total) + ' · ' + formatDateTime(sale.created_at);
       return link;
     }, 'No purchases yet.');
-    listItems(document.querySelector('#history-repairs'), customer.repairs,
-      (job) => job.job_no + ' · ' + job.device + ' · ' + statusLabel(job.status), 'No repairs yet.');
     listItems(document.querySelector('#history-warranties'), customer.warranties,
       (w) => (w.coverage || statusLabel(w.source_type)) + ' · until ' + formatDate(w.ends_on), 'No warranties.');
     history.hidden = false;
@@ -110,7 +108,7 @@ async function loadCustomers() {
       open.textContent = customer.name;
       open.addEventListener('click', () => openCustomer(customer.id));
       nameCell.append(open);
-      row.append(nameCell, createCell(customer.phone), createCell(customer.sale_count, 'numeric'), createCell(customer.repair_count, 'numeric'));
+      row.append(nameCell, createCell(customer.phone), createCell(customer.sale_count, 'numeric'));
       rows.append(row);
     });
     showStatus(listMessage, customers.length + (customers.length === 1 ? ' customer.' : ' customers.'));

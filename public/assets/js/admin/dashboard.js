@@ -20,10 +20,6 @@ try {
   document.querySelector("#sales-count").textContent =
     `${d.sales.transaction_count} completed sales`;
   document.querySelector("#low-count").textContent = d.low_stock.length;
-  document.querySelector("#repair-count").textContent = d.repair_open;
-  document.querySelector("#overdue-count").textContent =
-    `${d.repair_overdue} overdue`;
-  document.querySelector("#ready-count").textContent = d.repair_ready;
   const rows = document.querySelector("#low-rows");
   d.low_stock.forEach((p) => {
     const tr = document.createElement("tr");
@@ -37,13 +33,6 @@ try {
     rows.append(tr);
   });
   document.querySelector("#low-empty").hidden = d.low_stock.length > 0;
-  const summary = document.querySelector("#repair-summary");
-  d.repairs.forEach((r) => {
-    const p = document.createElement("span");
-    p.className = "card";
-    p.textContent = `${r.status.replaceAll("_", " ")}: ${r.job_count}`;
-    summary.append(p);
-  });
   document.querySelector("#message").textContent =
     `Business activity for ${d.date}.`;
 } catch (e) {
