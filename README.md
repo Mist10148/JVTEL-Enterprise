@@ -1,6 +1,6 @@
 # MSMease
 
-**An AI-powered web application for MSME sales, inventory, and service management with role-based access and real-time reporting.**
+**School prototype: a public shop website and a sales and inventory application.**
 
 MSMease is a mini ERP plus a public website for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a gadget retail and repair shop at Marymart Mall, Iloilo City. JVTEL has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales, stock and repairs.
 
@@ -23,39 +23,13 @@ MSMease is a mini ERP plus a public website for micro, small and medium enterpri
 
 ---
 
-## Features
+## School prototype scope
 
-### Public website (for customers)
+This branch keeps the public shop website and a smaller sales and inventory system. The [prototype feature and page inventory](docs/FEATURES_PAGES_USE_CASES.md) is the current scope and distinguishes working features from planned work.
 
-| Page / feature | Description | Status |
-|----------------|-------------|--------|
-| Home | Hero, featured products, repair services, store hours, reviews | ✅ |
-| About | Shop story, what we do, location and map link | ✅ |
-| Products | Live catalog from inventory with prices and in-stock status | ✅ |
-| Services | Phone, laptop and tablet repairs and how a repair works | ✅ |
-| Contact | Phone, email, hours, map and an inquiry form | ✅ |
-| Testimonials | Approved customer reviews and a review form | ✅ (photos planned) |
-| Warranty check | Coverage lookup by IMEI/serial or receipt/job number | ✅ |
-| FAQ | Searchable FAQ with an entry to the **reviewed-content chatbot** | ✅ |
-| Repair tracker | Repair progress by job number | ✅ |
-| Search & filters | Keyword, brand, category, price and availability filters | ✅ |
-| Light / dark mode | Theme toggle that remembers the visitor's choice | ✅ |
+The website inbox, contact and review submissions, void/return workflow, repair management and tracker, permission editor, accounting, and reports are out of scope. Contact visitors can use the displayed contact details; approved reviews remain visible. The dashboard and daily cash summary remain. Existing database tables and historical records are retained; checkout no longer posts accounting journals. Staff accounts and server-side role checks remain in place.
 
-### Internal ERP (for staff and owner)
-
-| Module | Description | Status |
-|--------|-------------|--------|
-| Sales & POS | Checkout, split payments (cash, GCash, Maya, card, bank), printable receipts, sales history | ✅ (returns planned) |
-| Inventory | Stock, low-stock alerts, adjustments with movement history, variants | ✅ (IMEI units planned) |
-| Repairs | Intake, status workflow, technician assignment, parts, release, payments | ✅ |
-| Customers & Warranty | Customer history, warranty records and claims | ✅ |
-| Website inbox | Contact messages and review approval | ✅ |
-| Dashboard | Today's sales, low stock, repair workload | ✅ (best sellers planned) |
-| Accounting & Reports | Ledger, journals, expenses, financial and operational reports with CSV export | ✅ |
-| Users, Permissions & Audit | Staff accounts, owner-editable role permissions, audit log | ✅ |
-| Settings | Business profile and checkout tax | ✅ (logo, payment methods, appearance planned) |
-| Purchasing | Suppliers, purchase orders, goods receipt | ⏳ Planned |
-| AI assistant | Role-aware staff assistant powered by **Gemini** | ✅ |
+The original PRD and phase plans describe the larger commission and are historical for this branch; they do not override the prototype scope.
 
 ## Tech stack
 
@@ -199,7 +173,7 @@ Then open:
 
 The owner can change these on **Admin → Permissions**. Roles are enforced on the server in every API endpoint (see [API reference](docs/API.md)); the admin menu only shows what the user may open, and the AI assistant only sees data the signed-in user's role allows.
 
-## Roadmap
+## Original roadmap (outside prototype scope)
 
 | Phase | Scope | Status |
 |-------|-------|--------|

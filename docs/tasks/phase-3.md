@@ -1,3 +1,5 @@
+> **School prototype:** This document describes the original project and may mention removed or planned features. For the current branch scope, see [the prototype feature and page inventory](../FEATURES_PAGES_USE_CASES.md). Removed endpoints and screens in this document are not available on this branch.
+
 # Phase 3 — Finance Reporting and Controls Checklist
 
 **Goal:** turn operational records into trusted accounting data, financial statements, reports, and configurable permissions.

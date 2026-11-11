@@ -1,3 +1,5 @@
+> **School prototype:** This document describes the original project and may mention removed or planned features. For the current branch scope, see [the prototype feature and page inventory](FEATURES_PAGES_USE_CASES.md). Removed endpoints and screens in this document are not available on this branch.
+
 # AI architecture
 
 MSMease keeps AI behind the PHP application boundary. Browsers never receive Gemini, Supabase service-role, or database credentials. The model helps with language and intent; PHP owns identity, permission checks, retrieval filtering, business logic, and all future writes.
