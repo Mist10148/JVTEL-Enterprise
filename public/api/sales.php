@@ -228,7 +228,7 @@ function createSale($db, $businessId, $user)
     $payments = checkPayments($db, $businessId, $input['payments'] ?? []);
     $paymentTotal = array_sum(array_column($payments, 'cents'));
 
-    // Roll back the entire sale if stock, payments, accounting, or audit recording fails.
+    // Roll back the entire sale if stock, payments, or audit recording fails.
     $db->beginTransaction();
 
     try {
@@ -252,7 +252,6 @@ function createSale($db, $businessId, $user)
         saveSaleLines($db, $businessId, $user['id'], $sale, $lines, $discount, $subtotal);
         savePayments($db, $businessId, $sale['id'], $payments);
         saveSaleWarranties($db, $businessId, $sale, $lines);
-        postSaleJournal($db, $businessId, $user['id'], $sale, $lines, $payments, $subtotal - $discount, $tax);
 
         Audit::record($db, $businessId, $user['id'], 'sale_completed', 'sales', $sale['id'], null, [
             'receipt_no' => $sale['receipt_no'],
@@ -557,77 +556,3 @@ function saveSaleWarranties($db, $businessId, $sale, $lines)
 }
 
 // Auto-posts the sale to the ledger. Amounts are in centavos.
-function postSaleJournal($db, $businessId, $userId, $sale, $lines, $payments, $revenue, $tax)
-{
-    $codes = ['1000', '1010', '1200', '4000', '2100', '5000'];
-    $stmt = $db->prepare(
-        "SELECT id, code FROM accounts
-         WHERE business_id = ? AND is_active = true AND code IN ('1000', '1010', '1200', '4000', '2100', '5000')"
-    );
-    $stmt->execute([$businessId]);
-
-    $accountIds = [];
-
-    foreach ($stmt->fetchAll() as $account) {
-        $accountIds[$account['code']] = (int) $account['id'];
-    }
-
-    // Stop checkout if required accounts are missing so the sale cannot lack its ledger entry.
-    foreach ($codes as $code) {
-        if (!isset($accountIds[$code])) {
-            throw new SaleValidationException('The standard accounting chart is required to post a sale. Ask the owner to apply the finance migration.');
-        }
-    }
-
-    $entryNo = 'JRN-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
-    $stmt = $db->prepare(
-        "INSERT INTO journal_entries (business_id, entry_no, entry_date, memo, source_type, source_id, created_by)
-         VALUES (?, ?, current_date, ?, 'sale', ?, ?) RETURNING id"
-    );
-    $stmt->execute([$businessId, $entryNo, 'Point-of-sale receipt ' . $sale['receipt_no'], $sale['id'], $userId]);
-    $journalId = $stmt->fetchColumn();
-
-    $lineStmt = $db->prepare(
-        'INSERT INTO journal_lines (business_id, journal_id, account_id, description, debit, credit)
-         VALUES (?, ?, ?, ?, ?, ?)'
-    );
-
-    $addLine = function ($code, $description, $debit, $credit) use ($lineStmt, $businessId, $journalId, $accountIds) {
-        $lineStmt->execute([
-            $businessId, $journalId, $accountIds[$code], $description,
-            centsToMoney($debit), centsToMoney($credit),
-        ]);
-    };
-
-    // Combine payments mapped to the same account into one debit line.
-    $debits = [];
-
-    foreach ($payments as $payment) {
-        $code = $payment['method'] === 'cash' ? '1000' : '1010';
-        $debits[$code] = ($debits[$code] ?? 0) + $payment['cents'];
-    }
-
-    foreach ($debits as $code => $amount) {
-        $addLine($code, 'POS receipt ' . $sale['receipt_no'], $amount, 0);
-    }
-
-    if ($revenue > 0) {
-        $addLine('4000', 'Retail sale ' . $sale['receipt_no'], 0, $revenue);
-    }
-
-    if ($tax > 0) {
-        $addLine('2100', 'Tax on sale ' . $sale['receipt_no'], 0, $tax);
-    }
-
-    $costTotal = 0;
-
-    foreach ($lines as $line) {
-        $costTotal += (moneyToCents($line['product']['cost_price']) ?? 0) * $line['qty'];
-    }
-
-    // Move the sold items' cost from inventory to cost of goods sold.
-    if ($costTotal > 0) {
-        $addLine('5000', 'Cost of goods sold ' . $sale['receipt_no'], $costTotal, 0);
-        $addLine('1200', 'Inventory relieved ' . $sale['receipt_no'], 0, $costTotal);
-    }
-}

@@ -22,14 +22,9 @@ const NAV_GROUPS = [
     ['Customers', 'customers.html', 'customers', 'view'],
     ['Warranty', 'warranty.html', 'warranties', 'view'],
   ]],
-  ['Finance', [
-    ['Accounting', 'accounting.html', 'accounting', 'view'],
-    ['Reports', 'reports.html', 'reports', 'view'],
-  ]],
   ['Administration', [
     ['Website inbox', 'website.html', 'website', 'view'],
     ['Staff', 'users.html', 'user_management', 'view'],
-    ['Permissions', 'permissions.html', 'owner', 'view'],
     ['Settings', 'settings.html', 'settings', 'view'],
     ['Audit log', 'audit.html', 'audit', 'view'],
   ]],
