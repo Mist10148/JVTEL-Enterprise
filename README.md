@@ -27,7 +27,7 @@ MSMease is a mini ERP plus a public website for micro, small and medium enterpri
 
 This branch keeps the public shop website and a smaller sales and inventory system. The [prototype feature and page inventory](docs/FEATURES_PAGES_USE_CASES.md) is the current scope and distinguishes working features from planned work.
 
-The website inbox, contact and review submissions, void/return workflow, repair management and tracker, permission editor, accounting, and reports are out of scope. Contact visitors can use the displayed contact details; approved reviews remain visible. The dashboard and daily cash summary remain. Existing database tables and historical records are retained; checkout no longer posts accounting journals. Staff accounts and server-side role checks remain in place.
+The website inbox, contact and review submissions, void/return workflow, repair management and tracker, permission editor, accounting, and reports are out of scope. Contact visitors can use the displayed contact details; approved reviews remain visible. The audit log viewer, sales history and daily cash summary are also removed. The dashboard remains, and actions are still written to the audit log table. Existing database tables and historical records are retained; checkout no longer posts accounting journals. Staff accounts and server-side role checks remain in place.
 
 The original PRD and phase plans describe the larger commission and are historical for this branch; they do not override the prototype scope.
 
@@ -73,8 +73,8 @@ MSMease/
 ├── public/                   # Web root (point your server here)
 │   ├── index.html, about.html, products.html, services.html, contact.html,
 │   │   testimonials.html, warranty.html, faq.html, track.html
-│   ├── admin/                # ERP: login, dashboard, pos, receipt, sales-history, inventory,
-│   │                         # customers, warranty, users, settings, audit, assistant
+│   ├── admin/                # ERP: login, dashboard, pos, receipt, inventory,
+│   │                         # customers, warranty, users, settings, assistant
 │   ├── api/                  # PHP JSON endpoints (see docs/API.md)
 │   │   ├── auth/             # login.php, logout.php, me.php
 │   │   └── ai/               # chatbot.php, assistant.php, settings.php, knowledge.php

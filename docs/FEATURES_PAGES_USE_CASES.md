@@ -25,21 +25,18 @@ Shared features: navigation, light/dark theme and public chatbot. Contact and re
 | Dashboard | Today's completed sales and low-stock items |
 | POS | Product search, cart, discounts, payment methods and checkout |
 | Receipt | Printable sale receipt |
-| Sales history | Search and view past sales |
-| Daily cash summary | Owner/manager daily sales and expected cash |
 | Inventory | Product management, stock levels, adjustments and movement history |
 | Customers | Customer records, purchase and warranty history |
 | Warranty | Warranty records and claims |
 | Staff | Staff account management |
 | Settings | Business profile, checkout and AI settings |
-| Audit log | Review recorded actions |
 | AI assistant | Staff assistant and knowledge management |
 
 Staff access continues to be checked on the server using existing role permissions. The permission editor is removed; this is not a removal of authentication or authorization. Data and schema from the original application are retained, including legacy repair and finance records. Sales no longer create accounting journal entries on this branch.
 
 ## Removed from the prototype
 
-Website inbox and submissions, void/return review, repair management and public tracker, custom staff permission editor, accounting and reconciliation, and reports/export pages. These remain in the original project history, not the prototype interface or their former API endpoints.
+Website inbox and submissions, void/return review, repair management and public tracker, custom staff permission editor, accounting and reconciliation, reports/export pages, the audit log viewer, sales history and the daily cash summary. Actions are still recorded in the audit log table; only the viewer is removed. These remain in the original project history, not the prototype interface or their former API endpoints.
 
 ## Suggested further reductions
 
@@ -47,8 +44,7 @@ For the shortest class project, demonstrate one complete flow: publish a product
 
 1. Defer both AI assistants and knowledge management: they require API credentials, retrieval setup and extra testing.
 2. Defer warranty claims and lookup, then customer profiles if customer tracking is not required for the demonstration.
-3. Defer staff account management and the audit viewer if a small set of seeded accounts is enough; retain the backend access checks.
+3. Defer staff account management if a small set of seeded accounts is enough; retain the backend access checks.
 4. Simplify POS to one payment per sale and a single tax setting if split payments are not a grading requirement.
-5. Keep the dashboard to sales and low stock, and defer the separate daily cash summary if it is not required.
 
 These are recommendations only; they have not been removed. Purchasing, forecasting and other features described in the original plans are planned work, not completed prototype pages.

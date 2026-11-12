@@ -19,7 +19,7 @@ node --check public/assets/js/admin/pos.js   # each changed JS file
 
 ## Live smoke checklist (development database only)
 
-Sign in with test accounts and verify role restrictions. Publish a product and find it in the public catalog. Complete a POS sale, verify its receipt and sales history, and confirm stock decreases and an audit record is created. Check the dashboard and daily cash summary, customer and warranty screens, contact details and read-only reviews. Confirm removed pages and API endpoints return 404. Checkout no longer posts accounting journals. Restore temporary development data afterwards.
+Sign in with test accounts and verify role restrictions. Publish a product and find it in the public catalog. Complete a POS sale, verify its receipt, and confirm stock decreases and an audit record is created in the database. Check the dashboard, customer and warranty screens, contact details and read-only reviews. Confirm removed pages and API endpoints return 404. Checkout no longer posts accounting journals. Restore temporary development data afterwards.
 
 ## Screen check without a database (preview mode)
 

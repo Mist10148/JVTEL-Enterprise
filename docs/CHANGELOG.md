@@ -2,6 +2,11 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-12 — School prototype: fewer staff pages
+
+- Remove the audit log viewer (`admin/audit.html`, `api/audit.php`) and the `audit` permission key. `Audit::record` still writes to `audit_log`.
+- Remove the sales history and daily cash summary pages and the `view=history` and `view=cash_summary` branches of `sales.php`. Receipts still open from POS and customer history.
+
 ## 2026-11-05 — Business foundation and public chatbot privacy
 
 - Add migration 007 for missing timestamps, backfill historical values, and extend schema verification.

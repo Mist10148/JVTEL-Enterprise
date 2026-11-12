@@ -28,7 +28,7 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | Feature | Manager | Cashier | Technician | Bookkeeper |
 |---|---|---|---|---|
 | `dashboard` | view | — | — | view |
-| `sales` (POS, history, receipts) | view, create | view, create | — | — |
+| `sales` (POS, receipts) | view, create | view, create | — | — |
 | `inventory` | view, create, edit | view (no cost) | view (repair parts only, no cost) | — |
 | `repairs` | view, create, edit | view, create (+ record payments) | view, create, edit (own jobs) | — |
 | `customers` | view, create, edit | view, create | view | — |
@@ -36,7 +36,6 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | `website` (inbox, reviews) | view, edit | — | — | — |
 | `accounting` | — | — | — | view, create, edit |
 | `reports` | view (no finance statements) | — | — | view |
-| `audit` | view | — | — | — |
 | `purchases` | view, create, edit (no module yet) | — | — | — |
 | `user_management`, `settings` | owner only | | | |
 
@@ -69,7 +68,6 @@ Public POST forms reject requests from another site's `Origin`, ignore submissio
 | Endpoint | Method | Feature / action | Notes |
 |---|---|---|---|
 | `sales.php` | GET | sales / view | POS product list with `checkout` tax settings and enabled `payment_methods` |
-| `sales.php?view=history` | GET | sales / view | `from`, `to` (YYYY-MM-DD), `q` (receipt or cashier), `status` |
 | `sales.php?view=receipt&id=` | GET | sales / view | Business, sale, items, payments (selling prices only) |
 | `sales.php` | POST | sales / create | `{ items:[{product_id, qty}], discount, customer_id?, payments:[{method, amount, reference?}] }`. Recalculates prices, checks stock under row locks, requires payments to equal the total, numbers the receipt from Settings (`OR-000001`), writes stock movements, warranties for products with warranty days, and a balanced journal entry. |
 | `inventory.php` | GET | inventory / view | Products (cost only for owner/manager); `?view=low_stock`, `?view=categories`, `?view=movements&id=` |
@@ -106,7 +104,6 @@ Public POST forms reject requests from another site's `Origin`, ignore submissio
 | `dashboard.php` | GET | dashboard / view | Today's sales, low stock, repair workload |
 | `accounting.php` | GET / POST / PUT | accounting | Chart of accounts, journals, ledger, expenses. Journals must balance. Standard system accounts cannot be deactivated. |
 | `reports.php?report=…` | GET | reports / view | Sales, payments, stock, repairs, profit, staff, and (owner/bookkeeper) income statement, balance sheet, aging, tax and cash movement |
-| `audit.php` | GET | audit / view | Filters: `from`, `to`, `action`, `entity`, `q` |
 | `users.php` | GET / POST / PUT | user_management; password reset owner only | Staff accounts. The business always keeps one active owner. |
 | `permissions.php` | GET / POST | Owner | Role permission matrix and module switches |
 | `settings.php` | GET / PUT | settings | Business profile and checkout tax |
