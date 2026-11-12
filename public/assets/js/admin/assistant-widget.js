@@ -1,4 +1,4 @@
-import { askAssistant } from './assistant.js';
+import { apiPost } from '../api.js';
 
 // Future protected admin pages can call mountAssistantWidget() after requireUser().
 export function mountAssistantWidget() {
@@ -14,7 +14,7 @@ export function mountAssistantWidget() {
     '<div class="ai-panel" hidden data-widget-panel>',
     '<div class="ai-panel-header"><strong>Staff assistant</strong><button class="btn" type="button" data-widget-close>Close</button></div>',
     '<div class="ai-messages" data-widget-messages aria-live="polite"></div>',
-    '<form class="ai-panel-form" data-widget-form><input required maxlength="1000" aria-label="Ask the staff assistant" placeholder="Ask about approved ERP information"><button class="btn btn-primary">Send</button></form>',
+    '<form class="ai-panel-form" data-widget-form><input required maxlength="1000" aria-label="Ask the staff assistant" placeholder="Ask about products, stock or sales today"><button class="btn btn-primary">Send</button></form>',
     '</div>',
   ].join('');
   document.body.append(root);
@@ -64,7 +64,7 @@ export function mountAssistantWidget() {
     input.disabled = true;
     send.disabled = true;
     try {
-      const data = await askAssistant(message);
+      const data = await apiPost('ai/assistant.php', { message: message });
       append(data.answer, false);
     } catch (error) {
       append(error.message || 'The assistant is unavailable right now.', false);

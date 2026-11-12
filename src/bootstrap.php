@@ -10,10 +10,6 @@ require_once __DIR__ . '/Auth.php';
 require_once __DIR__ . '/Audit.php';
 require_once __DIR__ . '/PublicForms.php';
 require_once __DIR__ . '/Gemini.php';
-require_once __DIR__ . '/Rag.php';
-require_once __DIR__ . '/AiTools.php';
-require_once __DIR__ . '/AiChat.php';
-require_once __DIR__ . '/AiPolicy.php';
 require_once __DIR__ . '/SimpleRag.php';
 
 Env::load(__DIR__ . '/../.env');

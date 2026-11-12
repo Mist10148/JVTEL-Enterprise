@@ -106,41 +106,6 @@ export function apiDelete(path) {
   return request("DELETE", path);
 }
 
-// Keep file uploads available to existing AI knowledge tools. Preview mode
-// must never attempt to send a file to the PHP server.
-export async function apiUpload(path, formData) {
-  if (previewMode) {
-    throw new Error("File uploads are unavailable in preview mode.");
-  }
-
-  const headers = {};
-  if (csrfToken) {
-    headers["X-CSRF-Token"] = csrfToken;
-  }
-
-  const response = await fetch(new URL(path, API_BASE), {
-    method: "POST",
-    headers,
-    body: formData,
-    credentials: "same-origin",
-  });
-
-  let result;
-  try {
-    result = await response.json();
-  } catch (error) {
-    throw new Error("The server did not send back JSON");
-  }
-
-  if (!result.ok) {
-    const uploadError = new Error(result.error || "Upload failed");
-    uploadError.status = response.status;
-    throw uploadError;
-  }
-
-  return result.data;
-}
-
 // Admin page names that may be used as a ?next= target after sign-in.
 export function isSafeAdminPage(pageName) {
   return (

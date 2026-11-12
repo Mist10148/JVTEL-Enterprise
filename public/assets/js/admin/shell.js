@@ -25,11 +25,10 @@ const NAV_GROUPS = [
     ['Staff', 'users.html', 'user_management', 'view'],
     ['Settings', 'settings.html', 'settings', 'view'],
   ]],
-  ['Tools', [['AI assistant', 'assistant.html', null, 'view']]],
 ];
 
-// Pages that print or already contain the assistant do not get the floating widget.
-const NO_WIDGET_PAGES = ['assistant.html', 'receipt.html'];
+// Printable pages do not get the floating assistant widget.
+const NO_WIDGET_PAGES = ['receipt.html'];
 
 const user = await requireUser();
 
