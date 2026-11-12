@@ -101,8 +101,7 @@ class Auth
 
     // Every feature that role permissions and module switches can control.
     public const FEATURES = [
-        'dashboard', 'sales', 'inventory', 'repairs', 'purchases', 'customers', 'warranties',
-        'website', 'accounting', 'reports', 'user_management', 'settings',
+        'dashboard', 'sales', 'inventory', 'customers', 'warranties', 'user_management', 'settings',
     ];
     public const ACTIONS = ['view', 'create', 'edit', 'delete'];
 
@@ -178,31 +177,23 @@ class Auth
                 'dashboard' => ['view' => true],
                 'inventory' => ['view' => true, 'create' => true, 'edit' => true],
                 'sales' => ['view' => true, 'create' => true],
-                'repairs' => ['view' => true, 'create' => true, 'edit' => true],
-                'purchases' => ['view' => true, 'create' => true, 'edit' => true],
                 'customers' => ['view' => true, 'create' => true, 'edit' => true],
                 'warranties' => ['view' => true, 'create' => true, 'edit' => true],
-                'website' => ['view' => true, 'edit' => true],
-                'reports' => ['view' => true],
             ],
             'cashier' => [
                 'sales' => ['view' => true, 'create' => true],
                 'inventory' => ['view' => true],
-                'repairs' => ['view' => true, 'create' => true],
                 'customers' => ['view' => true, 'create' => true],
                 'warranties' => ['view' => true],
             ],
             'technician' => [
                 // Parts inventory only; inventory.php filters the list to repair parts.
                 'inventory' => ['view' => true],
-                'repairs' => ['view' => true, 'create' => true, 'edit' => true],
                 'customers' => ['view' => true],
                 'warranties' => ['view' => true, 'create' => true, 'edit' => true],
             ],
             'bookkeeper' => [
                 'dashboard' => ['view' => true],
-                'accounting' => ['view' => true, 'create' => true, 'edit' => true],
-                'reports' => ['view' => true],
             ],
         ];
     }

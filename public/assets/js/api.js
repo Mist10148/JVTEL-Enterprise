@@ -127,8 +127,7 @@ export function can(feature, action = "view") {
 }
 
 const PREVIEW_FEATURES = [
-  "dashboard", "sales", "inventory", "repairs", "purchases", "customers", "warranties",
-  "website", "accounting", "reports", "user_management", "settings",
+  "dashboard", "sales", "inventory", "customers", "warranties", "user_management", "settings",
 ];
 
 let userRequest = null;
