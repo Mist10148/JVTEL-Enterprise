@@ -2,7 +2,7 @@
 
 **School prototype: a public shop website and a sales and inventory application.**
 
-MSMease is a mini ERP plus a public website for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a gadget retail and repair shop at Marymart Mall, Iloilo City. JVTEL has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales and stock.
+MSMease is a public website plus a simple sales and inventory system for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a gadget retail and repair shop at Marymart Mall, Iloilo City. JVTEL has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales and stock.
 
 > Full requirements are in the [Product Requirements Document](docs/PRD.md).
 
@@ -10,7 +10,7 @@ MSMease is a mini ERP plus a public website for micro, small and medium enterpri
 
 ## Table of contents
 
-- [Features](#features)
+- [School prototype scope](#school-prototype-scope)
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
@@ -25,11 +25,10 @@ MSMease is a mini ERP plus a public website for micro, small and medium enterpri
 
 ## School prototype scope
 
-This branch keeps the public shop website and a smaller sales and inventory system. The [prototype feature and page inventory](docs/FEATURES_PAGES_USE_CASES.md) is the current scope and distinguishes working features from planned work.
+- **Public website:** Home, About, Products (search and filters), Services, Contact, Testimonials, Warranty (with warranty checker), FAQ, light/dark mode and an AI chatbot.
+- **Staff system:** Login, Dashboard, POS with split payments, printable Receipt, Inventory, Customers, Warranty claims, Staff accounts, Settings and an AI staff assistant.
 
-The website inbox, contact and review submissions, void/return workflow, repair management and tracker, permission editor, accounting, and reports are out of scope. Contact visitors can use the displayed contact details; approved reviews remain visible. The audit log viewer, sales history and daily cash summary are also removed. The dashboard remains, and actions are still written to the audit log table. Existing database tables and historical records are retained; checkout no longer posts accounting journals. Staff accounts and server-side role checks remain in place.
-
-The original PRD and phase plans describe the larger commission and are historical for this branch; they do not override the prototype scope.
+Every page and its features are listed in the [feature and page inventory](docs/FEATURES_PAGES_USE_CASES.md).
 
 ## Tech stack
 
@@ -57,24 +56,23 @@ MSMease/
 │   ├── FEATURES_PAGES_USE_CASES.md
 │   ├── SUPABASE_OPERATIONS.md
 │   ├── AI_ARCHITECTURE.md    # How the chatbot works (simple RAG)
-│   ├── tasks/                # Team phases, checklists and coding guide
+│   ├── tasks/                # Team checklist and coding guide
 │   └── reference/            # Original outline, feature list, business verification report
 ├── database/
 │   ├── schema.sql            # Base PostgreSQL tables (run in Supabase SQL editor)
 │   ├── seed.sql              # Sample data for JVTEL Enterprise
-│   ├── migrations/           # 001–006, apply in filename order
+│   ├── migrations/           # Apply in filename order (see SUPABASE_OPERATIONS.md)
 │   └── verify_schema.sql     # Read-only deployment checks
 ├── src/                      # PHP helpers — NOT web-accessible
 │   ├── bootstrap.php         # Loads .env, starts session, includes helpers
 │   ├── Env.php, Database.php, Response.php
 │   ├── Auth.php              # Login, session, feature permissions
 │   ├── Audit.php             # Audit log writes
-│   ├── PublicForms.php       # Spam/rate-limit guard for public forms
 │   ├── SimpleRag.php         # Chatbot: keyword retrieval + prompt + Gemini answer
 │   └── Gemini.php            # Sends a prompt to Gemini, returns text
 ├── public/                   # Web root (point your server here)
 │   ├── index.html, about.html, products.html, services.html, contact.html,
-│   │   testimonials.html, warranty.html, faq.html, track.html
+│   │   testimonials.html, warranty.html, faq.html
 │   ├── admin/                # ERP: login, dashboard, pos, receipt, inventory,
 │   │                         # customers, warranty, users, settings
 │   ├── api/                  # PHP JSON endpoints (see docs/API.md)
@@ -152,7 +150,7 @@ Then open:
 | `SESSION_NAME` / `SESSION_LIFETIME` | Session cookie name and inactivity timeout (seconds) |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` | Supabase PostgreSQL connection (Project Settings → Database) |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project API. Reserved; not used on this branch. |
-| `SUPABASE_STORAGE_BUCKET` | Reserved for product / testimonial / repair photos (not used yet) |
+| `SUPABASE_STORAGE_BUCKET` | Reserved for product photos (not used yet) |
 | `GEMINI_API_KEY` | Google Gemini API key — **server-side only**. Optional: without it the chatbots show the best matching fact. |
 | `GEMINI_MODEL` | Gemini model name, default `gemini-2.5-flash` |
 | `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS`, `GEMINI_TIMEOUT_SECONDS` | Generation settings and request timeout |
@@ -163,11 +161,11 @@ Then open:
 
 ## User roles
 
-Staff accounts retain the existing owner, manager, cashier, technician and bookkeeper roles. Access to the remaining screens and APIs is controlled by the existing server-side permissions. The permission editor is not included in this prototype. Some roles have fewer usable screens now that their specialist modules are removed; choose accounts appropriate to the classroom demonstration.
+Staff accounts have one of five roles: owner, manager, cashier, technician or bookkeeper. Every API request checks the role on the server, and the admin menu shows only the screens a role may open. The owner can do everything; the defaults for the other roles are in the [API reference](docs/API.md#default-permissions-by-role).
 
 ## Roadmap
 
-See the [prototype scope and recommendations](docs/FEATURES_PAGES_USE_CASES.md). The original phase plans are retained as historical commission documentation.
+The remaining work is tracked in the [prototype checklist](docs/tasks/prototype-tasks.md).
 
 ## Git workflow
 
@@ -176,7 +174,7 @@ See the [prototype scope and recommendations](docs/FEATURES_PAGES_USE_CASES.md).
 - Use clear commit messages: `feat:`, `fix:`, `docs:`, `chore:`, `style:`, `refactor:`.
 - Commit every file your change needs (new JS modules, pages, migrations) — run the page once from a fresh clone before pushing.
 - Open a pull request into `main`, go through the [PR checklist](docs/tasks/CODING_GUIDE.md#7-before-you-open-a-pr), and have a teammate review it.
-- Update the docs and tick your phase checklist items only after they are verified.
+- Update the docs and tick your checklist items only after they are verified.
 
 ## Documentation
 
@@ -187,7 +185,7 @@ See the [prototype scope and recommendations](docs/FEATURES_PAGES_USE_CASES.md).
 - [Supabase operations](docs/SUPABASE_OPERATIONS.md) — setup, migrations, deployment checks
 - [Tests and smoke checklist](tests/README.md) — including admin preview mode
 - [How the chatbot works](docs/AI_ARCHITECTURE.md) — the simple RAG behind both chatbots
-- [Team tasks by phase](docs/tasks/README.md) — who does what, coding guide and git workflow
+- [Team tasks](docs/tasks/README.md) — who does what, the prototype checklist and coding guide
 - [Project outline](docs/reference/Outline.docx)
 - [Feature list](docs/reference/Feature%20List.docx)
 - [Business verification report — JVTEL Enterprise](docs/reference/WEB%20DEV%20FINAL%20PROJECT.pdf)
