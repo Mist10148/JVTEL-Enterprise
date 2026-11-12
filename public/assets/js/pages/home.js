@@ -3,9 +3,10 @@ import { loadSite } from '../nav.js';
 import { el, formatPeso, mapLink } from './common.js';
 
 const SERVICE_TEXT = {
-  'Phone Repair': 'Screens, batteries, charging ports, speakers and water damage.',
-  'Laptop Repair': 'Diagnostics, keyboards, batteries, storage upgrades and cleaning.',
-  'Tablet Repair': 'Cracked glass, batteries, charging issues and software problems.',
+  'Gadget Repair & Troubleshooting': 'Screens, batteries, charging ports, cameras, water damage and software problems.',
+  'Device Assessment & Diagnosis': 'We find the problem and recommend the right repair.',
+  'Pre-owned iPhone Repair Assistance': 'Repair and warranty help for pre-owned iPhones bought from JVTEL.',
+  'Customer Support & Product Assistance': 'Help with purchases, product questions, specifications and warranty concerns.',
 };
 
 async function fillStoreDetails() {

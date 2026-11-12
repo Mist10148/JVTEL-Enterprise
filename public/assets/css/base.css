@@ -12,6 +12,7 @@
   --color-primary-hover: #1652c8;
   --color-on-primary: #ffffff;
   --color-success: #15803d;
+  --color-accent: #15803d; /* JVTEL green, next to the blue primary */
   --color-warning: #b45309;
   --color-danger: #c62828;
 
@@ -39,6 +40,7 @@
     --color-primary-hover: #7aa4f9;
     --color-on-primary: #0b0d10;
     --color-success: #4ade80;
+    --color-accent: #4ade80; /* JVTEL green, next to the blue primary */
     --color-warning: #fbbf24;
     --color-danger: #f87171;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
@@ -55,6 +57,7 @@
   --color-primary-hover: #7aa4f9;
   --color-on-primary: #0b0d10;
   --color-success: #4ade80;
+  --color-accent: #4ade80; /* JVTEL green, next to the blue primary */
   --color-warning: #fbbf24;
   --color-danger: #f87171;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);

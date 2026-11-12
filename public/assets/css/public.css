@@ -457,3 +457,25 @@ main {
   padding: 0;
   list-style: none;
 }
+
+/* Wide tables (repair prices, service centers) scroll sideways on phones. */
+.table-scroll {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.table-scroll table {
+  min-width: 520px;
+}
+
+.price-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+td.price-cell {
+  color: var(--color-accent);
+  font-weight: 600;
+}
