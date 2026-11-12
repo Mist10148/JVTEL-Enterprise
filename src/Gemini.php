@@ -80,6 +80,26 @@ class Gemini
         return $decoded;
     }
 
+    // Sends instructions + prompt to Gemini and returns its plain-text answer.
+    public static function generate($instructions, $prompt)
+    {
+        $result = self::request('models/' . env('GEMINI_MODEL', 'gemini-2.5-flash') . ':generateContent', [
+            'systemInstruction' => ['parts' => [['text' => $instructions]]],
+            'contents' => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
+            'generationConfig' => [
+                'temperature' => (float) env('GEMINI_TEMPERATURE', 0.4),
+                'maxOutputTokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 1024),
+            ],
+        ]);
+
+        $answer = trim((string) ($result['candidates'][0]['content']['parts'][0]['text'] ?? ''));
+        if ($answer === '') {
+            throw new RuntimeException('Gemini returned an empty answer');
+        }
+
+        return $answer;
+    }
+
     private static function request($path, $body)
     {
         $apiKey = env('GEMINI_API_KEY');
