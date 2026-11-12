@@ -1,16 +1,10 @@
-> **School prototype:** This document describes the original project and may mention removed or planned features. For the current branch scope, see [the prototype feature and page inventory](../FEATURES_PAGES_USE_CASES.md). Removed endpoints and screens in this document are not available on this branch.
-
 # MSMease Team Tasks
 
-This folder explains the work for our six-person team. Read this file first, then open the phase you are working on.
+This folder explains the work for our six-person team. Read this file first, then open the checklist.
 
 | File | What it covers |
 |---|---|
-| [phase-1.md](phase-1.md) | MVP: public site, catalog, inventory, POS, dashboard, and public AI chatbot |
-| [phase-2.md](phase-2.md) | Repairs, customers, warranty, purchasing, audit log, and staff AI assistant |
-| [phase-ai.md](phase-ai.md) | CJ-only AI architecture, safe staff integration, and reusable assistant workspace |
-| [phase-3.md](phase-3.md) | Accounting, reports, stock counts, permissions, and controls |
-| [phase-4.md](phase-4.md) | Optional enhancements, polish, and handover |
+| [prototype-tasks.md](prototype-tasks.md) | Everything in the school prototype, by owner: public site, catalog, inventory, POS, receipts, dashboard, customers, warranty, staff accounts, settings, and chatbots |
 | [CODING_GUIDE.md](CODING_GUIDE.md) | Coding rules for the whole team |
 
 For feature details, use the [PRD](../PRD.md). This task plan explains **who owns the work**; it does not replace the PRD.
@@ -22,9 +16,9 @@ For feature details, use the [PRD](../PRD.md). This task plan explains **who own
 | **CJ — Lead / AI / Database** | Architecture, Supabase/PostgreSQL, AI features, integration review, release support | Standard |
 | **UX/UI Designer** | User flows, wireframes, design system, screen quality checks | Reduced |
 | **Frontend Lead** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
-| **Sol — Full-stack Dev 1** | Public website and customer-facing functions | Standard |
-| **Julia — Full-stack Dev 2** | Sales, inventory, and purchasing | Standard |
-| **Czarina — Full-stack Dev 3** | Repairs, admin operations, accounting, and reports | Standard |
+| **Sol — Full-stack Dev 1** | Public website, customers, and warranty | Standard |
+| **Julia — Full-stack Dev 2** | Products, inventory, POS, and receipts | Standard |
+| **Czarina — Full-stack Dev 3** | Login, dashboard, settings, and staff accounts | Standard |
 
 The remaining role labels can be replaced with real names when the team is ready.
 
@@ -47,29 +41,21 @@ The database is shared by every module, so coordinate changes before writing the
 4. The feature owner builds the API, permission checks, and screen behavior using the approved database change.
 5. CJ reviews the completed feature before merge to confirm the database is safe and the feature works end-to-end.
 
-## Phase order
+## Scope
 
-| Phase | Goal | Suggested length |
-|---|---|---|
-| **1 — MVP** | A complete public website and a working ERP core | 3 weeks |
-| **2 — Operations** | Repair-shop workflows and staff tools | 2–3 weeks |
-| **AI — Dedicated architecture** | CJ-only safe AI integration after Phase 2 | 1–2 weeks |
-| **3 — Finance and controls** | Accounting, reporting, and business controls | 2 weeks |
-| **4 — Optional polish** | Enhancements, quality work, and deployment | Optional |
-
-Finish Phase 1 before beginning Phase 2. Start a later phase only when the earlier phase works end-to-end.
+The school prototype is one phase: a complete public website and a small, working sales and inventory system. Finish and test the unticked items in [prototype-tasks.md](prototype-tasks.md) before adding anything new.
 
 ## Simple work process
 
-1. Read your phase section and the linked PRD requirements.
+1. Read your section of the checklist and the linked PRD requirements.
 2. Check the UX/UI flow before starting a screen. Use Frontend Lead patterns instead of creating a new style.
 3. Build and test the data/API and screen behavior for the feature you own.
 4. Open one pull request per small feature. Ask the owner before editing another developer's module.
 5. Get CJ's review for integrations and the relevant design lead's review for visible UI changes.
 
-### How to use the phase checklists
+### How to use the checklist
 
-- Each phase lists the features/modules and screens/pages owned by each person, along with a feature-to-screen map.
+- The checklist lists the features/modules and screens/pages owned by each person, along with a feature-to-screen map.
 - Start with the module checklist. It explains the data and behavior that must work.
 - Then complete the screen checklist. It explains what a user must be able to see and do.
 - Tick an item only after testing it yourself. If a task depends on another module, use safe sample data until that module is ready.
