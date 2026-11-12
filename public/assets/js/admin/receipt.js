@@ -61,7 +61,7 @@ function render(data) {
 
 async function loadReceipt() {
   if (!saleId || !/^\d+$/.test(saleId)) {
-    showMessage(message, 'No receipt was selected. Open one from Sales History.', true);
+    showMessage(message, 'No receipt was selected. Complete a sale in POS or open one from a customer's history.', true);
     return;
   }
 

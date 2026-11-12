@@ -15,7 +15,6 @@ const NAV_GROUPS = [
   ['Overview', [['Dashboard', 'dashboard.html', 'dashboard', 'view']]],
   ['Sales & stock', [
     ['Point of sale', 'pos.html', 'sales', 'create'],
-    ['Sales history', 'sales-history.html', 'sales', 'view'],
     ['Inventory', 'inventory.html', 'inventory', 'view'],
   ]],
   ['Service', [

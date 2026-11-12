@@ -466,7 +466,6 @@ function previewRequest(method, path, body = {}) {
   if (route === "sales.php" && method === "GET") {
     const view = url.searchParams.get("view");
     const sales = state.sales || [];
-    if (view === "history") return { sales };
     if (view === "receipt") {
       const sale = sales.find((s) => String(s.id) === url.searchParams.get("id"));
       if (!sale) throw new Error("Receipt not found");

@@ -19,14 +19,6 @@ $businessId = (int) $user['business_id'];
 if ($method === 'GET') {
     $view = $_GET['view'] ?? 'products';
 
-    if ($view === 'cash_summary') {
-        showCashSummary($db, $businessId, $user);
-    }
-
-    if ($view === 'history') {
-        listSales($db, $businessId);
-    }
-
     if ($view === 'receipt') {
         showReceipt($db, $businessId);
     }
@@ -37,34 +29,6 @@ if ($method === 'GET') {
 // Validate CSRF before allowing a signed-in user to record a sale.
 Auth::checkCsrf();
 createSale($db, $businessId, $user);
-
-function showCashSummary($db, $businessId, $user)
-{
-    if (!in_array($user['role'], ['owner', 'manager'], true)) {
-        Response::error('Only owners and managers can view the cash summary', 403);
-    }
-
-    $date = $_GET['date'] ?? date('Y-m-d');
-    if (!is_string($date) || !isValidDate($date)) {
-        Response::error('Choose a valid business date');
-    }
-
-    // Use local midnight boundaries so a UTC database session cannot shift the business day.
-    $start = new DateTimeImmutable($date);
-    $end = $start->modify('+1 day');
-    $stmt = $db->prepare(
-        "SELECT COUNT(*) AS sale_count, COALESCE(SUM(s.total), 0) AS sales_total,
-                COALESCE(SUM((
-                    SELECT SUM(p.amount) FROM payments p
-                    WHERE p.sale_id = s.id AND p.business_id = s.business_id AND p.method = 'cash'
-                )), 0) AS expected_cash
-         FROM sales s
-         WHERE s.business_id = ? AND s.status = 'completed'
-           AND s.created_at >= ?::timestamptz AND s.created_at < ?::timestamptz"
-    );
-    $stmt->execute([$businessId, $start->format(DATE_ATOM), $end->format(DATE_ATOM)]);
-    Response::ok(['date' => $date] + $stmt->fetch());
-}
 
 function loadCheckoutSettings($db, $businessId)
 {
@@ -100,59 +64,6 @@ function listPosProducts($db, $businessId)
         'checkout' => loadCheckoutSettings($db, $businessId),
         'payment_methods' => enabledPaymentMethods($db, $businessId),
     ]);
-}
-
-function listSales($db, $businessId)
-{
-    $from = $_GET['from'] ?? date('Y-m-d', strtotime('-30 days'));
-    $to = $_GET['to'] ?? date('Y-m-d');
-    $search = trim($_GET['q'] ?? '');
-    $status = $_GET['status'] ?? '';
-    $allowedStatuses = ['completed', 'voided', 'refunded', 'partially_refunded'];
-
-    if (!isValidDate($from) || !isValidDate($to) || $from > $to) {
-        Response::error('Choose a valid date range');
-    }
-
-    if ($status !== '' && !in_array($status, $allowedStatuses, true)) {
-        Response::error('Unknown sale status');
-    }
-
-    // Separate subqueries prevent item and payment totals from multiplying through joins.
-    // The exclusive next-day boundary includes every transaction on the selected end date.
-    $sql = 'SELECT s.id, s.receipt_no, s.created_at, s.total, s.status, u.name AS cashier_name,
-                   (SELECT COALESCE(SUM(si.qty), 0) FROM sale_items si WHERE si.sale_id = s.id) AS item_count,
-                   (SELECT string_agg(DISTINCT p.method::text, \', \') FROM payments p WHERE p.sale_id = s.id) AS payment_methods
-            FROM sales s
-            LEFT JOIN users u ON u.id = s.cashier_id AND u.business_id = s.business_id
-            WHERE s.business_id = ?
-              AND s.created_at >= ?::date
-              AND s.created_at < (?::date + interval \'1 day\')';
-    $values = [$businessId, $from, $to];
-
-    if ($status !== '') {
-        $sql .= ' AND s.status = ?::sale_status';
-        $values[] = $status;
-    }
-
-    if ($search !== '') {
-        $sql .= ' AND (s.receipt_no ILIKE ? OR u.name ILIKE ?)';
-        $values[] = '%' . $search . '%';
-        $values[] = '%' . $search . '%';
-    }
-
-    $stmt = $db->prepare($sql . ' ORDER BY s.created_at DESC LIMIT 300');
-    $stmt->execute($values);
-
-    Response::ok(['sales' => $stmt->fetchAll()]);
-}
-
-function isValidDate($value)
-{
-    $date = DateTime::createFromFormat('Y-m-d', $value);
-
-    // Comparing the result rejects invalid dates that PHP would otherwise normalize.
-    return $date !== false && $date->format('Y-m-d') === $value;
 }
 
 // The receipt shows selling prices only, never cost.
