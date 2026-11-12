@@ -178,7 +178,7 @@ if ($qty <= 0) {
     Response::error('Quantity must be at least 1');
 }
 
-$allowedMethods = ['cash', 'gcash', 'maya', 'card', 'bank'];
+$allowedMethods = ['cash', 'gcash'];
 if (!in_array($method, $allowedMethods)) {
     Response::error('Unknown payment method');
 }

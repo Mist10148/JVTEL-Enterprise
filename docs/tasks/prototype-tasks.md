@@ -75,7 +75,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 ## Sol — Full-stack Dev 1 — Public website, customers, and warranty
 
-**Progress (2026-11-05):** Public pages, shared navigation, the Customers and Warranty screens, the warranty checker, and sale warranties at checkout were built. Services still needs starting prices and turnaround information from JVTEL; Contact needs the Messenger link.
+**Progress (2026-11-05):** Public pages, shared navigation, the Customers and Warranty screens, the warranty checker, and sale warranties at checkout were built. Services still needs turnaround information from JVTEL; Contact needs the Messenger link. (2026-11-12: starting prices, warranty policy and company history added.)
 
 ### Module and feature checklist
 
@@ -105,7 +105,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 - [x] **Home:** hero, featured products, service overview, store hours, and clear calls to action.
 - [x] **About:** shop story, team/location information, and map/contact link.
-- [ ] **Services:** repair categories, starting prices, and turnaround information (waiting for JVTEL's details).
+- [x] **Services:** services and the repair starting-price list (from the `repair_services` setting).
+- [ ] **Services:** typical turnaround times (waiting for JVTEL's details).
 - [ ] **Contact:** phone, email, Messenger and hours (waiting for the Messenger link).
 - [x] **FAQ:** searchable questions, answers, and chatbot entry point.
 - [x] **Testimonials:** approved reviews, loading/empty/error states.

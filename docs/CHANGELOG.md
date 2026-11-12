@@ -2,6 +2,31 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-12 — JVTEL business information
+
+JVTEL sent its company profile, warranty policy, payment types and repair price list. The client information is kept in [reference/JVTEL_BUSINESS_INFO.md](reference/JVTEL_BUSINESS_INFO.md).
+
+- **Migration 009** (`009_jvtel_business_update.sql`):
+  - adds `products.track_stock`, so stock is counted only for gadgets (Smartphones, Tablets)
+  - renames and adds categories to match JVTEL's products and services
+  - turns off Maya, card and bank, leaving Cash and GCash
+  - stores the 13-item repair starting-price list in the `repair_services` setting
+  - rewrites the FAQs from the client information
+  - sets sample warranty days to the policy: brand-new 7, pre-owned 60, accessories 7, tempered glass 0
+- **POS and Inventory.** Untracked products can be sold without a stock limit and never show as low stock. The product form has a warranty-days field, a "Track stock" checkbox and the conditions Brand-new / Pre-owned.
+- **Warranty records.** `warranty_days` is the period JVTEL handles. A brand-new item's coverage text also points to the 1-year manufacturer warranty at the brand's service center.
+- **Website:**
+  - About shows the history (since 2000, established 2005), mission, vision, brands and product lines.
+  - Services shows the price list from `site.php`.
+  - Warranty shows the full policy, the brand service centers and the claim requirements.
+  - Laptop and tablet repair and the "workmanship warranty" claim are removed.
+- **Chatbots** know the repair starting prices and the new warranty wording.
+- A green accent color (`--color-accent`) joins the blue primary, following JVTEL's blue, green and white.
+
+### Still open
+
+- Testimonials, typical turnaround times, VAT status, logo and store photos, staff roles, Messenger/Facebook links, and JVTEL's inventory list (see PRD §12).
+
 ## 2026-11-12 — School prototype scope
 
 - The staff system is now Dashboard, POS, Receipt, Inventory, Customers, Warranty, Staff and Settings. Receipts open from POS and from a customer's history. Important actions are still recorded in `audit_log`.

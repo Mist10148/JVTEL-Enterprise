@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Product** | MSMease (school prototype) |
-| **Pilot client** | JVTEL Enterprise — gadget retail & repair, 2nd Floor, Marymart Mall, Valeria St., Iloilo City |
+| **Pilot client** | JVTEL Enterprise — gadget retail & repair since 2000 (established 2005), 2nd Floor, Marymart Mall, Valeria St., Iloilo City |
 | **Project type** | Web Development Final Project |
 | **Stack** | HTML5 · CSS3 · Vanilla JavaScript · PHP 8 · PostgreSQL (Supabase) · Google Gemini |
 | **Document status** | v1.1 — school prototype scope |
@@ -43,7 +43,8 @@ A product added in the inventory appears on the public website automatically, so
 ## 2. Problem statement
 
 - JVTEL Enterprise has an active Facebook page (~9.9K followers, 557 posts, 100% recommend) but **no official website**. Customers cannot browse products, see prices or check their warranty outside Messenger.
-- Sales and stock are tracked manually, which makes it hard to know current stock levels and what sold today.
+- Sales and stock are recorded manually (handwritten records and spreadsheets), which makes it hard to know current stock levels and what sold today. JVTEL asked for stock to be tracked for gadgets only.
+- Customers ask about availability, prices, specifications and services through Facebook, and each question needs a manual reply.
 - The owner has no single dashboard showing today's sales and low stock.
 
 ## 3. Goals and non-goals
@@ -92,12 +93,12 @@ A product added in the inventory appears on the public website automatically, so
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | PW-01 | **Home** — hero banner, featured products, services overview, hours, call to action | H |
-| PW-02 | **About** — shop story, team, location with embedded Google Map | H |
-| PW-03 | **Products** — live catalog from inventory with photos, prices and in-stock status | H |
-| PW-04 | **Services** — repair categories and how the repair process works | H |
+| PW-02 | **About** — history (since 2000, established 2005), mission, vision, brands, products and services, location with map link | H |
+| PW-03 | **Products** — live catalog from inventory with photos, prices and availability (gadgets show in/out of stock; untracked products show as available in store) | H |
+| PW-04 | **Services** — services, the repair starting-price list (from the `repair_services` setting) and how the repair process works | H |
 | PW-05 | **Contact** — phone numbers, email, Messenger link, address and hours | H |
 | PW-06 | **Testimonials** — approved customer reviews | H |
-| PW-07 | **Warranty & guarantee** — coverage by product, duration, conditions | H |
+| PW-07 | **Warranty & guarantee** — JVTEL's policy by product type and condition, brand service centers, claim requirements (see §12) | H |
 | PW-08 | **FAQ** — searchable FAQ plus AI chatbot | H |
 | PW-09 | **Search & filtering** — keyword search; filter by brand, category, price range, availability | H |
 | PW-10 | **Light/dark mode** toggle that remembers the visitor's choice (`localStorage`) | H |
@@ -108,7 +109,7 @@ A product added in the inventory appears on the public website automatically, so
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | SL-01 | POS checkout: product search, multiple items, discounts; usable on tablet/phone | H |
-| SL-02 | Split payments across cash, GCash, Maya, card, bank transfer | H |
+| SL-02 | Split payments across cash and GCash (the methods JVTEL accepts; Maya, card and bank stay off in Settings) | H |
 | SL-03 | Auto-numbered, printable receipts (save as PDF via browser print) | H |
 
 ### 6.3 Inventory
@@ -116,8 +117,9 @@ A product added in the inventory appears on the public website automatically, so
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | IN-01 | Every sale and stock adjustment writes a `stock_movements` row | H |
-| IN-02 | Low-stock alerts based on per-item reorder point | H |
-| IN-03 | Product variants (storage, color, condition) | H |
+| IN-02 | Low-stock alerts based on per-item reorder point, for tracked products only | H |
+| IN-03 | Product variants (storage, color, condition: brand-new or pre-owned) | H |
+| IN-05 | Stock is counted only for gadgets (`track_stock`); other products are sold and listed without a stock count | H |
 | IN-04 | "Publish" flag syncs items to the public Products page | H |
 
 ### 6.4 Dashboard
@@ -132,7 +134,7 @@ A product added in the inventory appears on the public website automatically, so
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| CW-01 | Warranty records start automatically from the sale date for products with warranty days | H |
+| CW-01 | Warranty records start automatically from the sale date for products with warranty days. `warranty_days` is the period JVTEL itself handles; brand-new items also note the 1-year manufacturer warranty at the brand's service center | H |
 | CW-02 | Warranty claims filed by staff; owners and managers approve or deny | H |
 | CW-03 | Customer profiles with purchase and warranty history | M |
 | CW-04 | Staff notes and tags on customers | L |
@@ -238,17 +240,17 @@ All tables carry `business_id` (multi-tenant) plus `created_at` / `updated_at`. 
 | `businesses` | Tenant / shop profile | name, tagline, address, phone, email, messenger_url, hours, vat_registered |
 | `users` | Staff accounts | name, email, password_hash, role, is_active, last_login_at |
 | `categories` | Product / service categories | name, type (product, part, service) |
-| `products` | Catalog items and parts | sku, barcode, name, brand, category_id, cost_price, selling_price, stock_qty, reorder_point, is_published, warranty_days, image_url |
+| `products` | Catalog items and parts | sku, barcode, name, brand, category_id, variant, cost_price, selling_price, stock_qty, reorder_point, track_stock, is_published, warranty_days, image_url |
 | `stock_movements` | Every stock change | product_id, qty_change, reason, reference_id, user_id |
 | `customers` | Customer profiles | name, phone, email, notes, tags |
 | `sales` | Sale header / receipt | receipt_no, customer_id, cashier_id, subtotal, discount, tax, total, status |
 | `sale_items` | Lines on a sale | sale_id, product_id, qty, unit_price, discount |
-| `payments` | Split payments | sale_id, method (cash, gcash, maya, card, bank), amount, reference |
+| `payments` | Split payments | sale_id, method (cash and gcash in use; the enum also has maya, card, bank), amount, reference |
 | `warranties` | Warranty coverage | source_type, source_id, serial_or_imei, starts_on, ends_on |
 | `warranty_claims` | Claims against a warranty | warranty_id, issue, status |
 | `testimonials` | Reviews for the website | customer_name, rating, message, is_approved |
 | `faqs` | FAQ entries (also chatbot facts) | question, answer, sort_order, is_published |
-| `settings` | Key/value business settings | key, value (JSONB) |
+| `settings` | Key/value business settings | key, value (JSONB): `payment_methods`, `receipt`, `checkout`, `repair_services` (repair starting prices) |
 | `audit_log` | Who did what | user_id, action, entity, entity_id, old_value, new_value |
 
 The database also contains tables from the original commission that this prototype does not use; older repair warranties remain readable through the warranty lookup.
@@ -260,7 +262,7 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 | Endpoint | Methods | Access | Purpose |
 |----------|---------|--------|---------|
 | `auth/login.php`, `auth/logout.php`, `auth/me.php` | POST / POST / GET | Public / Signed in | Sign in, sign out, current user with permissions |
-| `site.php` | GET | Public | Store details, published FAQs, service categories |
+| `site.php` | GET | Public | Store details, published FAQs, service categories, repair starting prices |
 | `products.php` | GET | Public | Published catalog with search and filters (no cost or quantities) |
 | `testimonials.php` | GET | Public | Approved reviews |
 | `warranty.php` | GET, POST, PUT | Public lookup; staff search and claims (approve/deny: Owner, Manager) | Warranty checker and claims |
@@ -274,14 +276,15 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 
 ## 12. Open items and information needed from JVTEL
 
-- [ ] Customer reviews and testimonials, with permission to use them
-- [ ] Warranty and guarantee details: which products, how long, what is covered, accepted payment types
-- [ ] FAQ content: common customer questions and answers
-- [ ] Inventory list: brands, models, prices, stock counts and product photos
-- [ ] Repair starting prices and typical turnaround times for the Services page
-- [ ] How they currently record sales and stock
+- [ ] Customer reviews and testimonials, with photos and permission to use them (pending from JVTEL)
+- [x] Warranty and guarantee details and accepted payment types (received 2026-11-12; see below)
+- [ ] FAQ content: common customer questions and answers (the seeded FAQs come from JVTEL's warranty, product and price information; JVTEL's own list is still pending)
+- [ ] Inventory list: models, prices, stock counts and product photos (brands received; only gadgets are tracked)
+- [x] Repair starting prices (received)
+- [ ] Typical repair turnaround times
+- [x] How they currently record sales and stock (manual: handwritten records and spreadsheets)
 - [ ] VAT-registered or non-VAT (affects receipt tax)
-- [ ] Logo, brand colors and official store photos
+- [ ] Logo and official store photos (brand colors received: blue, green and white)
 - [ ] Staff roles (owner, cashier, technician) for account setup
 - [ ] The shop's Messenger link for the Contact page and chatbot handoff
 - [ ] **Compliance:** BIR-compliant receipt format to be confirmed with an accountant before going live
@@ -293,8 +296,15 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 | Address | 2nd Floor, Marymart Mall, Valeria Street, Iloilo City Proper, Iloilo City |
 | Hours | Mon–Sun 9:00 AM – 6:00 PM (repair techs from 10:00 AM) |
 | Contact | 0916-563-8486 / 0930-849-3100 · jvtelenterprise062426@gmail.com · Messenger: JVTEL enterprise |
-| Products | Brand-new Android phones, iPhones, tablets, IT products and accessories (with store warranty) |
-| Services | Repairs for cellphones, laptops and tablets |
+| History | Operating since 2000, officially established 2005; locally owned |
+| Brands | Apple, Samsung, OPPO, vivo, realme, Huawei, Xiaomi/Redmi, Infinix, TECNO, itel, Nubia, Honor and others |
+| Products | Brand-new and pre-owned smartphones and gadgets; mobile accessories; CCTV and security equipment; storage devices; computer and gadget upgrades; other electronics |
+| Services | Gadget repair and troubleshooting; device assessment and diagnosis; pre-owned iPhone repair assistance; customer support and product assistance |
+| Warranty | Cases and tempered glass: none. Other accessories and other products: 1 week. Brand-new gadgets: 1-week replacement at JVTEL plus 1-year manufacturer warranty at the brand's service center. Pre-owned gadgets: 2 months, handled by JVTEL |
+| Payments | Cash and GCash |
+| Colors | Blue, green and white |
+
+The full client information, including the service-center list and the repair price list, is in [reference/JVTEL_BUSINESS_INFO.md](reference/JVTEL_BUSINESS_INFO.md).
 
 ## 13. Success metrics and acceptance criteria
 

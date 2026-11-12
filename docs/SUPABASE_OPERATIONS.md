@@ -14,6 +14,7 @@ Run `database/schema.sql` once for a new project, then run `database/seed.sql`. 
 | `006_standard_accounts_for_new_businesses.sql` | Nothing |
 | `007_business_timestamps.sql` | Business timestamps and update triggers |
 | `008_public_chat_reviews.sql` | Nothing |
+| `009_jvtel_business_update.sql` | `products.track_stock` (gadget-only stock), JVTEL categories, Cash/GCash only, the `repair_services` price list, FAQs and sample-product warranty days |
 | `20261108_bank_reconciliation.sql` | Nothing |
 
 Apply every migration anyway, in filename order, so the database matches `database/verify_schema.sql` and later migrations. The tables the prototype does not use can stay empty.
@@ -45,5 +46,7 @@ Use Supabase backups and point-in-time recovery according to the project plan. T
 ## Integration checks
 
 Product, POS, inventory, warranty, customer, settings, staff and dashboard endpoints are implemented. After a migration or a change to those modules, run the live smoke checklist in [tests/README.md](../tests/README.md) against a development database and remove the temporary records it creates.
+
+Before applying migration 009, take a backup. It updates seeded rows: FAQ answers, category names, the `payment_methods` setting and sample products' warranty days. It marks products outside Smartphones and Tablets as untracked only the first time it runs, so later choices in Inventory are kept. FAQs and the repair price list are not in `seed.sql`; they come from 009.
 
 Before applying migration 007, confirm a recent database backup is available. Migration 007 uses the parent sale creation time for existing sale items; for settings and role permissions it uses the existing update time as an approximation because their original creation time was not recorded. The migration does not overwrite timestamps already populated.

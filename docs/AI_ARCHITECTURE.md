@@ -27,12 +27,15 @@ RAG stands for **Retrieval-Augmented Generation**. Instead of letting the AI gue
  3. GENERATE   Gemini writes a short answer using ONLY those facts.
         │
         ▼
- Answer: "The iPhone 15 (128GB) is PHP 49,990.00 and comes with a 1-year warranty."
+ Answer: "The iPhone 15 (128GB) is PHP 49,990.00. It has a 7-day replacement period at JVTEL
+          and a 1-year manufacturer's warranty at the brand's service center."
 ```
 
 ### 1. Retrieve (keyword search)
 
-A **fact** is one short sentence built from a database row, for example a FAQ, a product or the store hours.
+A **fact** is one short sentence built from a database row, for example a FAQ, a product, a repair starting price or the store hours.
+
+Product warranty wording follows JVTEL's policy: `warranty_days` is the period JVTEL handles, and a brand-new item also mentions the 1-year manufacturer warranty at the brand's service center. Products whose stock isn't tracked (non-gadgets) are described as "available in store, ask us for current stock".
 
 `SimpleRag::words()` cleans text: it lowercases it, removes punctuation, skips common words such as "what", "the" and "your", and removes a trailing "s" so "phones" matches "phone".
 
@@ -46,7 +49,7 @@ There are no embeddings and no vector database. That keeps the code short and ea
 
 ```
 Facts:
-- iPhone 15 by Apple (128GB, Black, New). Price: PHP 49,990.00. 365 days warranty. Availability: in stock.
+- iPhone 15 by Apple (128GB, Black, New). Price: PHP 49,990.00. 7-day replacement period at JVTEL, subject to inspection. 1-year manufacturer's warranty at the brand's service center. Availability: in stock.
 
 Question: How much is the iPhone 15?
 ```
@@ -64,9 +67,9 @@ A bot can only repeat what is in its facts, so **choosing the facts is the priva
 | Facts | Public chatbot | Staff: cashier | Staff: owner / manager |
 |---|---|---|---|
 | Shop name, address, hours, contact details | ✓ | ✓ | ✓ |
-| Published FAQs and repair services | ✓ | ✓ | ✓ |
+| Published FAQs, repair services and repair starting prices (`repair_services` setting) | ✓ | ✓ | ✓ |
 | Published products: price, warranty, in stock / out of stock | ✓ | ✓ | ✓ |
-| Every product's SKU, stock count and reorder point | | ✓ | ✓ |
+| Every tracked product's SKU, stock count and reorder point | | ✓ | ✓ |
 | Today's sales count and total | | | ✓ |
 | Cost prices, customers, staff | never | never | never |
 

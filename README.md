@@ -2,7 +2,7 @@
 
 **School prototype: a public shop website and a sales and inventory application.**
 
-MSMease is a public website plus a simple sales and inventory system for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a gadget retail and repair shop at Marymart Mall, Iloilo City. JVTEL has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales and stock.
+MSMease is a public website plus a simple sales and inventory system for micro, small and medium enterprises. It is piloted with **JVTEL Enterprise**, a locally owned gadget retail and repair shop at Marymart Mall, Iloilo City, operating since 2000. JVTEL sells brand-new and pre-owned smartphones, accessories and other electronics, repairs mobile devices, and accepts cash and GCash. It has an active Facebook page (~9.9K followers) but no official website; MSMease fills that gap and gives the shop a simple system for sales and stock.
 
 > Full requirements are in the [Product Requirements Document](docs/PRD.md).
 
@@ -189,6 +189,7 @@ The remaining work is tracked in the [prototype checklist](docs/tasks/prototype-
 - [Project outline](docs/reference/Outline.docx)
 - [Feature list](docs/reference/Feature%20List.docx)
 - [Business verification report — JVTEL Enterprise](docs/reference/WEB%20DEV%20FINAL%20PROJECT.pdf)
+- [JVTEL business information](docs/reference/JVTEL_BUSINESS_INFO.md) — history, products, warranty policy, service centers, repair prices
 
 ## License
 

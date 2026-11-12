@@ -44,8 +44,8 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 
 | Endpoint | Method | Notes |
 |---|---|---|
-| `site.php` | GET | Store details for customers (name, tagline, address, phone, email, Messenger/Facebook, hours), published FAQs, service categories |
-| `products.php` | GET | Published products only. Filters: `q`, `brand`, `category_id`, `min_price`, `max_price`, `availability=in_stock\|out_of_stock`. Returns `in_stock` true/false, never quantities or cost. `?view=filters` lists brands and categories. |
+| `site.php` | GET | Store details for customers (name, tagline, address, phone, email, Messenger/Facebook, hours), published FAQs, service categories, and `repair_services: { note, items:[{name, description, starting_price}] }` from the `repair_services` setting |
+| `products.php` | GET | Published products only. Filters: `q`, `brand`, `category_id`, `min_price`, `max_price`, `availability=in_stock\|out_of_stock`. Returns `in_stock` true/false, never quantities or cost. Products with `track_stock = false` (non-gadgets) are always `in_stock`. `?view=filters` lists brands and categories. |
 | `warranty.php?receipt_no=…` or `?imei=…` | GET | Warranty coverage, dates and status (`active`, `expired`, `not_started`). |
 | `testimonials.php` | GET | Approved reviews (`?limit=`) |
 | `ai/chatbot.php` | POST | `{ message }` → `{ answer, sources, handoff, handoff_url }` from public shop facts. Rate limited per session. See [How the chatbot works](AI_ARCHITECTURE.md). |
@@ -54,12 +54,12 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 
 | Endpoint | Method | Feature / action | Notes |
 |---|---|---|---|
-| `sales.php` | GET | sales / view | POS product list with `checkout` tax settings and enabled `payment_methods` |
+| `sales.php` | GET | sales / view | POS product list (in-stock gadgets plus all untracked products, with `track_stock`), `checkout` tax settings and enabled `payment_methods`. JVTEL enables `cash` and `gcash`; `maya`, `card` and `bank` are off unless the `payment_methods` setting turns them on. |
 | `sales.php?view=receipt&id=` | GET | sales / view | Business, sale, items, payments (selling prices only) |
-| `sales.php` | POST | sales / create | `{ items:[{product_id, qty}], discount, customer_id?, payments:[{method, amount, reference?}] }`. Recalculates prices, checks stock under row locks, requires payments to equal the total, numbers the receipt from Settings (`OR-000001`), writes stock movements, warranties for products with warranty days, and an audit record. |
-| `inventory.php` | GET | inventory / view | Products (cost only for owner/manager); `?view=low_stock`, `?view=categories`, `?view=movements&id=` |
-| `inventory.php` | POST | inventory / create | Create a product (opening stock recorded as a movement) |
-| `inventory.php` | POST `action=adjust_stock` | inventory / create | `{ id, quantity_change, note }`; never below zero |
+| `sales.php` | POST | sales / create | `{ items:[{product_id, qty}], discount, customer_id?, payments:[{method, amount, reference?}] }`. Recalculates prices, checks stock under row locks (tracked products only), requires payments to equal the total, numbers the receipt from Settings (`OR-000001`), writes stock movements for tracked products, warranties for products with warranty days, and an audit record. Warranty coverage text for a brand-new item adds the 1-year manufacturer warranty at the brand's service center. |
+| `inventory.php` | GET | inventory / view | Products (cost only for owner/manager) with `track_stock` and `warranty_days`; `?view=low_stock` (tracked products only), `?view=categories`, `?view=movements&id=` |
+| `inventory.php` | POST | inventory / create | Create a product. Accepts `track_stock` (default true; turn off for non-gadgets) and `warranty_days` (0–3650, the period JVTEL handles). Opening stock is recorded as a movement for tracked products. |
+| `inventory.php` | POST `action=adjust_stock` | inventory / create | `{ id, quantity_change, note }`; never below zero; rejected for untracked products |
 | `inventory.php` | PUT | inventory / edit | Edit product details. **Does not change stock**; omitted fields keep their saved values. |
 
 ## Customers and warranty

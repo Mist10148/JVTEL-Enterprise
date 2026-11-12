@@ -7,13 +7,13 @@ This is the scope of the `school-prototype` branch. Status below reflects the co
 | Page | Features |
 |---|---|
 | Home | Store introduction, featured products, service information, approved reviews, hours |
-| About | Shop story and location |
-| Products | Published catalog, search and filters, availability |
-| Services | Repair service categories and how the repair process works |
+| About | History, mission, vision, brands, products and services, location |
+| Products | Published catalog, search and filters, availability (gadgets only have a stock count) |
+| Services | Services, repair starting-price list and how the repair process works |
 | Contact | Phone, email, address, map and configured social links |
 | Testimonials | Approved reviews, read-only |
 | FAQ | Questions and public chatbot entry |
-| Warranty | Coverage information and lookup |
+| Warranty | Warranty policy by product type, brand service centers, claim requirements and lookup |
 
 Shared features: navigation, light/dark theme and the public chatbot. Both chatbots use one simple keyword RAG with Gemini; see [How the chatbot works](AI_ARCHITECTURE.md).
 
