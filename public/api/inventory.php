@@ -64,7 +64,8 @@ function listProducts($db, $businessId, $user, $lowStockOnly)
 
     // Only fixed SQL fragments are added here; search values remain bound parameters.
     $costColumn = canSeeCost($user) ? 'p.cost_price,' : '';
-    $lowStockFilter = $lowStockOnly ? 'AND p.stock_qty <= p.reorder_point' : '';
+    // Only gadgets have their stock counted, so untracked products never count as low stock.
+    $lowStockFilter = $lowStockOnly ? 'AND p.track_stock AND p.stock_qty <= p.reorder_point' : '';
 
     // Technicians work with repair parts only (PRD role table).
     if ($user['role'] === 'technician') {
@@ -73,9 +74,9 @@ function listProducts($db, $businessId, $user, $lowStockOnly)
 
     $stmt = $db->prepare(
         'SELECT p.id, p.sku, p.barcode, p.name, p.brand, p.category_id, c.name AS category_name,
-                ' . $costColumn . ' p.selling_price, p.stock_qty, p.reorder_point,
-                (p.stock_qty <= p.reorder_point) AS is_low_stock,
-                p.variant, p.image_url, p.is_serialized, p.is_published
+                ' . $costColumn . ' p.selling_price, p.stock_qty, p.reorder_point, p.track_stock,
+                (p.track_stock AND p.stock_qty <= p.reorder_point) AS is_low_stock,
+                p.variant, p.image_url, p.is_serialized, p.is_published, p.warranty_days
          FROM products p
          LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id
          WHERE p.business_id = ? ' . $lowStockFilter . '
@@ -133,6 +134,7 @@ function readProductInput($db, $businessId, $input)
     $price = $input['selling_price'] ?? '0';
     $qty = filter_var($input['stock_qty'] ?? 0, FILTER_VALIDATE_INT);
     $reorder = filter_var($input['reorder_point'] ?? 0, FILTER_VALIDATE_INT);
+    $warrantyDays = filter_var($input['warranty_days'] ?? 0, FILTER_VALIDATE_INT);
     $categoryId = ($input['category_id'] ?? '') === ''
         ? null
         : filter_var($input['category_id'], FILTER_VALIDATE_INT);
@@ -151,6 +153,11 @@ function readProductInput($db, $businessId, $input)
 
     if ($qty === false || $qty < 0 || $reorder === false || $reorder < 0) {
         Response::error('Stock and reorder point must be whole numbers of zero or more');
+    }
+
+    // warranty_days is the period JVTEL itself handles (see the warranty policy).
+    if ($warrantyDays === false || $warrantyDays < 0 || $warrantyDays > 3650) {
+        Response::error('Warranty must be a whole number of days from 0 to 3650');
     }
 
     if ($imageUrl !== '' && (strlen($imageUrl) > 500 || !preg_match('#^https?://#i', $imageUrl))) {
@@ -184,6 +191,8 @@ function readProductInput($db, $businessId, $input)
         'reorder_point' => $reorder,
         'category_id' => $categoryId,
         'is_published' => filter_var($input['is_published'] ?? false, FILTER_VALIDATE_BOOLEAN),
+        'track_stock' => filter_var($input['track_stock'] ?? true, FILTER_VALIDATE_BOOLEAN),
+        'warranty_days' => $warrantyDays,
     ];
 }
 
@@ -230,19 +239,22 @@ function createProduct($db, $businessId, $user, $input)
     try {
         $stmt = $db->prepare(
             'INSERT INTO products (business_id, category_id, sku, barcode, name, brand, variant, image_url,
-                                   cost_price, selling_price, stock_qty, reorder_point, is_published)
-             VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?)
+                                   cost_price, selling_price, stock_qty, reorder_point, is_published,
+                                   track_stock, warranty_days)
+             VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?, ?, ?)
              RETURNING id, sku, name'
         );
         $stmt->execute([
             $businessId, $product['category_id'], $product['sku'], $product['barcode'], $product['name'],
             $product['brand'], $product['variant'], $product['image_url'],
             canSeeCost($user) ? $product['cost_price'] : 0, $product['selling_price'],
-            $product['stock_qty'], $product['reorder_point'], $product['is_published'] ? 'true' : 'false',
+            $product['track_stock'] ? $product['stock_qty'] : 0, $product['reorder_point'],
+            Database::bool($product['is_published']), Database::bool($product['track_stock']),
+            $product['warranty_days'],
         ]);
         $created = $stmt->fetch();
 
-        if ($product['stock_qty'] > 0) {
+        if ($product['track_stock'] && $product['stock_qty'] > 0) {
             recordMovement($db, $businessId, $created['id'], $product['stock_qty'], 'Opening stock', $user['id']);
         }
 
@@ -276,7 +288,7 @@ function updateProduct($db, $businessId, $user, $input)
     try {
         $stmt = $db->prepare(
             'SELECT id, sku, barcode, name, brand, variant, image_url, cost_price, selling_price,
-                    stock_qty, reorder_point, category_id, is_published
+                    stock_qty, reorder_point, category_id, is_published, track_stock, warranty_days
              FROM products WHERE id = ? AND business_id = ? FOR UPDATE'
         );
         $stmt->execute([$productId, $businessId]);
@@ -291,6 +303,7 @@ function updateProduct($db, $businessId, $user, $input)
         $current = $old;
         $current['variant'] = json_decode($old['variant'] ?? '{}', true) ?: [];
         $current['is_published'] = Auth::boolValue($old['is_published']);
+        $current['track_stock'] = Auth::boolValue($old['track_stock']);
         $current['category_id'] = $old['category_id'] ?? '';
         $product = readProductInput($db, $businessId, $input + $current);
 
@@ -302,13 +315,15 @@ function updateProduct($db, $businessId, $user, $input)
         $stmt = $db->prepare(
             'UPDATE products
              SET category_id = ?, sku = ?, barcode = ?, name = ?, brand = ?, variant = ?::jsonb, image_url = ?,
-                 cost_price = ?, selling_price = ?, reorder_point = ?, is_published = ?
+                 cost_price = ?, selling_price = ?, reorder_point = ?, is_published = ?,
+                 track_stock = ?, warranty_days = ?
              WHERE id = ? AND business_id = ?'
         );
         $stmt->execute([
             $product['category_id'], $product['sku'], $product['barcode'], $product['name'], $product['brand'],
             $product['variant'], $product['image_url'], $cost, $product['selling_price'],
             $product['reorder_point'], Database::bool($product['is_published']),
+            Database::bool($product['track_stock']), $product['warranty_days'],
             $productId, $businessId,
         ]);
 
@@ -318,6 +333,8 @@ function updateProduct($db, $businessId, $user, $input)
             'selling_price' => $product['selling_price'],
             'reorder_point' => $product['reorder_point'],
             'is_published' => $product['is_published'],
+            'track_stock' => $product['track_stock'],
+            'warranty_days' => $product['warranty_days'],
         ]);
         $db->commit();
     } catch (Throwable $e) {
@@ -360,14 +377,21 @@ function adjustStock($db, $businessId, $user, $input)
 
     try {
         // Serialize changes to this product so concurrent adjustments use the latest quantity.
-        $stmt = $db->prepare('SELECT stock_qty FROM products WHERE id = ? AND business_id = ? FOR UPDATE');
+        $stmt = $db->prepare('SELECT stock_qty, track_stock FROM products WHERE id = ? AND business_id = ? FOR UPDATE');
         $stmt->execute([$productId, $businessId]);
-        $oldQty = $stmt->fetchColumn();
+        $row = $stmt->fetch();
 
-        if ($oldQty === false) {
+        if (!$row) {
             $db->rollBack();
             Response::error('Product not found', 404);
         }
+
+        if (!Auth::boolValue($row['track_stock'])) {
+            $db->rollBack();
+            Response::error('Stock is not tracked for this product. Turn on "Track stock" first.');
+        }
+
+        $oldQty = $row['stock_qty'];
 
         $newQty = (int) $oldQty + $change;
 

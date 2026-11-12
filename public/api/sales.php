@@ -50,9 +50,9 @@ function listPosProducts($db, $businessId)
     $term = '%' . trim($_GET['q'] ?? '') . '%';
 
     $stmt = $db->prepare(
-        'SELECT id, sku, name, stock_qty, selling_price
+        'SELECT id, sku, name, stock_qty, track_stock, selling_price
          FROM products
-         WHERE business_id = ? AND stock_qty > 0
+         WHERE business_id = ? AND (stock_qty > 0 OR NOT track_stock)
            AND (name ILIKE ? OR COALESCE(sku, \'\') ILIKE ? OR COALESCE(barcode, \'\') ILIKE ?)
          ORDER BY name
          LIMIT 300'
@@ -276,18 +276,16 @@ function checkPayments($db, $businessId, $payments)
 // Payment methods switched off in Settings cannot be used at checkout.
 function enabledPaymentMethods($db, $businessId)
 {
-    $allMethods = ['cash', 'gcash', 'maya', 'card', 'bank'];
+    // JVTEL accepts cash and GCash. The other methods stay off unless Settings turns them on.
+    $defaults = ['cash' => true, 'gcash' => true, 'maya' => false, 'card' => false, 'bank' => false];
     $stmt = $db->prepare("SELECT value FROM settings WHERE business_id = ? AND key = 'payment_methods'");
     $stmt->execute([$businessId]);
     $value = $stmt->fetchColumn();
     $config = $value ? json_decode($value, true) : null;
+    $config = is_array($config) ? $config : [];
 
-    if (!is_array($config)) {
-        return $allMethods;
-    }
-
-    return array_values(array_filter($allMethods, function ($method) use ($config) {
-        return !array_key_exists($method, $config) || $config[$method] !== false;
+    return array_values(array_filter(array_keys($defaults), function ($method) use ($config, $defaults) {
+        return array_key_exists($method, $config) ? $config[$method] !== false : $defaults[$method];
     }));
 }
 
@@ -307,7 +305,7 @@ function calculateTax($checkout, $taxableCents)
 function lockSaleLines($db, $businessId, $items)
 {
     $stmt = $db->prepare(
-        'SELECT id, name, stock_qty, selling_price, cost_price, warranty_days
+        'SELECT id, name, stock_qty, track_stock, variant, selling_price, cost_price, warranty_days
          FROM products WHERE id = ? AND business_id = ? FOR UPDATE'
     );
     $quantities = [];
@@ -320,7 +318,7 @@ function lockSaleLines($db, $businessId, $items)
             throw new SaleValidationException('Each sale line needs a product and a whole-number quantity of at least 1');
         }
 
-        // The same product on two lines must still fit within its stock.
+        // The same product on two lines must still fit within its stock (tracked products only).
         $quantities[$productId] = ($quantities[$productId] ?? 0) + $qty;
     }
 
@@ -336,7 +334,8 @@ function lockSaleLines($db, $businessId, $items)
             throw new SaleValidationException('A selected product could not be found');
         }
 
-        if ((int) $product['stock_qty'] < $qty) {
+        // Only gadgets have their stock counted; other products can always be sold.
+        if (Auth::boolValue($product['track_stock']) && (int) $product['stock_qty'] < $qty) {
             throw new SaleValidationException('Not enough stock for ' . $product['name']);
         }
 
@@ -425,10 +424,13 @@ function saveSaleLines($db, $businessId, $userId, $sale, $lines, $discount, $sub
             $product['selling_price'], $product['cost_price'],
             centsToMoney($lineDiscount), centsToMoney($line['line'] - $lineDiscount),
         ]);
-        $stockStmt->execute([$line['qty'], $product['id'], $businessId]);
-        $moveStmt->execute([
-            $businessId, $product['id'], -$line['qty'], $sale['id'], 'Sale ' . $sale['receipt_no'], $userId,
-        ]);
+
+        if (Auth::boolValue($product['track_stock'])) {
+            $stockStmt->execute([$line['qty'], $product['id'], $businessId]);
+            $moveStmt->execute([
+                $businessId, $product['id'], -$line['qty'], $sale['id'], 'Sale ' . $sale['receipt_no'], $userId,
+            ]);
+        }
     }
 }
 
@@ -460,10 +462,29 @@ function saveSaleWarranties($db, $businessId, $sale, $lines)
         if ($days > 0) {
             $stmt->execute([
                 $businessId, $sale['id'], $sale['receipt_no'],
-                $line['product']['name'] . ' — ' . $days . '-day warranty', $days,
+                warrantyCoverage($line['product'], $days), $days,
             ]);
         }
     }
+}
+
+// warranty_days is the period JVTEL itself handles. Brand-new gadgets also carry the
+// brand's one-year warranty, which customers claim at the brand's service center.
+function warrantyCoverage($product, $days)
+{
+    $variant = json_decode((string) ($product['variant'] ?? ''), true);
+    $condition = strtolower(trim((string) (is_array($variant) ? ($variant['condition'] ?? '') : '')));
+    $name = $product['name'];
+
+    if ($condition === 'new') {
+        return $name . ' — ' . $days . "-day replacement at JVTEL. 1-year manufacturer warranty at the brand's service center.";
+    }
+
+    if (in_array($condition, ['pre-owned', 'used', 'refurbished'], true)) {
+        return $name . ' — ' . $days . '-day JVTEL warranty (pre-owned).';
+    }
+
+    return $name . ' — ' . $days . '-day warranty';
 }
 
 // Auto-posts the sale to the ledger. Amounts are in centavos.

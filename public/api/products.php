@@ -38,8 +38,9 @@ function listProducts($db, $businessId)
     }
 
     // Return availability as a boolean so visitors cannot see internal stock quantities.
+    // Only gadgets have their stock counted; other products show as available in store.
     $sql = 'SELECT p.id, p.name, p.brand, p.variant, p.image_url, p.selling_price,
-                   c.name AS category_name, (p.stock_qty > 0) AS in_stock
+                   c.name AS category_name, (NOT p.track_stock OR p.stock_qty > 0) AS in_stock
             FROM products p
             LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id
             WHERE p.business_id = ? AND p.is_published = true
@@ -68,11 +69,11 @@ function listProducts($db, $businessId)
     }
 
     if ($availability === 'in_stock') {
-        $sql .= ' AND p.stock_qty > 0';
+        $sql .= ' AND (NOT p.track_stock OR p.stock_qty > 0)';
     }
 
     if ($availability === 'out_of_stock') {
-        $sql .= ' AND p.stock_qty <= 0';
+        $sql .= ' AND p.track_stock AND p.stock_qty <= 0';
     }
 
     $stmt = $db->prepare($sql . ' ORDER BY p.name LIMIT 200');

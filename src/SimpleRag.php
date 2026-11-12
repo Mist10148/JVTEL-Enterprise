@@ -57,9 +57,24 @@ class SimpleRag
             $facts[] = self::fact('Services', 'Repair services we offer: ' . implode(', ', $services) . '.');
         }
 
+        // Repair starting prices, one fact each so "how much is a battery replacement?" finds it.
+        $stmt = $db->prepare("SELECT value FROM settings WHERE business_id = ? AND key = 'repair_services'");
+        $stmt->execute([$businessId]);
+        $repairs = json_decode((string) $stmt->fetchColumn(), true);
+        $note = is_array($repairs) ? trim((string) ($repairs['note'] ?? '')) : '';
+        foreach ((is_array($repairs) && is_array($repairs['items'] ?? null)) ? $repairs['items'] : [] as $item) {
+            if (!is_array($item) || !isset($item['name']) || !is_numeric($item['starting_price'] ?? null)) {
+                continue;
+            }
+            $facts[] = self::fact('Repair price: ' . $item['name'], $item['name'] . ' repair price starts at PHP '
+                . number_format((float) $item['starting_price'], 2) . '. ' . ($item['description'] ?? '') . ' ' . $note);
+        }
+
         // Only public columns are selected. Cost price and exact stock count never leave the database.
+        // Only gadgets have their stock counted; other products are described as available in store.
         $stmt = $db->prepare("SELECT name, brand, variant, selling_price, warranty_days,
-                                     CASE WHEN stock_qty > 0 THEN 'in stock' ELSE 'out of stock' END AS availability
+                                     CASE WHEN NOT track_stock THEN 'available in store, ask us for current stock'
+                                          WHEN stock_qty > 0 THEN 'in stock' ELSE 'out of stock' END AS availability
                               FROM products WHERE business_id = ? AND is_published = true ORDER BY name");
         $stmt->execute([$businessId]);
         foreach ($stmt->fetchAll() as $product) {
@@ -79,7 +94,7 @@ class SimpleRag
         // Owners, managers and cashiers see stock counts in Inventory and POS.
         if (in_array($role, ['owner', 'manager', 'cashier'], true)) {
             $stmt = $db->prepare('SELECT sku, name, brand, variant, selling_price, warranty_days, stock_qty, reorder_point
-                                  FROM products WHERE business_id = ? ORDER BY name');
+                                  FROM products WHERE business_id = ? AND track_stock ORDER BY name');
             $stmt->execute([$businessId]);
             foreach ($stmt->fetchAll() as $product) {
                 $low = (int) $product['stock_qty'] <= (int) $product['reorder_point'] ? ' This is low stock.' : '';
@@ -221,14 +236,37 @@ class SimpleRag
         return ['title' => $title, 'text' => trim($text)];
     }
 
-    // "iPhone 15 by Apple (128GB, Black, New). Price: PHP 49,990.00. Warranty: 365 days."
+    // "iPhone 15 by Apple (128GB, Black, New). Price: PHP 49,990.00. 7-day replacement at JVTEL..."
     private static function describeProduct($product)
     {
         $variant = json_decode((string) ($product['variant'] ?? ''), true);
         $details = is_array($variant) && $variant ? ' (' . implode(', ', $variant) . ')' : '';
-        $warranty = (int) $product['warranty_days'] > 0 ? (int) $product['warranty_days'] . ' days warranty.' : 'No warranty.';
+        $warranty = self::describeWarranty($product, is_array($variant) ? $variant : []);
 
         return $product['name'] . ($product['brand'] ? ' by ' . $product['brand'] : '') . $details
             . '. Price: PHP ' . number_format((float) $product['selling_price'], 2) . '. ' . $warranty;
+    }
+
+    // warranty_days is the period JVTEL itself handles. Brand-new gadgets also carry the
+    // brand's one-year manufacturer warranty, claimed at the brand's service center.
+    private static function describeWarranty($product, $variant)
+    {
+        $days = (int) $product['warranty_days'];
+        $condition = strtolower(trim((string) ($variant['condition'] ?? '')));
+
+        if ($condition === 'new') {
+            return ($days > 0 ? $days . '-day replacement period at JVTEL, subject to inspection. ' : '')
+                . "1-year manufacturer's warranty at the brand's service center.";
+        }
+
+        if ($days <= 0) {
+            return 'No warranty.';
+        }
+
+        if (in_array($condition, ['pre-owned', 'used', 'refurbished'], true)) {
+            return $days . '-day warranty handled by JVTEL (pre-owned).';
+        }
+
+        return $days . '-day warranty from the date of purchase.';
     }
 }
