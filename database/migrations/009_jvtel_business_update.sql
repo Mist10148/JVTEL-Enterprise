@@ -91,9 +91,9 @@ from businesses
 on conflict (business_id, key) do update set value = excluded.value;
 
 -- FAQs for the pilot business. Existing questions are updated in place; new ones are
--- added once.
-create temporary table jvtel_faqs (question text, answer text, sort_order integer) on commit drop;
-insert into jvtel_faqs values
+-- added once. One statement, so it also works in the Supabase SQL Editor, which does not
+-- keep temporary tables between statements.
+with jvtel_faqs(question, answer, sort_order) as (values
     ('Where is JVTEL Enterprise located?',
      'We are on the 2nd Floor of Marymart Mall, Valeria Street, Iloilo City Proper.', 1),
     ('What are your store hours?',
@@ -119,13 +119,15 @@ insert into jvtel_faqs values
     ('How can I check the status of my repair?',
      'Call or message us with the job number printed on your claim slip and we will give you an update.', 12),
     ('What payment methods do you accept?',
-     'We accept cash and GCash.', 13);
-
-update faqs f set answer = j.answer, sort_order = j.sort_order
-from jvtel_faqs j
-where f.business_id = 1 and f.question = j.question
-  and (f.answer <> j.answer or f.sort_order <> j.sort_order);
-
+     'We accept cash and GCash.', 13)
+),
+updated as (
+    update faqs f set answer = j.answer, sort_order = j.sort_order
+    from jvtel_faqs j
+    where f.business_id = 1 and f.question = j.question
+      and (f.answer <> j.answer or f.sort_order <> j.sort_order)
+    returning f.id
+)
 insert into faqs (business_id, question, answer, sort_order)
 select 1, j.question, j.answer, j.sort_order
 from jvtel_faqs j
