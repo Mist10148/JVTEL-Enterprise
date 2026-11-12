@@ -88,3 +88,12 @@ select e.table_name,
         where n.nspname = 'public' and c.relname = e.table_name and t.tgname = 'trg_' || e.table_name || '_updated_at'
           and not t.tgisinternal and t.tgenabled <> 'D') as has_update_trigger
 from (values ('sale_items'), ('settings'), ('role_permissions')) e(table_name);
+
+-- JVTEL business update (009).
+select
+    exists(select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products'
+        and column_name = 'track_stock' and is_nullable = 'NO') as products_track_stock_exists,
+    exists(select 1 from settings where business_id = 1 and key = 'repair_services'
+        and jsonb_array_length(value->'items') > 0) as repair_services_seeded,
+    coalesce((select (value->>'maya')::boolean or (value->>'card')::boolean or (value->>'bank')::boolean
+        from settings where business_id = 1 and key = 'payment_methods'), true) = false as only_cash_and_gcash_enabled;
