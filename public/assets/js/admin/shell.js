@@ -25,7 +25,6 @@ const NAV_GROUPS = [
   ['Administration', [
     ['Staff', 'users.html', 'user_management', 'view'],
     ['Settings', 'settings.html', 'settings', 'view'],
-    ['Audit log', 'audit.html', 'audit', 'view'],
   ]],
   ['Tools', [['AI assistant', 'assistant.html', null, 'view']]],
 ];

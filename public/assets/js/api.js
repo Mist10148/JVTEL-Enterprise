@@ -163,7 +163,7 @@ export function can(feature, action = "view") {
 
 const PREVIEW_FEATURES = [
   "dashboard", "sales", "inventory", "repairs", "purchases", "customers", "warranties",
-  "website", "accounting", "reports", "audit", "user_management", "settings",
+  "website", "accounting", "reports", "user_management", "settings",
 ];
 
 let userRequest = null;
@@ -556,7 +556,6 @@ function previewRequest(method, path, body = {}) {
     );
     return done({ saved: true });
   }
-  if (route === "audit.php" && method === "GET") return [];
   if (route === "warranty.php" || route === "customers.php") return [];
   return {};
 }

@@ -102,7 +102,7 @@ class Auth
     // Every feature that role permissions and module switches can control.
     public const FEATURES = [
         'dashboard', 'sales', 'inventory', 'repairs', 'purchases', 'customers', 'warranties',
-        'website', 'accounting', 'reports', 'audit', 'user_management', 'settings',
+        'website', 'accounting', 'reports', 'user_management', 'settings',
     ];
     public const ACTIONS = ['view', 'create', 'edit', 'delete'];
 
@@ -183,7 +183,7 @@ class Auth
                 'customers' => ['view' => true, 'create' => true, 'edit' => true],
                 'warranties' => ['view' => true, 'create' => true, 'edit' => true],
                 'website' => ['view' => true, 'edit' => true],
-                'reports' => ['view' => true], 'audit' => ['view' => true],
+                'reports' => ['view' => true],
             ],
             'cashier' => [
                 'sales' => ['view' => true, 'create' => true],
