@@ -6,8 +6,8 @@ import { mountCustomerPickers } from './customer-picker.js';
 await requireUser();
 mountCustomerPickers();
 
-// Replaced by the methods enabled in Settings once the catalog loads.
-let PAYMENT_METHODS = ['cash', 'gcash', 'maya', 'card', 'bank'];
+// JVTEL accepts cash and GCash. Replaced by the methods enabled in Settings once the catalog loads.
+let PAYMENT_METHODS = ['cash', 'gcash'];
 const MAX_PAYMENTS = 10;
 
 const searchInput = document.querySelector('#product-search');
@@ -26,6 +26,15 @@ const cart = new Map();
 const paymentLines = [{ method: 'cash', amount: '', reference: '' }];
 let isSubmitting = false;
 let taxSettings = { tax_enabled: false, tax_rate: 0 };
+
+// Only gadgets have their stock counted; other products have no quantity limit.
+function isTracked(product) {
+  return product.track_stock === undefined || product.track_stock === true || product.track_stock === 't';
+}
+
+function stockLimit(product) {
+  return isTracked(product) ? Number(product.stock_qty) : Infinity;
+}
 
 // Money is counted in centavos so adding prices never produces 0.30000000000000004.
 function toCentavos(amount) {
@@ -54,7 +63,7 @@ function addToCart(product) {
   const currentQty = existing ? existing.qty : 0;
 
   // This check gives immediate feedback; the API must recheck stock at checkout.
-  if (currentQty >= Number(product.stock_qty)) {
+  if (currentQty >= stockLimit(product)) {
     showMessage(saleMessage, 'Only ' + product.stock_qty + ' units available for ' + product.name + '.', true);
     return;
   }
@@ -85,7 +94,7 @@ function renderCatalog(products) {
     row.append(
       createCell(product.sku),
       createCell(product.name),
-      createCell(product.stock_qty, 'numeric'),
+      createCell(isTracked(product) ? product.stock_qty : 'Not tracked', 'numeric'),
       createCell(formatPeso(product.selling_price), 'numeric'),
       actionCell
     );
@@ -127,17 +136,17 @@ function createQuantityCell(productId, product, qty) {
   const input = document.createElement('input');
   input.type = 'number';
   input.min = '1';
-  input.max = product.stock_qty;
+  if (isTracked(product)) input.max = product.stock_qty;
   input.step = '1';
   input.value = qty;
   input.setAttribute('aria-label', 'Quantity for ' + product.name);
 
   input.addEventListener('change', function () {
     const newQty = Number(input.value);
-    const isValid = Number.isInteger(newQty) && newQty >= 1 && newQty <= Number(product.stock_qty);
+    const isValid = Number.isInteger(newQty) && newQty >= 1 && newQty <= stockLimit(product);
 
     if (!isValid) {
-      showMessage(saleMessage, 'Enter a quantity from 1 to ' + product.stock_qty + '.', true);
+      showMessage(saleMessage, isTracked(product) ? 'Enter a quantity from 1 to ' + product.stock_qty + '.' : 'Enter a whole-number quantity of at least 1.', true);
       input.value = qty;
       return;
     }

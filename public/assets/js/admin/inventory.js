@@ -11,6 +11,20 @@ const CAN_SEE_COST = ['owner', 'manager', 'bookkeeper'].includes(user.role);
 
 const VARIANT_FIELDS = { storage: 'variant_storage', color: 'variant_color', condition: 'variant_condition' };
 
+// JVTEL counts stock only for gadgets. Other products are sold without a stock count.
+const GADGET_CATEGORIES = ['Smartphones', 'Tablets'];
+
+// JVTEL's own warranty period: brand-new gadgets 7 days (replacement), pre-owned 60,
+// other products 7. Staff set 0 for cases and tempered glass.
+function suggestedWarrantyDays(isGadget, condition) {
+  if (isGadget && condition === 'Pre-owned') return 60;
+  return 7;
+}
+
+function isTrue(value) {
+  return value === true || value === 't';
+}
+
 const form = document.querySelector('#product-form');
 const formCard = document.querySelector('#product-form-card');
 const formMessage = document.querySelector('#form-message');
@@ -56,6 +70,37 @@ function resetForm() {
   // Quantity is only typed in as opening stock for a new product.
   form.elements.stock_qty.disabled = false;
   stockHint.hidden = true;
+  applySuggestedDefaults();
+}
+
+function selectedCategoryIsGadget() {
+  const select = form.elements.category_id;
+  const option = select.options[select.selectedIndex];
+  return Boolean(option && GADGET_CATEGORIES.includes(option.textContent));
+}
+
+// For a new product, follow the category and condition with sensible defaults.
+// Editing an existing product never changes saved values on its own.
+function applySuggestedDefaults() {
+  if (form.elements.id.value) return;
+  const isGadget = selectedCategoryIsGadget();
+  form.elements.track_stock.checked = isGadget || form.elements.category_id.value === '';
+  form.elements.warranty_days.value = suggestedWarrantyDays(isGadget, form.elements.variant_condition.value);
+  syncStockField();
+}
+
+// Untracked products have no opening stock to enter.
+function syncStockField() {
+  if (form.elements.id.value) return;
+  form.elements.stock_qty.disabled = !form.elements.track_stock.checked;
+}
+
+// Older products may use condition labels that are no longer offered; keep them selectable.
+function ensureConditionOption(value) {
+  const select = form.elements.variant_condition;
+  if (value && ![...select.options].some((option) => option.value === value)) {
+    select.append(new Option(value, value));
+  }
 }
 
 function fillFormForEdit(product) {
@@ -76,10 +121,13 @@ function fillFormForEdit(product) {
   stockHint.hidden = false;
   form.elements.reorder_point.value = product.reorder_point;
   form.elements.image_url.value = product.image_url || '';
+  form.elements.warranty_days.value = product.warranty_days ?? 0;
 
   // Handle both JavaScript booleans and PostgreSQL's text representation.
-  form.elements.is_published.checked = product.is_published === true || product.is_published === 't';
+  form.elements.is_published.checked = isTrue(product.is_published);
+  form.elements.track_stock.checked = isTrue(product.track_stock);
 
+  ensureConditionOption(variant.condition);
   Object.entries(VARIANT_FIELDS).forEach(function ([label, fieldName]) {
     form.elements.namedItem(fieldName).value = variant[label] || '';
   });
@@ -95,7 +143,10 @@ function createStatusCell(product) {
   const stock = Number(product.stock_qty);
 
   // Out-of-stock status takes priority because zero stock can also count as low stock.
-  if (stock <= 0) {
+  if (!isTrue(product.track_stock)) {
+    badge.className = 'badge';
+    badge.textContent = 'Not tracked';
+  } else if (stock <= 0) {
     badge.className = 'badge badge-danger';
     badge.textContent = 'Out of stock';
   } else if (product.is_low_stock === true || product.is_low_stock === 't') {
@@ -119,9 +170,14 @@ function createActionCell(product) {
   if (CAN_EDIT) {
     const editButton = createButton('Edit');
     editButton.addEventListener('click', () => fillFormForEdit(product));
-    const adjustButton = createButton('Adjust stock');
-    adjustButton.addEventListener('click', () => openStockTools(product, true));
-    cell.append(editButton, adjustButton);
+    cell.append(editButton);
+
+    // Stock can only be adjusted for products whose stock is counted.
+    if (isTrue(product.track_stock)) {
+      const adjustButton = createButton('Adjust stock');
+      adjustButton.addEventListener('click', () => openStockTools(product, true));
+      cell.append(adjustButton);
+    }
   }
 
   return cell;
@@ -145,8 +201,8 @@ function renderProducts() {
 
     row.append(
       createCell(formatPeso(product.selling_price), 'numeric'),
-      createCell(product.stock_qty, 'numeric'),
-      createCell(product.reorder_point, 'numeric'),
+      createCell(isTrue(product.track_stock) ? product.stock_qty : '—', 'numeric'),
+      createCell(isTrue(product.track_stock) ? product.reorder_point : '—', 'numeric'),
       createStatusCell(product),
       createActionCell(product)
     );
@@ -246,8 +302,9 @@ form.addEventListener('submit', async function (event) {
   });
   data.variant = readVariantFromForm();
 
-  // FormData omits unchecked checkboxes, so send the publication state explicitly.
+  // FormData omits unchecked checkboxes, so send both checkbox states explicitly.
   data.is_published = form.elements.is_published.checked;
+  data.track_stock = form.elements.track_stock.checked;
 
   try {
     if (id) {
@@ -287,6 +344,9 @@ adjustForm.addEventListener('submit', async function (event) {
 });
 
 document.querySelector('#cancel-edit').addEventListener('click', resetForm);
+form.elements.category_id.addEventListener('change', applySuggestedDefaults);
+form.elements.variant_condition.addEventListener('change', applySuggestedDefaults);
+form.elements.track_stock.addEventListener('change', syncStockField);
 document.querySelector('#refresh').addEventListener('click', loadProducts);
 document.querySelector('#close-stock-tools').addEventListener('click', function () {
   stockTools.hidden = true;
@@ -302,4 +362,5 @@ document.querySelector('#cost-field').hidden = !CAN_SEE_COST;
 document.querySelector('.cost-column').hidden = !CAN_SEE_COST;
 
 await loadCategories();
+applySuggestedDefaults();
 await loadProducts();

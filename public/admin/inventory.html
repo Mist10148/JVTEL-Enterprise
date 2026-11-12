@@ -62,10 +62,14 @@
           <label for="variant-condition">Condition (variant)</label>
           <select id="variant-condition" name="variant_condition">
             <option value="">Not set</option>
-            <option value="New">New</option>
-            <option value="Refurbished">Refurbished</option>
-            <option value="Used">Used</option>
+            <option value="New">Brand-new</option>
+            <option value="Pre-owned">Pre-owned</option>
           </select>
+        </div>
+        <div class="admin-field">
+          <label for="warranty-days">JVTEL warranty (days)</label>
+          <input id="warranty-days" name="warranty_days" type="number" min="0" max="3650" step="1" value="7" aria-describedby="warranty-hint">
+          <small id="warranty-hint" class="admin-hint">Brand-new gadgets 7 (replacement; the 1-year brand warranty is claimed at the service center), pre-owned 60, accessories and other products 7, cases and tempered glass 0.</small>
         </div>
 
         <!-- Cost fields and columns stay hidden unless the user can access cost data. -->
@@ -89,6 +93,12 @@
         <div class="admin-field">
           <label for="image-url">Image web address</label>
           <input id="image-url" name="image_url" type="url" maxlength="500" placeholder="https://…">
+        </div>
+        <div class="admin-field">
+          <label for="track-stock">
+            <input id="track-stock" name="track_stock" type="checkbox" checked>
+            Track stock (gadgets only)
+          </label>
         </div>
         <div class="admin-field">
           <label for="is-published">

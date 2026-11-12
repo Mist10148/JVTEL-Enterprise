@@ -240,39 +240,61 @@ function previewState() {
         total_credits: "0.00",
       },
     ],
+    // Only gadgets have their stock counted (track_stock); accessories are sold untracked.
     products: [
       {
         id: 1,
         sku: "DEMO-001",
         name: "USB-C charger 20W",
-        category_id: 1,
-        category_name: "Chargers",
+        category_id: 2,
+        category_name: "Mobile Accessories",
         cost_price: "280.00",
         selling_price: "450.00",
-        stock_qty: 12,
-        reorder_point: 5,
+        stock_qty: 0,
+        reorder_point: 0,
+        track_stock: false,
+        warranty_days: 7,
       },
       {
         id: 2,
         sku: "DEMO-002",
         name: "Tempered glass · iPhone 13",
         category_id: 2,
-        category_name: "Accessories",
+        category_name: "Mobile Accessories",
         cost_price: "70.00",
         selling_price: "180.00",
-        stock_qty: 3,
-        reorder_point: 6,
+        stock_qty: 0,
+        reorder_point: 0,
+        track_stock: false,
+        warranty_days: 0,
       },
       {
         id: 3,
         sku: "DEMO-003",
-        name: "USB-C cable 1m",
+        name: "Galaxy A55 5G 256GB",
         category_id: 1,
-        category_name: "Chargers",
-        cost_price: "65.00",
-        selling_price: "150.00",
-        stock_qty: 18,
-        reorder_point: 8,
+        category_name: "Smartphones",
+        cost_price: "20000.00",
+        selling_price: "22990.00",
+        stock_qty: 3,
+        reorder_point: 2,
+        track_stock: true,
+        warranty_days: 7,
+        variant: { storage: "256GB", color: "Blue", condition: "New" },
+      },
+      {
+        id: 4,
+        sku: "DEMO-004",
+        name: "iPhone 13 128GB",
+        category_id: 1,
+        category_name: "Smartphones",
+        cost_price: "21000.00",
+        selling_price: "25990.00",
+        stock_qty: 1,
+        reorder_point: 1,
+        track_stock: true,
+        warranty_days: 60,
+        variant: { storage: "128GB", color: "Midnight", condition: "Pre-owned" },
       },
     ],
     repairs: [
@@ -332,11 +354,11 @@ function previewState() {
     business: {
       id: 1,
       name: "JVTEL Enterprise",
-      tagline: "Gadgets, repairs, and service",
+      tagline: "Your go-to shop for high quality GADGET NEEDS and REPAIR SERVICES!",
       phone: "(033) 000 0000",
       email: "hello@example.test",
-      address: "Iloilo City",
-      hours: "Mon–Sat, 9:00 AM–6:00 PM",
+      address: "2nd Floor, Marymart Mall, Valeria Street, Iloilo City Proper",
+      hours: "Mon–Sun 9:00 AM – 6:00 PM (repair technicians from 10:00 AM)",
       vat_registered: false,
     },
     checkout: { tax_rate: 0, tax_enabled: false },
@@ -365,7 +387,7 @@ function previewRequest(method, path, body = {}) {
   };
 
   if (route === "dashboard.php") {
-    const low = state.products.filter((p) => p.stock_qty <= p.reorder_point);
+    const low = state.products.filter((p) => p.track_stock !== false && p.stock_qty <= p.reorder_point);
     const openRepairs = state.repairs.filter(
       (r) => !["released", "cancelled"].includes(r.status),
     );
@@ -389,15 +411,16 @@ function previewRequest(method, path, body = {}) {
     if (url.searchParams.get("view") === "movements") return [];
     if (url.searchParams.get("view") === "categories")
       return [
-        { id: 1, name: "Chargers" },
-        { id: 2, name: "Accessories" },
+        { id: 1, name: "Smartphones" },
+        { id: 2, name: "Mobile Accessories" },
+        { id: 3, name: "Tablets" },
       ];
     const q = (url.searchParams.get("q") || "").toLowerCase();
     const lowOnly = url.searchParams.get("view") === "low_stock";
     return state.products.filter(
       (p) =>
         (!q || `${p.name} ${p.sku}`.toLowerCase().includes(q)) &&
-        (!lowOnly || p.stock_qty <= p.reorder_point),
+        (!lowOnly || (p.track_stock !== false && p.stock_qty <= p.reorder_point)),
     );
   }
   if (route === "inventory.php" && method === "POST") {
@@ -405,7 +428,8 @@ function previewRequest(method, path, body = {}) {
       ...body,
       id: Date.now(),
       category_name: "",
-      stock_qty: Number(body.stock_qty),
+      stock_qty: body.track_stock === false ? 0 : Number(body.stock_qty || 0),
+      warranty_days: Number(body.warranty_days || 0),
       cost_price: Number(body.cost_price).toFixed(2),
       selling_price: Number(body.selling_price).toFixed(2),
       reorder_point: Number(body.reorder_point),
@@ -442,10 +466,10 @@ function previewRequest(method, path, body = {}) {
     }
     const q = (url.searchParams.get("q") || "").toLowerCase();
     return {
-      payment_methods: ["cash", "gcash", "maya", "card", "bank"],
+      payment_methods: ["cash", "gcash"],
       products: state.products.filter(
         (p) =>
-          p.stock_qty > 0 &&
+          (p.track_stock === false || p.stock_qty > 0) &&
           (!q || `${p.name} ${p.sku}`.toLowerCase().includes(q)),
       ),
       checkout: state.checkout,
@@ -456,7 +480,7 @@ function previewRequest(method, path, body = {}) {
       const p = state.products.find(
         (x) => Number(x.id) === Number(item.product_id),
       );
-      if (p) p.stock_qty = Math.max(0, p.stock_qty - Number(item.qty));
+      if (p && p.track_stock !== false) p.stock_qty = Math.max(0, p.stock_qty - Number(item.qty));
     }
     const result = {
       id: Date.now(),
