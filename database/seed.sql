@@ -57,7 +57,7 @@ insert into faqs (business_id, question, answer, sort_order) values
     (1, 'What are your store hours?', 'We are open Monday to Sunday, 9:00 AM to 6:00 PM. Repair technicians are available from 10:00 AM.', 2),
     (1, 'Do your phones come with a warranty?', 'Yes. Brand-new units come with a store warranty and accessories. Ask our staff for the exact coverage of each item.', 3),
     (1, 'What devices do you repair?', 'We repair cellphones, laptops and tablets.', 4),
-    (1, 'How can I check the status of my repair?', 'Use the Repair Tracker page and enter the job number printed on your claim slip.', 5),
+    (1, 'How can I check the status of my repair?', 'Call or message us with the job number printed on your claim slip and we will give you an update.', 5),
     (1, 'What payment methods do you accept?', 'We accept cash, GCash, Maya, card and bank transfer.', 6)
 on conflict do nothing;
 
