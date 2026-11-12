@@ -15,7 +15,7 @@ This is the scope for the `school-prototype` branch. The original PRD and phase 
 | FAQ | Questions and public chatbot entry |
 | Warranty | Coverage information and lookup |
 
-Shared features: navigation, light/dark theme and public chatbot. Contact and review submission forms are removed because staff have no inbox to manage submissions.
+Shared features: navigation, light/dark theme and the public chatbot. Both chatbots use one simple keyword RAG with Gemini; see [How the chatbot works](AI_ARCHITECTURE.md). Contact and review submission forms are removed because staff have no inbox to manage submissions.
 
 ## Staff pages
 
@@ -29,22 +29,21 @@ Shared features: navigation, light/dark theme and public chatbot. Contact and re
 | Customers | Customer records, purchase and warranty history |
 | Warranty | Warranty records and claims |
 | Staff | Staff account management |
-| Settings | Business profile, checkout and AI settings |
-| AI assistant | Staff assistant and knowledge management |
+| Settings | Business profile and checkout settings |
+| Staff assistant | Floating chat on admin pages that answers from shop data (stock counts; today's sales for owners and managers) |
 
 Staff access continues to be checked on the server using existing role permissions. The permission editor is removed; this is not a removal of authentication or authorization. Data and schema from the original application are retained, including legacy repair and finance records. Sales no longer create accounting journal entries on this branch.
 
 ## Removed from the prototype
 
-Website inbox and submissions, void/return review, repair management and public tracker, custom staff permission editor, accounting and reconciliation, reports/export pages, the audit log viewer, sales history and the daily cash summary. Actions are still recorded in the audit log table; only the viewer is removed. These remain in the original project history, not the prototype interface or their former API endpoints.
+Website inbox and submissions, void/return review, repair management and public tracker, custom staff permission editor, accounting and reconciliation, reports/export pages, the audit log viewer, sales history and the daily cash summary, and the full AI assistant page (draft mode, AI settings, knowledge file uploads and vector search). Actions are still recorded in the audit log table; only the viewer is removed. These remain in the original project history, not the prototype interface or their former API endpoints.
 
 ## Suggested further reductions
 
 For the shortest class project, demonstrate one complete flow: publish a product, find it on the public catalog, sell it in POS, and see stock decrease and the receipt. Keep authentication and basic role checks.
 
-1. Defer both AI assistants and knowledge management: they require API credentials, retrieval setup and extra testing.
-2. Defer warranty claims and lookup, then customer profiles if customer tracking is not required for the demonstration.
-3. Defer staff account management if a small set of seeded accounts is enough; retain the backend access checks.
-4. Simplify POS to one payment per sale and a single tax setting if split payments are not a grading requirement.
+1. Defer warranty claims and lookup, then customer profiles if customer tracking is not required for the demonstration.
+2. Defer staff account management if a small set of seeded accounts is enough; retain the backend access checks.
+3. Simplify POS to one payment per sale and a single tax setting if split payments are not a grading requirement.
 
 These are recommendations only; they have not been removed. Purchasing, forecasting and other features described in the original plans are planned work, not completed prototype pages.

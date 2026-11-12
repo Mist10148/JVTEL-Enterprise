@@ -3,12 +3,10 @@
 ## Automated (no database needed)
 
 ```bash
-php tests/rag_chunk_test.php
-php tests/ai_policy_test.php
-php tests/public_chat_test.php
+php tests/simple_rag_test.php
 ```
 
-They check knowledge chunking, AI request validation, draft safety and role-tool isolation. Use `docs/ai-evals.jsonl` for manual Gemini evaluation after migrations and credentials are available.
+It checks the chatbot's keyword search, prompt building, the fallback without a Gemini key, and that public facts never include cost prices. See [How the chatbot works](../docs/AI_ARCHITECTURE.md).
 
 Before every commit, also lint what you changed:
 
@@ -33,4 +31,4 @@ For each changed page, check light and dark mode, a 360px-wide window, keyboard 
 
 ## Before a release
 
-Run `database/verify_schema.sql`, test owner AI controls, and test owner knowledge upload/reindex/delete with a PDF, DOCX, TXT, CSV, a malformed file and an oversized file. For a configured development environment, follow the AI migration and smoke-check procedure in [SUPABASE_OPERATIONS.md](../docs/SUPABASE_OPERATIONS.md). Restore any temporary AI setting before ending the test and inspect only privacy-minimized audit metadata.
+Run `database/verify_schema.sql` and the chatbot smoke check in [SUPABASE_OPERATIONS.md](../docs/SUPABASE_OPERATIONS.md).

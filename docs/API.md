@@ -59,7 +59,7 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | `warranty.php?receipt_no=…` or `?imei=…` | GET | Warranty coverage, dates and status (`active`, `expired`, `not_started`). Receipt numbers include repair job numbers. |
 | `inquiries.php` | POST | Contact form: `{ name, email?, phone?, message }` (email or phone required) |
 | `testimonials.php` | GET / POST | GET approved reviews (`?limit=`). POST `{ customer_name, rating 1–5, message }`, saved as pending |
-| `ai/chatbot.php` | POST | `{ message }` → exact match from reviewed, published FAQs and products, or contact handoff. Rate limited. |
+| `ai/chatbot.php` | POST | `{ message }` → `{ answer, sources, handoff, handoff_url }` from public shop facts. Rate limited per session. See [How the chatbot works](AI_ARCHITECTURE.md). |
 
 Public POST forms reject requests from another site's `Origin`, ignore submissions that fill the hidden `website` field, and are rate limited per visitor and per hour (`src/PublicForms.php`).
 
@@ -107,8 +107,4 @@ Public POST forms reject requests from another site's `Origin`, ignore submissio
 | `users.php` | GET / POST / PUT | user_management; password reset owner only | Staff accounts. The business always keeps one active owner. |
 | `permissions.php` | GET / POST | Owner | Role permission matrix and module switches |
 | `settings.php` | GET / PUT | settings | Business profile and checkout tax |
-| `ai/assistant.php`, `ai/settings.php`, `ai/knowledge.php` | — | Signed in / owner | Staff AI assistant; see [AI architecture](AI_ARCHITECTURE.md) |
-
-### Public chatbot review boundary
-
-`POST /api/ai/chatbot.php` accepts a `message` and retains its existing answer, sources, handoff, handoff URL and request ID response fields. It matches only exact published FAQ questions or product names whose current content has been reviewed; everything else returns a contact handoff. See [Supabase operations](SUPABASE_OPERATIONS.md) for approval and revocation.
+| `ai/assistant.php` | POST | Signed in (CSRF) | `{ message }` → `{ answer, sources, handoff }` from staff facts for the user's role. See [How the chatbot works](AI_ARCHITECTURE.md). |

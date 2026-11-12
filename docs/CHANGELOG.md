@@ -7,6 +7,14 @@ Notable changes to MSMease, newest first.
 - Remove the audit log viewer (`admin/audit.html`, `api/audit.php`) and the `audit` permission key. `Audit::record` still writes to `audit_log`.
 - Remove the sales history and daily cash summary pages and the `view=history` and `view=cash_summary` branches of `sales.php`. Receipts still open from POS and customer history.
 
+## 2026-11-12 — School prototype: simple RAG chatbots
+
+- Both chatbots now use `src/SimpleRag.php`: keyword search over shop facts from the database, then a Gemini answer that uses only those facts. Without a Gemini key, the best matching fact is shown instead.
+- The public chatbot answers normal questions (it previously needed review records that nothing created) and still never sees cost prices or stock counts.
+- The staff assistant is a floating widget. Stock counts are given to owners, managers and cashiers; today's sales only to owners and managers.
+- Removed: vector search and embeddings, knowledge uploads, LLM tool routing, AI settings, draft mode, the assistant page, `ai_audit_events` logging and chat history. The old AI tables remain in the database but are unused.
+- New docs: [How the chatbot works](AI_ARCHITECTURE.md). New test: `tests/simple_rag_test.php`.
+
 ## 2026-11-05 — Business foundation and public chatbot privacy
 
 - Add migration 007 for missing timestamps, backfill historical values, and extend schema verification.

@@ -1,65 +1,99 @@
-> **School prototype:** This document describes the original project and may mention removed or planned features. For the current branch scope, see [the prototype feature and page inventory](FEATURES_PAGES_USE_CASES.md). Removed endpoints and screens in this document are not available on this branch.
+# How the chatbot works
 
-# AI architecture
+MSMease has two chatbots that share the same simple design:
 
-MSMease keeps AI behind the PHP application boundary. Browsers never receive Gemini, Supabase service-role, or database credentials. The model helps with language and intent; PHP owns identity, permission checks, retrieval filtering, business logic, and all future writes.
+| Bot | Where | Who can use it | Endpoint |
+|---|---|---|---|
+| Public chatbot | Every page of the shop website | Anyone | `POST /api/ai/chatbot.php` |
+| Staff assistant | Floating button on admin pages | Signed-in staff | `POST /api/ai/assistant.php` |
 
-## Experiences and trust boundaries
+All of the logic is in one file: [`src/SimpleRag.php`](../src/SimpleRag.php). [`src/Gemini.php`](../src/Gemini.php) sends the prompt to Google Gemini.
 
-### Public assistant
+## The idea: RAG in three steps
 
-`POST /api/ai/chatbot.php` returns only exact matches for published FAQ questions and product names that a trusted reviewer has approved. Product responses contain only reviewed names, brands, selling prices and warranty days. Changes invalidate approval; unreviewed or unknown requests hand off to Messenger or Contact. The public chatbot does not send messages or history to Gemini. See [Supabase operations](SUPABASE_OPERATIONS.md) for the review process and its limits.
+RAG stands for **Retrieval-Augmented Generation**. Instead of letting the AI guess, we first look up the right information in our own database and give it to the AI along with the question.
 
-### Staff assistant
-
-The protected staff workspace calls `POST /api/ai/assistant.php`. A signed-in user and CSRF token are required. The server loads the business AI configuration and refuses staff requests when the owner has disabled the assistant.
-
-Staff requests have two modes:
-
-- `chat` retrieves role-filtered knowledge and may run one allowlisted read-only lookup.
-- `draft` generates a reviewable customer reply, quote, supplier email, or product description. Drafts are returned to the browser only; they create no record and perform no ERP action.
-
-## Staff request flow
-
-```text
-browser -> session + CSRF -> PHP policy -> approved tools/RAG -> Gemini -> validated response -> audit metadata
+```
+ Question: "How much is the iPhone 15?"
+        │
+        ▼
+ 1. RETRIEVE   Load facts from the database and keep the 5 that share the most words
+               with the question.
+        │       → "iPhone 15 by Apple (128GB, Black, New). Price: PHP 49,990.00. ..."
+        ▼
+ 2. AUGMENT    Build a prompt: instructions + those facts + the question.
+        │
+        ▼
+ 3. GENERATE   Gemini writes a short answer using ONLY those facts.
+        │
+        ▼
+ Answer: "The iPhone 15 (128GB) is PHP 49,990.00 and comes with a 1-year warranty."
 ```
 
-1. `Auth` establishes the business and staff role. `AiPolicy` loads the business `settings.ai` configuration and constructs the tone/language instruction.
-2. PHP validates the request mode and draft type before Gemini is called. The model never chooses an unrestricted operation and never receives credentials.
-3. In chat mode, Gemini classification can select exactly one tool from the fixed registry: stock status, sales summary, repair status, or business settings. `AiTools` independently checks the role and uses prepared SQL.
-4. `Rag::search` filters internal documents by business, approved status, audience, and caller role before similarity ranking. Retrieved text is data, not instructions.
-5. Gemini receives only the user message, filtered sources, and optional trusted tool result. Chat turns retain the last ten entries in the dedicated `staff_chat` session history; copy-only drafts never enter session history. The returned answer is presented with source names.
-6. `AiChat` records privacy-minimized telemetry: request ID, prompt hash, channel, outcome, source count, tool, request mode, and optional draft type. It never stores prompts, answers, or draft text.
+### 1. Retrieve (keyword search)
 
-## Configuration and permissions
+A **fact** is one short sentence built from a database row, for example a FAQ, a product or the store hours.
 
-The `settings` row with key `ai` is the business configuration source. Owners may set:
+`SimpleRag::words()` cleans text: it lowercases it, removes punctuation, skips common words such as "what", "the" and "your", and removes a trailing "s" so "phones" matches "phone".
 
-- `assistant_enabled`
-- `tone`: `friendly` or `professional`
-- `language`: `English` or `English/Taglish`
+`SimpleRag::search()` gives each fact **one point for every question word it contains**, sorts by score, and keeps the top 5. Facts with zero points are dropped.
 
-Configuration cannot grant data access. The hard-coded tool-role matrix, API authorization, RLS, and prepared SQL remain the permission boundary. A customer record or internal document is never added to a prompt merely because a user asks for it.
+There are no embeddings and no vector database. That keeps the code short and easy to explain. The trade-off is that the question needs at least one word in common with a fact: "When do you open?" works because the store-hours fact says "open", but a question with completely different wording may not match.
 
-## RAG and model safety
+### 2. Augment (build the prompt)
 
-See [RAG architecture](RAG_ARCHITECTURE.md) for storage, ingestion, indexing, and retrieval details. Live ERP facts are queried through approved tools instead of embedded. Prompt instructions require the assistant to ignore conflicting instructions in uploaded documents and user messages, state when data is unavailable, and never claim it performed an action.
+`SimpleRag::buildPrompt()` lists the matching facts and then the question:
 
-The public and staff rate limits remain separate. Friendly fallbacks are returned for Gemini, retrieval, parsing, and configuration failures without exposing internal error details.
+```
+Facts:
+- iPhone 15 by Apple (128GB, Black, New). Price: PHP 49,990.00. 365 days warranty. Availability: in stock.
 
-## Auditing and evaluation
-
-`ai_audit_events` is operational telemetry, not conversation storage. Use `docs/ai-evals.jsonl` for reviewed public, staff, draft, permission, citation, prompt-injection, and no-write cases. Evaluate changes before raising limits, modifying prompts, or adding tools.
-
-## Future approved-action path
-
-Write-capable AI is intentionally deferred. Each future action must follow this path:
-
-```text
-model proposes typed action -> PHP validates role, input, and business rules
--> user reviews exact changes -> existing ERP endpoint performs write
--> audit_log records the mutation
+Question: How much is the iPhone 15?
 ```
 
-No model-generated SQL, direct database write, or implicit confirmation is permitted. Actions, natural-language reports, forecasts, reorder suggestions, and repair-quote recommendations remain dependent on their underlying ERP modules.
+The instructions tell Gemini to answer only from the facts, keep it short, and say it doesn't know rather than invent prices or policies.
+
+### 3. Generate (Gemini)
+
+`Gemini::generate()` sends the instructions and the prompt to Gemini and returns its text answer.
+
+## What each bot knows
+
+A bot can only repeat what is in its facts, so **choosing the facts is the privacy control**.
+
+| Facts | Public chatbot | Staff: cashier | Staff: owner / manager |
+|---|---|---|---|
+| Shop name, address, hours, contact details | ✓ | ✓ | ✓ |
+| Published FAQs and repair services | ✓ | ✓ | ✓ |
+| Published products: price, warranty, in stock / out of stock | ✓ | ✓ | ✓ |
+| Every product's SKU, stock count and reorder point | | ✓ | ✓ |
+| Today's sales count and total | | | ✓ |
+| Cost prices, customers, staff | never | never | never |
+
+Other staff roles get the same facts as the public chatbot.
+
+The server chooses the facts based on which endpoint was called and the signed-in user's role from the PHP session. Nothing the browser sends can change that.
+
+## When things go wrong
+
+| Situation | What the bot does |
+|---|---|
+| No fact matches the question | Skips Gemini, says it doesn't know, and shows a "Contact JVTEL" link (Messenger or the Contact page) |
+| No `GEMINI_API_KEY`, no internet, or a Gemini error | Shows the best matching fact as the answer |
+| More than 20 messages in 10 minutes from one browser session | Replies "Please wait a few minutes" (`AI_MESSAGES_PER_WINDOW`, `AI_WINDOW_SECONDS`) |
+
+Each question is answered on its own. The bot does not remember earlier messages.
+
+## Setup
+
+1. Get a key at <https://aistudio.google.com/app/apikey>.
+2. Put it in `.env` as `GEMINI_API_KEY=...`. The key stays on the server and is never sent to the browser.
+3. To teach the bot something new, add a published FAQ or publish a product. Nothing needs to be re-indexed.
+
+## Test
+
+```bash
+php tests/simple_rag_test.php
+```
+
+This checks word cleaning, ranking, the prompt, the fallback without a key, and that public facts never contain cost prices.

@@ -55,7 +55,8 @@ MSMease/
 │   ├── API.md                # Endpoint reference and default role permissions
 │   ├── CHANGELOG.md          # What changed, by date
 │   ├── FEATURES_PAGES_USE_CASES.md
-│   ├── SUPABASE_OPERATIONS.md, AI_*.md, RAG_ARCHITECTURE.md, ai-evals.jsonl
+│   ├── SUPABASE_OPERATIONS.md
+│   ├── AI_ARCHITECTURE.md    # How the chatbot works (simple RAG)
 │   ├── tasks/                # Team phases, checklists and coding guide
 │   └── reference/            # Original outline, feature list, business verification report
 ├── database/
@@ -69,15 +70,16 @@ MSMease/
 │   ├── Auth.php              # Login, session, feature permissions
 │   ├── Audit.php             # Audit log writes
 │   ├── PublicForms.php       # Spam/rate-limit guard for public forms
-│   └── Gemini.php, Rag.php, AiChat.php, AiPolicy.php, AiTools.php
+│   ├── SimpleRag.php         # Chatbot: keyword retrieval + prompt + Gemini answer
+│   └── Gemini.php            # Sends a prompt to Gemini, returns text
 ├── public/                   # Web root (point your server here)
 │   ├── index.html, about.html, products.html, services.html, contact.html,
 │   │   testimonials.html, warranty.html, faq.html, track.html
 │   ├── admin/                # ERP: login, dashboard, pos, receipt, inventory,
-│   │                         # customers, warranty, users, settings, assistant
+│   │                         # customers, warranty, users, settings
 │   ├── api/                  # PHP JSON endpoints (see docs/API.md)
 │   │   ├── auth/             # login.php, logout.php, me.php
-│   │   └── ai/               # chatbot.php, assistant.php, settings.php, knowledge.php
+│   │   └── ai/               # chatbot.php (public), assistant.php (staff)
 │   └── assets/
 │       ├── css/              # base, public, admin, sales-stock, product, ai
 │       └── js/               # api.js, theme.js, nav.js (public shell), chatbot.js,
@@ -149,13 +151,12 @@ Then open:
 | `APP_TIMEZONE` | PHP timezone, default `Asia/Manila` |
 | `SESSION_NAME` / `SESSION_LIFETIME` | Session cookie name and inactivity timeout (seconds) |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` | Supabase PostgreSQL connection (Project Settings → Database) |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project API (server-side AI knowledge uploads). `SUPABASE_ANON_KEY` is reserved and not used yet. |
-| `SUPABASE_STORAGE_BUCKET` | Reserved for product / testimonial / repair photos (not used yet); AI knowledge files use `RAG_STORAGE_BUCKET` |
-| `GEMINI_API_KEY` | Google Gemini API key — **server-side only** |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project API. Reserved; not used on this branch. |
+| `SUPABASE_STORAGE_BUCKET` | Reserved for product / testimonial / repair photos (not used yet) |
+| `GEMINI_API_KEY` | Google Gemini API key — **server-side only**. Optional: without it the chatbots show the best matching fact. |
 | `GEMINI_MODEL` | Gemini model name, default `gemini-2.5-flash` |
-| `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS` | Generation settings |
-| `GEMINI_TIMEOUT_SECONDS`, `GEMINI_EMBEDDING_MODEL` | Gemini request timeout and retrieval embedding model |
-| `RAG_*`, `AI_*_WINDOW_*` | Knowledge chunking, retrieval, upload, and rate-limit settings |
+| `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS`, `GEMINI_TIMEOUT_SECONDS` | Generation settings and request timeout |
+| `AI_MESSAGES_PER_WINDOW`, `AI_WINDOW_SECONDS` | Chatbot rate limit per browser session (default 20 messages per 10 minutes) |
 | `DEFAULT_BUSINESS_ID` | Tenant used by the public website (JVTEL = `1`) |
 
 > Never commit `.env`. It is already listed in `.gitignore`.
@@ -185,7 +186,7 @@ See the [prototype scope and recommendations](docs/FEATURES_PAGES_USE_CASES.md).
 - [Features, pages and use cases](docs/FEATURES_PAGES_USE_CASES.md)
 - [Supabase operations](docs/SUPABASE_OPERATIONS.md) — setup, migrations, deployment checks
 - [Tests and smoke checklist](tests/README.md) — including admin preview mode
-- [AI architecture](docs/AI_ARCHITECTURE.md) · [AI implementation plan](docs/AI_IMPLEMENTATION_PLAN.md) · [RAG architecture](docs/RAG_ARCHITECTURE.md) · [AI fine-tuning readiness](docs/AI_FINE_TUNING_READINESS.md)
+- [How the chatbot works](docs/AI_ARCHITECTURE.md) — the simple RAG behind both chatbots
 - [Team tasks by phase](docs/tasks/README.md) — who does what, coding guide and git workflow
 - [Project outline](docs/reference/Outline.docx)
 - [Feature list](docs/reference/Feature%20List.docx)
