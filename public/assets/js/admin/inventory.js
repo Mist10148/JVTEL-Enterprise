@@ -42,6 +42,8 @@ const COLUMN_COUNT = 8 + (CAN_SEE_COST ? 1 : 0);
 
 let products = [];
 let stockProductId = null;
+let savingProduct = false;
+let adjustingStock = false;
 
 // Accept variants returned as either JSON text or an already parsed object.
 function parseVariant(variant) {
@@ -278,6 +280,7 @@ async function loadMovements(productId) {
 }
 
 function openStockTools(product, allowAdjust) {
+  if (adjustingStock) return;
   // Remember which product subsequent stock adjustments should affect.
   stockProductId = product.id;
   document.querySelector('#stock-tools-title').textContent = product.name + ' · ' + product.stock_qty + ' on hand';
@@ -292,6 +295,7 @@ function openStockTools(product, allowAdjust) {
 form.addEventListener('submit', async function (event) {
   event.preventDefault();
 
+  if (savingProduct || !CAN_EDIT) return;
   const data = Object.fromEntries(new FormData(form));
   const id = data.id;
   delete data.id;
@@ -306,6 +310,10 @@ form.addEventListener('submit', async function (event) {
   data.is_published = form.elements.is_published.checked;
   data.track_stock = form.elements.track_stock.checked;
 
+  const saveButton = form.querySelector('button[type=submit]');
+  savingProduct = true;
+  saveButton.disabled = true;
+
   try {
     if (id) {
       await apiPut('inventory.php', { id, ...data });
@@ -318,18 +326,33 @@ form.addEventListener('submit', async function (event) {
     await loadProducts();
   } catch (error) {
     showMessage(formMessage, error.message, true);
+  } finally {
+    savingProduct = false;
+    saveButton.disabled = false;
   }
 });
 
 adjustForm.addEventListener('submit', async function (event) {
   event.preventDefault();
+  if (adjustingStock || !CAN_EDIT || !stockProductId) return;
+  const change = Number(document.querySelector('#adjust-change').value);
+  const note = document.querySelector('#adjust-note').value.trim();
+
+  if (!Number.isSafeInteger(change) || change === 0 || !note) {
+    showMessage(adjustMessage, 'Enter a non-zero whole-number change and a reason.', true);
+    return;
+  }
+
+  const saveButton = adjustForm.querySelector('button[type=submit]');
+  adjustingStock = true;
+  saveButton.disabled = true;
 
   try {
     const result = await apiPost('inventory.php', {
       action: 'adjust_stock',
       id: stockProductId,
-      quantity_change: Number(document.querySelector('#adjust-change').value),
-      note: document.querySelector('#adjust-note').value.trim(),
+      quantity_change: change,
+      note,
     });
 
     adjustForm.reset();
@@ -340,6 +363,9 @@ adjustForm.addEventListener('submit', async function (event) {
     await loadMovements(stockProductId);
   } catch (error) {
     showMessage(adjustMessage, error.message, true);
+  } finally {
+    adjustingStock = false;
+    saveButton.disabled = false;
   }
 });
 

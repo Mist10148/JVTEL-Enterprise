@@ -29,6 +29,12 @@ function listProducts($db, $businessId)
         Response::error('Price filters must be numbers');
     }
 
+    if (($minPrice !== '' && (!is_finite((float) $minPrice) || (float) $minPrice < 0))
+        || ($maxPrice !== '' && (!is_finite((float) $maxPrice) || (float) $maxPrice < 0))
+        || ($minPrice !== '' && $maxPrice !== '' && (float) $minPrice > (float) $maxPrice)) {
+        Response::error('Enter a nonnegative price range with the minimum at or below the maximum');
+    }
+
     if ($categoryId !== '' && !filter_var($categoryId, FILTER_VALIDATE_INT)) {
         Response::error('Unknown category');
     }

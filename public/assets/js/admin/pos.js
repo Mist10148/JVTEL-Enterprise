@@ -25,6 +25,8 @@ const addPaymentButton = document.querySelector('#add-payment');
 const cart = new Map();
 const paymentLines = [{ method: 'cash', amount: '', reference: '' }];
 let isSubmitting = false;
+let catalogReady = false;
+let catalogRequest = 0;
 let taxSettings = { tax_enabled: false, tax_rate: 0 };
 
 // Only gadgets have their stock counted; other products have no quantity limit.
@@ -103,6 +105,9 @@ function renderCatalog(products) {
 }
 
 async function loadProducts() {
+  const request = ++catalogRequest;
+  catalogReady = false;
+  renderBalance();
   const query = new URLSearchParams();
   if (searchInput.value.trim() !== '') {
     query.set('q', searchInput.value.trim());
@@ -112,10 +117,12 @@ async function loadProducts() {
 
   try {
     const data = await apiGet('sales.php?' + query);
+    if (request !== catalogRequest) return;
+    catalogReady = true;
 
     // Use the business's checkout settings when displaying estimated tax.
     taxSettings = data.checkout || taxSettings;
-    if (Array.isArray(data.payment_methods) && data.payment_methods.length > 0) {
+    if (Array.isArray(data.payment_methods)) {
       PAYMENT_METHODS = data.payment_methods;
       paymentLines.forEach(function (line) {
         if (!PAYMENT_METHODS.includes(line.method)) line.method = PAYMENT_METHODS[0];
@@ -125,6 +132,9 @@ async function loadProducts() {
     showStatus(productMessage, data.products.length + (data.products.length === 1 ? ' available product.' : ' available products.'));
     renderSale();
   } catch (error) {
+    if (request !== catalogRequest) return;
+    catalogReady = false;
+    renderBalance();
     // Clear old catalog results so a failed request does not leave stale availability visible.
     catalogRows.replaceChildren();
     showMessage(productMessage, 'Could not load products. ' + error.message, true);
@@ -199,6 +209,7 @@ function createPaymentRow(line, index) {
   methodSelect.value = line.method;
   methodSelect.addEventListener('change', function () {
     line.method = methodSelect.value;
+    renderBalance();
   });
 
   const amountInput = document.createElement('input');
@@ -241,7 +252,7 @@ function createPaymentRow(line, index) {
 
 function renderPayments() {
   paymentRows.replaceChildren(...paymentLines.map(createPaymentRow));
-  addPaymentButton.disabled = paymentLines.length >= MAX_PAYMENTS;
+  addPaymentButton.disabled = PAYMENT_METHODS.length === 0 || paymentLines.length >= MAX_PAYMENTS;
 }
 
 function remainingCentavos() {
@@ -252,12 +263,17 @@ function remainingCentavos() {
 function renderBalance() {
   const totals = calculateTotals();
   const remaining = remainingCentavos();
-  const discountIsValid = totals.discount >= 0 && totals.discount <= totals.subtotal;
+  const discountIsValid = discountInput.validity.valid && /^\d{1,9}(\.\d{1,2})?$/.test(discountInput.value || '0')
+    && totals.discount >= 0 && totals.discount <= totals.subtotal;
   const paymentsAreValid = paymentLines.every(function (line) {
-    return /^\d{1,9}(\.\d{1,2})?$/.test(line.amount) && toCentavos(line.amount) > 0;
+    return PAYMENT_METHODS.includes(line.method) && /^\d{1,9}(\.\d{1,2})?$/.test(line.amount) && toCentavos(line.amount) > 0;
   });
 
-  if (totals.total <= 0) {
+  if (PAYMENT_METHODS.length === 0) {
+    showMessage(balanceMessage, 'No payment methods are enabled. Ask the owner to enable one.', true);
+  } else if (!discountIsValid) {
+    showMessage(balanceMessage, 'Enter a discount from zero to the subtotal with at most two decimal places.', true);
+  } else if (totals.total <= 0) {
     showStatus(balanceMessage, '');
   } else if (remaining > 0) {
     showStatus(balanceMessage, 'Still to pay: ' + formatCentavos(remaining));
@@ -270,7 +286,7 @@ function renderBalance() {
   }
 
   // Enable checkout only when the cart, discount, and payment balance pass these checks.
-  completeButton.disabled = isSubmitting || cart.size === 0 || !discountIsValid
+  completeButton.disabled = isSubmitting || !catalogReady || cart.size === 0 || !discountIsValid
     || totals.total <= 0 || remaining !== 0 || !paymentsAreValid;
 }
 

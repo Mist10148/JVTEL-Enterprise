@@ -33,6 +33,12 @@ function createProductImage(product) {
 
   // Defer off-screen images to reduce initial loading work.
   image.loading = 'lazy';
+  image.addEventListener('error', function () {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'product-image-placeholder';
+    placeholder.textContent = 'Photo unavailable';
+    image.replaceWith(placeholder);
+  }, { once: true });
   return image;
 }
 
@@ -102,6 +108,16 @@ async function loadProducts() {
   message.className = 'text-muted';
 
   try {
+    const minimum = minPriceInput.value;
+    const maximum = maxPriceInput.value;
+    if (!minPriceInput.validity.valid || !maxPriceInput.validity.valid
+        || (minimum !== '' && maximum !== '' && Number(minimum) > Number(maximum))) {
+      productList.replaceChildren();
+      message.textContent = 'Enter a valid price range with the minimum at or below the maximum.';
+      message.className = 'text-danger';
+      return;
+    }
+
     const products = await apiGet('products.php?' + readFilters());
 
     // A newer search already started, so this answer is out of date.
