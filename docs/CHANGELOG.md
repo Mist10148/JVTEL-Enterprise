@@ -2,6 +2,12 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-14 — Admin screen review and public contact link
+
+- Review the Dashboard, Business settings and read-only Staff directory in local sample-data preview without a database; confirm the displayed data, fields, owner-only navigation, and staff read-only scope.
+- Mark the Dashboard, Settings and Staff directory screen checklist items complete after review.
+- Add a Contact us link to the public website footer. The Contact page and footer Visit us details already read customer-facing phone, email, address and hours from the business profile through `site.php`.
+
 ## 2026-11-14 — Prototype admin scope and navigation
 
 - Keep the Staff page as an owner-only, read-only directory showing staff identity, role, account status and sign-in details. Defer account creation, editing, deactivation, role changes and password resets.

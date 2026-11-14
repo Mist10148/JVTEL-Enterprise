@@ -155,13 +155,12 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] Build dashboard data for today's sales, transaction count, and low/out-of-stock items.
 - [x] Build basic business settings (name, tagline, contact details, address, hours) and checkout tax.
 - [x] Validate settings input and prevent non-owners from changing business-level settings.
-- [ ] Build an owner-only, read-only staff directory showing staff identity, assigned role, account status, and last sign-in. Defer account creation, editing, deactivation, role changes, and password resets.
+- [x] Build an owner-only, read-only staff directory showing staff identity, assigned role, account status, and last sign-in. Defer account creation, editing, deactivation, role changes, and password resets.
 
 ### Feature-to-screen map
 
 | Feature or module | Where it appears | Screen status |
 |---|---|---|
-| Staff authentication | Login | Existing |
 | Role-aware navigation | Admin navigation | Existing |
 | Daily business summary | Dashboard | Existing |
 | Business and checkout settings | Settings | Existing |
@@ -172,6 +171,6 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 - [x] **Login:** email/password validation, wrong-credential message, loading state, and redirect after success.
 - [x] **Admin navigation:** shows only allowed modules and has logout action.
-- [ ] **Dashboard:** summary cards/widgets, no-data state, error state, and readable mobile layout.
-- [ ] **Settings:** grouped fields, save confirmation, validation feedback, and owner-only controls.
-- [ ] **Staff directory:** owner-only read-only list of staff name, email, role, status, and last sign-in; no account-changing controls.
+- [x] **Dashboard:** summary cards/widgets, no-data state, error state, and readable mobile layout.
+- [x] **Settings:** grouped fields, save confirmation, validation feedback, and owner-only controls.
+- [x] **Staff directory:** owner-only read-only list of staff name, email, role, status, and last sign-in; no account-changing controls.

@@ -14,6 +14,7 @@ const LINKS = [
 const FOOTER_LINKS = [
   ['About us', 'about.html'],
   ['Testimonials', 'testimonials.html'],
+  ['Contact us', 'contact.html'],
   ['Staff sign in', 'admin/login.html'],
 ];
 
