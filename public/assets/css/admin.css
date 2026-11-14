@@ -1,42 +1,9 @@
-/* ==========================================================================
-   JVTEL ADMIN STYLES
-   Loaded after base.css on every page in /admin. Follows the public website
-   design: Poppins headings, Inter body text, JVTEL blue with green accents,
-   soft blue backgrounds, rounded white cards and a navy shell.
+/* JVTEL ADMIN STYLES */
 
-   Sections
-     1.  FONTS
-     2.  DESIGN TOKENS (light + dark)
-     3.  BASE ELEMENTS
-     4.  PAGE LAYOUT
-     5.  PAGE HEADER BANNER
-     6.  SIDEBAR / NAVIGATION (admin shell)
-     7.  CARDS
-     8.  BUTTONS
-     9.  FORMS
-     10. TABLES
-     11. BADGES & STATUS PILLS
-     12. MESSAGES & NOTICES
-     13. DASHBOARD & STAT CARDS
-     14. LOGIN
-     15. CUSTOMER PICKER
-     16. CUSTOMERS & WARRANTY
-     17. POINT OF SALE
-     18. AI ASSISTANT
-     19. RESPONSIVE
-     20. PRINT
-   ========================================================================== */
-
-/* ==========================================================================
-   1. FONTS
-   ========================================================================== */
+/* FONTS */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap");
 
-/* ==========================================================================
-   2. DESIGN TOKENS
-   The --color-* names come from base.css and are re-valued here so every
-   admin stylesheet (admin, sales-stock, ai) picks up the JVTEL palette.
-   ========================================================================== */
+/* DESIGN TOKENS */
 :root {
   /* Palette */
   --color-bg: #f5f8fc;
@@ -84,8 +51,7 @@
   --admin-control-height: 42px;
 }
 
-/* Dark palette. Listed twice on purpose: once for pages that follow the
-   system setting (login) and once for the theme toggle (theme.js). */
+/* Dark palette. Listed twice on purpose: once for pages that follow the system setting (login) and once for the theme toggle (theme.js). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-bg: #0a1424;
@@ -140,9 +106,7 @@
   --admin-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
 }
 
-/* ==========================================================================
-   3. BASE ELEMENTS
-   ========================================================================== */
+/* BASE ELEMENTS */
 body {
   min-height: 100vh;
   font-size: 0.9375rem;
@@ -185,15 +149,12 @@ a:hover {
   outline-color: var(--admin-link);
 }
 
-/* The hidden attribute must win over component display rules (.btn, .card,
-   .admin-stack), otherwise elements the scripts hide stay on screen. */
+/* The hidden attribute must win over component display rules (.btn, .card, .admin-stack), otherwise elements the scripts hide stay on screen. */
 [hidden] {
   display: none !important;
 }
 
-/* ==========================================================================
-   4. PAGE LAYOUT
-   ========================================================================== */
+/* PAGE LAYOUT */
 .admin-page {
   width: min(100% - 48px, var(--admin-content-width));
   margin: 0 auto;
@@ -256,10 +217,7 @@ a:hover {
   align-items: start;
 }
 
-/* ==========================================================================
-   5. PAGE HEADER BANNER
-   The blue gradient title block used at the top of every public inner page.
-   ========================================================================== */
+/* PAGE HEADER BANNER - The blue gradient title block used at the top of every public inner page. */
 .admin-page > .admin-header {
   position: relative;
   overflow: hidden;
@@ -332,11 +290,9 @@ a:hover {
   margin-top: 14px;
 }
 
-/* ==========================================================================
-   6. SIDEBAR / NAVIGATION
-   Markup is built by assets/js/admin/shell.js. Desktop: fixed navy sidebar.
-   Tablet and phone: sticky top bar with a Menu toggle (see RESPONSIVE).
-   ========================================================================== */
+/* SIDEBAR or NAVIGATION */
+/* Markup is built by assets/js/admin/shell.js. Desktop: fixed navy sidebar.
+Tablet and phone: sticky top bar with a Menu toggle (see RESPONSIVE). */
 .admin-shell {
   z-index: 30;
   color: #ffffff;
@@ -362,8 +318,7 @@ a:hover {
   color: #ffffff;
 }
 
-/* JVTEL logo: an <img class="admin-logo"> in the HTML, shown on a white
-   rounded tile so it stays clear on dark surfaces. */
+/* JVTEL logo - an <img class="admin-logo"> in the HTML, shown on a white rounded tile so it stays clear on dark surfaces. */
 .admin-logo {
   flex: none;
   width: 44px;
@@ -531,9 +486,7 @@ a:hover {
   }
 }
 
-/* ==========================================================================
-   7. CARDS
-   ========================================================================== */
+/* CARDS */
 .card {
   padding: var(--admin-card-padding);
   border: 1px solid var(--color-border);
@@ -561,11 +514,8 @@ a:hover {
   margin-bottom: 0;
 }
 
-/* ==========================================================================
-   8. BUTTONS
-   Default .btn is the outlined "View Repair Services" button; .btn-primary is
-   the filled "Browse Products" button.
-   ========================================================================== */
+/* BUTTONS */
+/* Default .btn is the outlined "View Repair Services" button; .btn-primary is the filled "Browse Products" button. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -632,10 +582,7 @@ a:hover {
   color: var(--admin-link-hover);
 }
 
-/* ==========================================================================
-   9. FORMS
-   One control style for every input, select and textarea in the admin.
-   ========================================================================== */
+/* FORMS - one control style for every input, select and textarea in the admin.*/
 label {
   margin-bottom: 6px;
   font-size: 0.875rem;
@@ -747,9 +694,7 @@ label:has(> input[type="radio"]) {
   min-width: min(100%, 200px);
 }
 
-/* ==========================================================================
-   10. TABLES
-   ========================================================================== */
+/* TABLES */
 .admin-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--color-border);
@@ -821,9 +766,7 @@ label:has(> input[type="radio"]) {
   text-align: center;
 }
 
-/* ==========================================================================
-   11. BADGES & STATUS PILLS
-   ========================================================================== */
+/* BADGES & STATUS PILLS */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -851,9 +794,7 @@ label:has(> input[type="radio"]) {
   background: color-mix(in srgb, var(--color-danger) 13%, transparent);
 }
 
-/* ==========================================================================
-   12. MESSAGES & NOTICES
-   ========================================================================== */
+/* MESSAGES & NOTICES */
 .admin-message {
   min-height: 1.4em;
   margin: 0;
@@ -928,9 +869,7 @@ label:has(> input[type="radio"]) {
   background: color-mix(in srgb, var(--color-warning) 18%, transparent);
 }
 
-/* ==========================================================================
-   13. DASHBOARD & STAT CARDS
-   ========================================================================== */
+/* DASHBOARD & STAT CARDS */
 .accounting-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -965,9 +904,7 @@ label:has(> input[type="radio"]) {
   font-size: 0.8125rem;
 }
 
-/* ==========================================================================
-   14. LOGIN
-   ========================================================================== */
+/* LOGIN */
 .login-shell {
   display: grid;
   min-height: 100vh;
@@ -1042,9 +979,7 @@ label:has(> input[type="radio"]) {
   text-transform: uppercase;
 }
 
-/* ==========================================================================
-   15. CUSTOMER PICKER (assets/js/admin/customer-picker.js)
-   ========================================================================== */
+/* CUSTOMER PICKER (assets/js/admin/customer-picker.js) */
 .customer-picker {
   position: relative;
 }
@@ -1104,9 +1039,7 @@ label:has(> input[type="radio"]) {
   padding: 8px;
 }
 
-/* ==========================================================================
-   16. CUSTOMERS & WARRANTY
-   ========================================================================== */
+/* CUSTOMERS & WARRANTY */
 .history-list {
   display: grid;
   gap: 6px;
@@ -1130,10 +1063,8 @@ label:has(> input[type="radio"]) {
   gap: 6px;
 }
 
-/* ==========================================================================
-   17. POINT OF SALE
-   Layout lives in sales-stock.css; these keep it in step with the admin look.
-   ========================================================================== */
+/* POINT OF SALE */
+/* Layout lives in sales-stock.css; these keep it in step with the admin look. */
 .admin-page .pos-layout > .card,
 .split-layout > .card {
   padding: var(--admin-card-padding);
@@ -1144,11 +1075,8 @@ label:has(> input[type="radio"]) {
   font-family: var(--font-heading);
 }
 
-/* ==========================================================================
-   18. AI ASSISTANT
-   Widget structure comes from ai.css (shared with the public chatbot);
-   these rules are scoped so only the staff widget changes.
-   ========================================================================== */
+/* AI ASSISTANT */
+/* Widget structure comes from ai.css (shared with the public chatbot); these rules are scoped so only the staff widget changes. */
 .staff-ai-widget .ai-launcher {
   min-height: 48px;
   padding: 12px 24px;
@@ -1193,11 +1121,9 @@ label:has(> input[type="radio"]) {
   border-radius: 12px;
 }
 
-/* ==========================================================================
-   19. RESPONSIVE
-   ========================================================================== */
-
+/* RESPONSIVE */
 /* Tablet and phone: the sidebar becomes a sticky top bar with a Menu toggle. */
+
 @media (max-width: 1024px) {
   .admin-shell {
     position: sticky;
@@ -1307,9 +1233,7 @@ label:has(> input[type="radio"]) {
   }
 }
 
-/* ==========================================================================
-   20. PRINT
-   ========================================================================== */
+/* PRINT */
 @media print {
   .admin-shell,
   .staff-ai-widget,
