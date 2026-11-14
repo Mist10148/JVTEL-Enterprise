@@ -1,6 +1,6 @@
 # School Prototype Checklist
 
-**Goal:** a working public website for JVTEL Enterprise and a small sales and inventory system: catalog, inventory, POS, receipts, dashboard, customers, warranty, staff accounts, settings, light/dark mode, and two simple chatbots.
+**Goal:** a working public website for JVTEL Enterprise and a small sales and inventory system: catalog, inventory, POS, receipts, dashboard, customers, warranty, a read-only staff directory, settings, light/dark mode, and two simple chatbots. Staff account creation and access management are deferred to a future implementation.
 
 Use this document as a checklist. Tick an item only after it works with real or safe sample data. Every protected action must be checked in the API as well as hidden in the screen.
 
@@ -144,9 +144,9 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] **POS:** product search, cart, totals, discount, payment controls, validation, and completion state.
 - [x] **Receipt:** receipt number, sold items, payment details, total, print action, and return to POS.
 
-## Czarina — Full-stack Dev 3 — Admin core and staff accounts
+## Czarina — Full-stack Dev 3 — Admin core and staff directory
 
-**Progress (commits `61a5c7d`, `a6bddca`, 2026-11-05 fix pass):** Built login, dashboard, settings, staff accounts, and the shared admin shell with role-filtered navigation and sign-out. Boolean saves (users, checkout settings) were fixed, the dashboard is limited to owner/manager/bookkeeper, and preview mode is limited to localhost. User activation and password reset were verified live.
+**Progress (commits `61a5c7d`, `a6bddca`, 2026-11-05 fix pass):** Built login, dashboard, settings, and the shared admin shell with role-filtered navigation and sign-out. Boolean saves and preview-mode restrictions were fixed, and the dashboard is limited to its permitted roles. The Staff page is a read-only directory; creating accounts or changing staff access is deferred.
 
 ### Module and feature checklist
 
@@ -155,7 +155,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] Build dashboard data for today's sales, transaction count, and low/out-of-stock items.
 - [x] Build basic business settings (name, tagline, contact details, address, hours) and checkout tax.
 - [x] Validate settings input and prevent non-owners from changing business-level settings.
-- [x] Build staff user management, activation/deactivation, and owner-led password reset.
+- [ ] Build an owner-only, read-only staff directory showing staff identity, assigned role, account status, and last sign-in. Defer account creation, editing, deactivation, role changes, and password resets.
 
 ### Feature-to-screen map
 
@@ -165,7 +165,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 | Role-aware navigation | Admin navigation | Existing |
 | Daily business summary | Dashboard | Existing |
 | Business and checkout settings | Settings | Existing |
-| Staff access management | Staff (Users) | Existing |
+| Read-only staff directory | Staff directory | Existing |
+| Staff authentication | Login | Existing |
 
 ### Screen checklist
 
@@ -173,4 +174,4 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] **Admin navigation:** shows only allowed modules and has logout action.
 - [ ] **Dashboard:** summary cards/widgets, no-data state, error state, and readable mobile layout.
 - [ ] **Settings:** grouped fields, save confirmation, validation feedback, and owner-only controls.
-- [ ] **Users:** staff list, create/edit/deactivate controls, role picker, reset-password confirmation, owner-only access.
+- [ ] **Staff directory:** owner-only read-only list of staff name, email, role, status, and last sign-in; no account-changing controls.

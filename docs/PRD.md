@@ -36,7 +36,7 @@
 MSMease is a small business system for micro, small and medium enterprises (MSMEs). It has **two parts on one shared database**:
 
 1. **Public website** for customers — product catalog, services, warranty checker, testimonials, FAQ and an AI chatbot.
-2. **Staff system** — POS, receipts, inventory, customers, warranty claims, dashboard, staff accounts, settings and an AI assistant.
+2. **Staff system** — sign-in, POS, receipts, inventory, customers, warranty claims, dashboard, a read-only staff directory, settings and an AI assistant. Staff account creation and access changes are deferred to a future implementation.
 
 A product added in the inventory appears on the public website automatically, so nothing is entered twice. Every table has a `business_id`, so the same app could serve other MSMEs after the JVTEL pilot.
 
@@ -71,7 +71,7 @@ A product added in the inventory appears on the public website automatically, so
 | Role | Who | Main needs | Access |
 |------|-----|-----------|--------|
 | **Visitor** | Public customers | Browse products/services, check warranty, ask questions | Public website only |
-| **Owner** | Business owner | Full overview, settings, staff accounts | Everything |
+| **Owner** | Business owner | Full overview, settings and staff directory | Everything |
 | **Manager** | Store supervisor | Run daily operations | Dashboard, sales, inventory, customers, warranty |
 | **Cashier** | Front-desk staff | POS checkout, receipts, customer lookup | Sales, customers, stock view (no cost), warranty view |
 | **Technician** | Repair staff | Parts stock, customer lookup, warranty claims | Parts inventory, customers (view), warranty |
@@ -82,7 +82,7 @@ A product added in the inventory appears on the public website automatically, so
 | Area | Included |
 |------|----------|
 | Public website | Home, About, Products, Services, Contact, Testimonials, Warranty, FAQ, search and filters, light/dark mode, public chatbot |
-| Staff system | Login, Dashboard, POS, Receipt, Inventory, Customers, Warranty, Staff, Settings, staff assistant |
+| Staff system | Login, Dashboard, POS, Receipt, Inventory, Customers, Warranty, Staff directory, Settings, staff assistant |
 
 > Priority: **H** = High, **M** = Medium, **L** = Low.
 
@@ -145,8 +145,8 @@ A product added in the inventory appears on the public website automatically, so
 |----|-------------|----------|
 | US-01 | Secure login per staff member (PHP session, `password_hash`) | H |
 | US-02 | Role-based access: Owner, Manager, Cashier, Technician, Bookkeeper | H |
-| US-03 | Important actions (price changes, stock adjustments, sales, staff changes) are recorded in the `audit_log` table | H |
-| US-04 | Password reset (owner resets staff passwords) | H |
+| US-03 | Important actions (price changes, stock adjustments, sales, customer and warranty changes) are recorded in the `audit_log` table | H |
+| US-04 | Owner can view a read-only staff directory with role, account status and sign-in details. Account creation, access changes, deactivation and password reset are deferred to a future implementation. | M |
 | US-05 | Auto sign-out after inactivity | L |
 
 ### 6.7 Settings
@@ -238,7 +238,7 @@ All tables carry `business_id` (multi-tenant) plus `created_at` / `updated_at`. 
 | Table | Purpose | Key columns |
 |-------|---------|-------------|
 | `businesses` | Tenant / shop profile | name, tagline, address, phone, email, messenger_url, hours, vat_registered |
-| `users` | Staff accounts | name, email, password_hash, role, is_active, last_login_at |
+| `users` | Staff sign-in identities and directory records | name, email, password_hash, role, is_active, last_login_at |
 | `categories` | Product / service categories | name, type (product, part, service) |
 | `products` | Catalog items and parts | sku, barcode, name, brand, category_id, variant, cost_price, selling_price, stock_qty, reorder_point, track_stock, is_published, warranty_days, image_url |
 | `stock_movements` | Every stock change | product_id, qty_change, reason, reference_id, user_id |
@@ -270,7 +270,8 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 | `sales.php` | GET, POST | Owner, Manager, Cashier | POS product list, checkout, receipts |
 | `customers.php` | GET, POST, PUT | Owner, Manager, Cashier, Technician (view) | Customer profiles and history |
 | `dashboard.php` | GET | Owner, Manager, Bookkeeper | Today's sales and low stock |
-| `users.php`, `settings.php` | various | Owner | Staff accounts, business settings |
+| `users.php` | GET | Owner | Read-only staff directory |
+| `settings.php` | GET, PUT | Owner | Business settings |
 | `ai/chatbot.php` | POST | Public | Public chatbot |
 | `ai/assistant.php` | POST | Signed in | Staff assistant |
 
@@ -279,13 +280,13 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 - [ ] Customer reviews and testimonials, with photos and permission to use them (pending from JVTEL)
 - [x] Warranty and guarantee details and accepted payment types (received 2026-11-12; see below)
 - [ ] FAQ content: common customer questions and answers (the seeded FAQs come from JVTEL's warranty, product and price information; JVTEL's own list is still pending)
-- [ ] Inventory list: models, prices, stock counts and product photos (brands received; only gadgets are tracked)
+- [x] Inventory list received as a reference workbook dated 2026-11-08; importing its rows into the app requires review with Julia and CJ. The workbook contains device identifiers, so share it only with approval.
 - [x] Repair starting prices (received)
 - [ ] Typical repair turnaround times
 - [x] How they currently record sales and stock (manual: handwritten records and spreadsheets)
 - [ ] VAT-registered or non-VAT (affects receipt tax)
 - [ ] Logo and official store photos (brand colors received: blue, green and white)
-- [ ] Staff roles (owner, cashier, technician) for account setup
+- [ ] Confirm staff roles (owner, cashier, technician) before any future staff account-management implementation
 - [ ] The shop's Messenger link for the Contact page and chatbot handoff
 - [ ] **Compliance:** BIR-compliant receipt format to be confirmed with an accountant before going live
 
@@ -314,7 +315,7 @@ The full client information, including the service-center list and the repair pr
 - [ ] Added pages: Testimonials, Warranty & Guarantee, FAQ (with AI chatbot).
 - [ ] Search and filtering work on the Products page.
 - [ ] Light/dark mode toggle works on every page and persists across visits.
-- [ ] Staff can sign in; a cashier can complete a POS sale with split payment and print a receipt.
+- [ ] The owner can sign in and view the staff directory; a cashier account provisioned for testing can complete a POS sale with split payment without receiving owner-level access.
 - [ ] A sale reduces stock immediately and the change is visible on the public Products page.
 - [ ] Dashboard shows today's sales and low-stock items.
 - [ ] Public chatbot answers shop questions via Gemini and hands off to Messenger/Contact when unsure.

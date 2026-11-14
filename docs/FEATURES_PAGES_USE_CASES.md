@@ -28,18 +28,18 @@ Shared features: navigation, light/dark theme and the public chatbot. Both chatb
 | Inventory | Product management, stock levels, adjustments and movement history |
 | Customers | Customer records, purchase and warranty history |
 | Warranty | Warranty records and claims |
-| Staff | Staff account management |
+| Staff directory | Owner-only, read-only list of staff records and their assigned roles |
 | Settings | Business profile and checkout settings |
 | Staff assistant | Floating chat on admin pages that answers from shop data (stock counts; today's sales for owners and managers) |
 
-Staff access is checked on the server for every request using the default role permissions. Important actions (sales, stock adjustments, price, customer, warranty, settings and staff changes) are recorded in the `audit_log` table.
+Staff access is checked on the server for every request using the default role permissions. The Staff directory is read-only and owner-only. Creating accounts, changing roles or status, and resetting passwords are deferred to a future implementation. Important actions (sales, stock adjustments, price, customer and warranty changes) are recorded in the `audit_log` table.
 
 ## Suggested further reductions
 
 For the shortest class project, demonstrate one complete flow: publish a product, find it on the public catalog, sell it in POS, and see stock decrease and the receipt. Keep authentication and basic role checks.
 
 1. Defer warranty claims and lookup, then customer profiles if customer tracking is not required for the demonstration.
-2. Defer staff account management if a small set of seeded accounts is enough; retain the backend access checks.
+2. Staff account management is deferred; the current prototype keeps a read-only staff directory and backend access checks.
 3. Simplify POS to one payment per sale and a single tax setting if split payments are not a grading requirement.
 
-These are recommendations only; they have not been removed.
+The staff account-management reduction is part of the current prototype scope. Deferring warranty/customer features or simplifying split payments remain optional reductions.

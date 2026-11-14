@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../src/bootstrap.php';
 Response::allowMethods(['GET', 'PUT']);
 $method=$_SERVER['REQUEST_METHOD'];
-$user=Auth::requireFeature('settings', $method==='GET'?'view':'edit');
+$user=Auth::requireRole(['owner']);
 $db=Database::connect();
 $businessId=(int)$user['business_id'];
 if($method==='GET') {

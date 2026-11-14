@@ -525,24 +525,6 @@ function previewRequest(method, path, body = {}) {
     return done({ saved: true });
   }
   if (route === "users.php" && method === "GET") return state.users;
-  if (route === "users.php" && method === "POST") {
-    if (body.action === "reset_password") return done({ saved: true });
-    const user = {
-      id: Date.now(),
-      name: body.name,
-      email: body.email,
-      role: body.role,
-      is_active: true,
-    };
-    state.users.push(user);
-    return done(user);
-  }
-  if (route === "users.php" && method === "PUT") {
-    state.users = state.users.map((u) =>
-      Number(u.id) === Number(body.id) ? { ...u, ...body } : u,
-    );
-    return done({ saved: true });
-  }
   if (route === "warranty.php" || route === "customers.php") return [];
   return {};
 }

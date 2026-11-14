@@ -4,7 +4,7 @@ This folder explains the work for our six-person team. Read this file first, the
 
 | File | What it covers |
 |---|---|
-| [prototype-tasks.md](prototype-tasks.md) | Everything in the school prototype, by owner: public site, catalog, inventory, POS, receipts, dashboard, customers, warranty, staff accounts, settings, and chatbots |
+| [prototype-tasks.md](prototype-tasks.md) | Everything in the school prototype, by owner: public site, catalog, inventory, POS, receipts, dashboard, customers, warranty, sign-in, read-only staff directory, settings, and chatbots |
 | [CODING_GUIDE.md](CODING_GUIDE.md) | Coding rules for the whole team |
 
 For feature details, use the [PRD](../PRD.md). This task plan explains **who owns the work**; it does not replace the PRD.
@@ -18,7 +18,7 @@ For feature details, use the [PRD](../PRD.md). This task plan explains **who own
 | **Frontend Lead** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
 | **Sol — Full-stack Dev 1** | Public website, customers, and warranty | Standard |
 | **Julia — Full-stack Dev 2** | Products, inventory, POS, and receipts | Standard |
-| **Czarina — Full-stack Dev 3** | Login, dashboard, settings, and staff accounts | Standard |
+| **Czarina — Full-stack Dev 3** | Login, dashboard, settings, and read-only staff directory | Standard |
 
 The remaining role labels can be replaced with real names when the team is ready.
 

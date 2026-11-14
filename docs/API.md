@@ -75,6 +75,6 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | Endpoint | Method | Access | Notes |
 |---|---|---|---|
 | `dashboard.php` | GET | dashboard / view | Today's sales and low stock |
-| `users.php` | GET / POST / PUT | user_management; password reset owner only | Staff accounts. The business always keeps one active owner. |
+| `users.php` | GET | Owner | Read-only staff directory: name, email, role, active status, and timestamps. Account changes are deferred. |
 | `settings.php` | GET / PUT | settings | Business profile and checkout tax |
 | `ai/assistant.php` | POST | Signed in (CSRF) | `{ message }` → `{ answer, sources, handoff }` from staff facts for the user's role. See [How the chatbot works](AI_ARCHITECTURE.md). |

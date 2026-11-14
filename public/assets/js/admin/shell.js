@@ -12,17 +12,17 @@ import { mountAssistantWidget } from './assistant-widget.js';
 
 // [label, page, feature, action]; a null feature means every signed-in user.
 const NAV_GROUPS = [
-  ['Overview', [['Dashboard', 'dashboard.html', 'dashboard', 'view']]],
-  ['Sales & stock', [
+  ['Daily work', [
+    ['Dashboard', 'dashboard.html', 'dashboard', 'view'],
     ['Point of sale', 'pos.html', 'sales', 'create'],
     ['Inventory', 'inventory.html', 'inventory', 'view'],
   ]],
-  ['Service', [
+  ['Customers & warranty', [
     ['Customers', 'customers.html', 'customers', 'view'],
     ['Warranty', 'warranty.html', 'warranties', 'view'],
   ]],
   ['Administration', [
-    ['Staff', 'users.html', 'user_management', 'view'],
+    ['Staff directory', 'users.html', 'user_management', 'view'],
     ['Settings', 'settings.html', 'settings', 'view'],
   ]],
 ];
@@ -39,6 +39,9 @@ if (user) {
 function allowed(feature, action, user, permissions) {
   if (feature === null) return true;
   if (feature === 'owner') return user.role === 'owner';
+  if (feature === 'user_management' || feature === 'settings') {
+    return user.role === 'owner';
+  }
   return Boolean(permissions[feature]?.[action]);
 }
 

@@ -26,7 +26,7 @@ MSMease is a public website plus a simple sales and inventory system for micro, 
 ## School prototype scope
 
 - **Public website:** Home, About, Products (search and filters), Services, Contact, Testimonials, Warranty (with warranty checker), FAQ, light/dark mode and an AI chatbot.
-- **Staff system:** Login, Dashboard, POS with split payments, printable Receipt, Inventory, Customers, Warranty claims, Staff accounts, Settings and an AI staff assistant.
+- **Staff system:** Login, Dashboard, POS with split payments, printable Receipt, Inventory, Customers, Warranty claims, a read-only Staff directory, Settings and an AI staff assistant. Staff account creation and access changes are deferred to a future implementation.
 
 Every page and its features are listed in the [feature and page inventory](docs/FEATURES_PAGES_USE_CASES.md).
 
@@ -73,8 +73,8 @@ MSMease/
 ├── public/                   # Web root (point your server here)
 │   ├── index.html, about.html, products.html, services.html, contact.html,
 │   │   testimonials.html, warranty.html, faq.html
-│   ├── admin/                # ERP: login, dashboard, pos, receipt, inventory,
-│   │                         # customers, warranty, users, settings
+│   ├── admin/                # login, dashboard, pos, receipt, inventory,
+│   │                         # customers, warranty, staff directory, settings
 │   ├── api/                  # PHP JSON endpoints (see docs/API.md)
 │   │   ├── auth/             # login.php, logout.php, me.php
 │   │   └── ai/               # chatbot.php (public), assistant.php (staff)
@@ -161,7 +161,7 @@ Then open:
 
 ## User roles
 
-Staff accounts have one of five roles: owner, manager, cashier, technician or bookkeeper. Every API request checks the role on the server, and the admin menu shows only the screens a role may open. The owner can do everything; the defaults for the other roles are in the [API reference](docs/API.md#default-permissions-by-role).
+The seeded owner account has full admin access. Other roles (manager, cashier, technician or bookkeeper) have limited access enforced by the server. The Staff directory is visible to the owner and displays staff records; creating accounts or changing their roles, status or passwords is deferred to a future implementation.
 
 ## Roadmap
 
@@ -190,6 +190,7 @@ The remaining work is tracked in the [prototype checklist](docs/tasks/prototype-
 - [Feature list](docs/reference/Feature%20List.docx)
 - [Business verification report — JVTEL Enterprise](docs/reference/WEB%20DEV%20FINAL%20PROJECT.pdf)
 - [JVTEL business information](docs/reference/JVTEL_BUSINESS_INFO.md) — history, products, warranty policy, service centers, repair prices
+- [JVTEL inventory reference](docs/reference/JVTEL_Inventory_2026-11-08.xlsx) — dated stock and sales snapshot; contains device identifiers and requires approval before sharing
 
 ## License
 

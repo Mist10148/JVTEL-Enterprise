@@ -2,6 +2,14 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-14 — Prototype admin scope and navigation
+
+- Keep the Staff page as an owner-only, read-only directory showing staff identity, role, account status and sign-in details. Defer account creation, editing, deactivation, role changes and password resets.
+- Keep Settings owner-only in the navigation and API; other existing role accounts retain their restricted module access.
+- Group the existing admin links into Daily work, Customers & warranty, and Administration to make the main screens easier to scan.
+- Record the inventory workbook as received reference material; importing it into the application remains out of scope and needs data review.
+- Update the README, PRD, API reference, feature map, task checklist and smoke-check guidance to match the agreed scope.
+
 ## 2026-11-12 — JVTEL business information
 
 JVTEL sent its company profile, warranty policy, payment types and repair price list. The client information is kept in [reference/JVTEL_BUSINESS_INFO.md](reference/JVTEL_BUSINESS_INFO.md).
@@ -29,7 +37,7 @@ JVTEL sent its company profile, warranty policy, payment types and repair price 
 
 ## 2026-11-12 — School prototype scope
 
-- The staff system is now Dashboard, POS, Receipt, Inventory, Customers, Warranty, Staff and Settings. Receipts open from POS and from a customer's history. Important actions are still recorded in `audit_log`.
+- The staff system includes Dashboard, POS, Receipt, Inventory, Customers, Warranty, a read-only Staff directory and Settings. Receipts open from POS and from a customer's history. Important actions are still recorded in `audit_log`.
 - Both chatbots use `src/SimpleRag.php`: keyword search over shop facts from the database, then a Gemini answer that uses only those facts. Without a Gemini key, the best matching fact is shown instead.
 - The public chatbot answers normal questions about the shop and never sees cost prices or stock counts.
 - The staff assistant is a floating widget on admin pages. Stock counts are given to owners, managers and cashiers; today's sales only to owners and managers.

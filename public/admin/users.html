@@ -4,69 +4,42 @@
     <script src="../assets/js/theme.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Staff accounts | JVTEL Enterprise</title>
+    <title>Staff directory | JVTEL Enterprise</title>
     <link rel="stylesheet" href="../assets/css/base.css" />
     <link rel="stylesheet" href="../assets/css/admin.css" />
   </head>
   <body>
     <main class="admin-page">
-      <header class="admin-header"><h1>Staff accounts</h1></header>
-      <section class="card admin-stack">
-        <h2>Add a staff account</h2>
-        <form id="create-user" class="admin-form">
-          <div class="admin-field">
-            <label for="new-name">Name</label
-            ><input id="new-name" name="name" required maxlength="120" />
-          </div>
-          <div class="admin-field">
-            <label for="new-email">Email</label
-            ><input
-              id="new-email"
-              name="email"
-              type="email"
-              required
-              maxlength="254"
-            />
-          </div>
-          <div class="admin-field">
-            <label for="new-role">Role</label
-            ><select id="new-role" name="role" required></select>
-          </div>
-          <div class="admin-field">
-            <label for="new-password">Temporary password (12+ characters)</label
-            ><input
-              id="new-password"
-              name="password"
-              type="password"
-              autocomplete="new-password"
-              minlength="12"
-              required
-            />
-          </div>
-          <button class="btn btn-primary" type="submit">Create account</button>
-        </form>
-        <p id="create-message" class="admin-message" role="status"></p>
-      </section>
-      <section class="card admin-stack">
-        <div class="admin-header">
-          <h2>Manage accounts</h2>
-          <button id="refresh-users" class="btn" type="button">Refresh</button>
+      <header class="admin-header">
+        <div>
+          <p class="admin-muted">JVTEL Enterprise · Administration</p>
+          <h1>Staff directory</h1>
+          <p>View staff records and their assigned role access.</p>
         </div>
-        <p id="users-message" class="admin-message" role="status">
+        <button id="refresh-staff" class="btn" type="button">Refresh list</button>
+      </header>
+      <section class="card admin-stack" aria-labelledby="staff-list-title">
+        <div>
+          <h2 id="staff-list-title">Staff</h2>
+          <p class="admin-muted">
+            This page is read-only. Creating accounts or changing staff access is not part of this prototype.
+          </p>
+        </div>
+        <p id="staff-message" class="admin-message" role="status" aria-live="polite">
           Loading staff…
         </p>
         <div class="admin-table-wrap">
           <table class="admin-table">
             <thead>
               <tr>
-                <th>Staff member</th>
-                <th>Role</th>
-                <th>Active</th>
-                <th>Reset password</th>
-                <th>Save</th>
+                <th scope="col">Staff member</th>
+                <th scope="col">Role</th>
+                <th scope="col">Account status</th>
+                <th scope="col">Last sign-in</th>
+                <th scope="col">Added</th>
               </tr>
             </thead>
-            <tbody id="user-rows"></tbody>
+            <tbody id="staff-rows"></tbody>
           </table>
         </div>
       </section>
