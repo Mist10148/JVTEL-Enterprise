@@ -1,95 +1,977 @@
-/* Plain shared styles for admin forms, tables, and navigation. */
-.admin-page {
-  width: min(100% - 32px, 1180px);
-  margin: 0 auto;
-  padding: 24px 0 48px;
+/* ==========================================================================
+   JVTEL ADMIN STYLES
+   Loaded after base.css on every page in /admin. Follows the public website
+   design: Poppins headings, Inter body text, JVTEL blue with green accents,
+   soft blue backgrounds, rounded white cards and a navy shell.
+
+   Sections
+     1.  FONTS
+     2.  DESIGN TOKENS (light + dark)
+     3.  BASE ELEMENTS
+     4.  PAGE LAYOUT
+     5.  PAGE HEADER BANNER
+     6.  SIDEBAR / NAVIGATION (admin shell)
+     7.  CARDS
+     8.  BUTTONS
+     9.  FORMS
+     10. TABLES
+     11. BADGES & STATUS PILLS
+     12. MESSAGES & NOTICES
+     13. DASHBOARD & STAT CARDS
+     14. LOGIN
+     15. ACCOUNTING (finance workspace)
+     16. REPORTS & AUDIT LOG
+     17. PERMISSIONS
+     18. CUSTOMER PICKER
+     19. CUSTOMERS & WARRANTY
+     20. WEBSITE INBOX
+     21. POINT OF SALE & CASH SUMMARY
+     22. AI ASSISTANT
+     23. RESPONSIVE
+     24. PRINT
+   ========================================================================== */
+
+/* ==========================================================================
+   1. FONTS
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap");
+
+/* ==========================================================================
+   2. DESIGN TOKENS
+   The --color-* names come from base.css and are re-valued here so every
+   admin stylesheet (admin, sales-stock, ai) picks up the JVTEL palette.
+   ========================================================================== */
+:root {
+  /* Palette */
+  --color-bg: #f5f8fc;
+  --color-surface: #ffffff;
+  --color-text: #0b1b33;
+  --color-muted: #5a6a82;
+  --color-border: #dfe7f2;
+  --color-primary: #1f5fd6;
+  --color-primary-hover: #184fb8;
+  --color-on-primary: #ffffff;
+  --color-success: #178a3a;
+  --color-warning: #b45309;
+  --color-danger: #c62828;
+
+  --admin-bg-end: #e4effd;
+  --admin-link: #2c76dd;
+  --admin-link-hover: #1f5fd6;
+  --admin-sky: #33a8f0;
+  --admin-green: #22a447;
+  --admin-tint: #e3eeff;
+  --admin-tint-soft: #f0f6fe;
+  --admin-navy: #15387b;
+  --admin-navy-deep: #0c1f3e;
+  --admin-notice-bg: #fdf3c8;
+  --admin-notice-border: #f0d77a;
+  --admin-gradient: linear-gradient(100deg, #1f5fd6 0%, #2c8ae6 55%, #36b1f3 100%);
+
+  /* Typography */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-heading: "Poppins", var(--font-body);
+
+  /* Shape and depth */
+  --radius: 10px;
+  --admin-radius-card: 16px;
+  --admin-radius-pill: 999px;
+  --shadow: 0 4px 16px rgba(31, 95, 214, 0.08), 0 1px 2px rgba(11, 27, 51, 0.04);
+  --admin-shadow-lg: 0 16px 40px rgba(11, 27, 51, 0.16);
+  --admin-focus-ring: 0 0 0 3px color-mix(in srgb, var(--admin-link) 22%, transparent);
+
+  /* Layout */
+  --admin-content-width: 1200px;
+  --admin-sidebar-width: 256px;
+  --admin-gap: 16px;
+  --admin-card-padding: 24px;
+  --admin-control-height: 42px;
 }
+
+/* Dark palette. Listed twice on purpose: once for pages that follow the
+   system setting (login) and once for the theme toggle (theme.js). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0a1424;
+    --color-surface: #111f37;
+    --color-text: #e8eff9;
+    --color-muted: #9db0cb;
+    --color-border: #22344f;
+    --color-primary: #2a6be0;
+    --color-primary-hover: #3f7dea;
+    --color-on-primary: #ffffff;
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --color-danger: #f87171;
+    --admin-bg-end: #0a1424;
+    --admin-link: #7fb2ff;
+    --admin-link-hover: #a9cbff;
+    --admin-green: #4ade80;
+    --admin-tint: rgba(127, 178, 255, 0.16);
+    --admin-tint-soft: rgba(127, 178, 255, 0.07);
+    --admin-navy: #0f2550;
+    --admin-navy-deep: #081428;
+    --admin-notice-bg: #3a3113;
+    --admin-notice-border: #6b5a1e;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --admin-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0a1424;
+  --color-surface: #111f37;
+  --color-text: #e8eff9;
+  --color-muted: #9db0cb;
+  --color-border: #22344f;
+  --color-primary: #2a6be0;
+  --color-primary-hover: #3f7dea;
+  --color-on-primary: #ffffff;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --admin-bg-end: #0a1424;
+  --admin-link: #7fb2ff;
+  --admin-link-hover: #a9cbff;
+  --admin-green: #4ade80;
+  --admin-tint: rgba(127, 178, 255, 0.16);
+  --admin-tint-soft: rgba(127, 178, 255, 0.07);
+  --admin-navy: #0f2550;
+  --admin-navy-deep: #081428;
+  --admin-notice-bg: #3a3113;
+  --admin-notice-border: #6b5a1e;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --admin-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+   3. BASE ELEMENTS
+   ========================================================================== */
+body {
+  min-height: 100vh;
+  font-size: 0.9375rem;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--admin-bg-end) 100%) fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+h1 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--admin-link);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--admin-link-hover);
+}
+
+:focus-visible {
+  outline-color: var(--admin-link);
+}
+
+/* The hidden attribute must win over component display rules (.btn, .card,
+   .admin-stack), otherwise elements the scripts hide stay on screen. */
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   4. PAGE LAYOUT
+   ========================================================================== */
+.admin-page,
+.finance-layout {
+  width: min(100% - 48px, var(--admin-content-width));
+  margin: 0 auto;
+  padding: 28px 0 56px;
+}
+
+.admin-stack {
+  display: grid;
+  gap: var(--admin-gap);
+}
+
 .admin-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 12px var(--admin-gap);
 }
+
 .admin-header h1,
 .admin-header h2 {
   margin: 0;
 }
-.admin-stack {
-  display: grid;
-  gap: 14px;
-}
-.admin-page > .card {
-  margin: 0 0 16px;
-  padding: 18px;
-}
-.admin-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  align-items: end;
-  gap: 14px;
-}
-.admin-field {
-  display: grid;
-  gap: 5px;
-}
-.admin-field label {
+
+/* Section headers inside cards: a text link on the right reads as an action. */
+.card .admin-header > a:not(.btn) {
   font-weight: 600;
+  text-decoration: none;
 }
-.admin-field input,
-.admin-field select,
-.admin-field textarea {
-  width: 100%;
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
+
+.card .admin-header > a:not(.btn):hover {
+  text-decoration: underline;
 }
-.admin-field textarea {
-  min-height: 5rem;
-  resize: vertical;
-}
+
 .admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Rows that mix labelled fields with a button line up on the controls. */
+.admin-actions:has(> .admin-field) {
+  align-items: end;
+}
+
+.admin-page > .admin-actions {
+  margin-bottom: 20px;
+}
+
+.admin-muted,
+.admin-hint,
+.optional-label {
+  color: var(--color-muted);
+}
+
+.admin-hint {
+  font-size: 0.8125rem;
+}
+
+.optional-label {
+  font-weight: 400;
+}
+
+.admin-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   5. PAGE HEADER BANNER
+   The blue gradient title block used at the top of every public inner page.
+   ========================================================================== */
+.admin-page > .admin-header,
+.admin-page > h1,
+.finance-page-heading,
+.assistant-workspace-header {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 24px;
+  padding: 28px 32px;
+  border-radius: var(--admin-radius-card);
+  color: #ffffff;
+  background: var(--admin-gradient);
+  box-shadow: 0 10px 28px rgba(31, 95, 214, 0.22);
+}
+
+/* Decorative squares, as on the public banners. */
+.admin-page > .admin-header::after,
+.admin-page > h1::after,
+.finance-page-heading::after,
+.assistant-workspace-header::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  height: 100%;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.22)) 40px 22px / 46px 46px,
+    linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)) 118px 10px / 34px 34px,
+    linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)) 100px 58px / 28px 28px,
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)) 196px 20px / 14px 14px,
+    linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.24)) 176px 62px / 26px 26px,
+    linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)) 68px 92px / 20px 20px;
+  background-repeat: no-repeat;
+}
+
+.admin-page > .admin-header > *,
+.finance-page-heading > *,
+.assistant-workspace-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-page > .admin-header h1,
+.finance-page-heading h1,
+.assistant-workspace-header h1 {
+  margin: 0;
+  color: #ffffff;
+}
+
+.admin-page > .admin-header p,
+.finance-page-heading p,
+.assistant-workspace-header p {
+  max-width: 60ch;
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Small line above the title, styled like the public breadcrumb. */
+.admin-page > .admin-header .admin-muted,
+.finance-page-heading .finance-overline,
+.assistant-workspace-header .text-muted:first-child {
+  margin: 0 0 6px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Buttons on the banner use the white call-to-action style. */
+.admin-page > .admin-header .btn,
+.finance-page-heading .btn,
+.assistant-workspace-header .btn {
+  border-color: #ffffff;
+  color: #1f5fd6;
+  background: #ffffff;
+}
+
+.admin-page > .admin-header .btn:hover,
+.finance-page-heading .btn:hover,
+.assistant-workspace-header .btn:hover {
+  border-color: #ffffff;
+  color: #184fb8;
+  background: #e3eeff;
+}
+
+.admin-page > .admin-header div > .btn {
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   6. SIDEBAR / NAVIGATION
+   Markup is built by assets/js/admin/shell.js. Desktop: fixed navy sidebar.
+   Tablet and phone: sticky top bar with a Menu toggle (see RESPONSIVE).
+   ========================================================================== */
+.admin-shell {
+  z-index: 30;
+  color: #ffffff;
+  background: linear-gradient(180deg, var(--admin-navy) 0%, var(--admin-navy-deep) 100%);
+  box-shadow: 0 4px 20px rgba(11, 27, 51, 0.18);
+}
+
+.admin-shell-brand {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 1px 12px;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.admin-shell-brand:hover {
+  color: #ffffff;
+}
+
+/* JVTEL logo: an <img class="admin-logo"> in the HTML, shown on a white
+   rounded tile so it stays clear on dark surfaces. */
+.admin-logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+/* Logo to the left of the brand name, as in the public header. */
+.admin-shell-brand .admin-logo {
+  grid-row: 1 / span 2;
+  box-shadow: 0 2px 8px rgba(8, 20, 40, 0.3);
+}
+
+.admin-shell-brand small {
+  grid-column: 2;
+  align-self: start;
+  color: #7fd89a;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-shell-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-shell-group {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-shell-label {
+  padding: 0 12px 4px;
+  color: #7fb2ff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-shell-nav a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.admin-shell-nav a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Current page: the light pill used by the public header nav. */
+.admin-shell-nav a[aria-current="page"] {
+  color: #1f5fd6;
+  font-weight: 700;
+  background: #e3eeff;
+}
+
+.admin-shell-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
+
+.admin-shell-user {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.admin-shell-user small {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.admin-shell .btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  background: transparent;
+  font-size: 0.8125rem;
+}
+
+.admin-shell .btn:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-shell .admin-shell-menu {
+  display: none;
+}
+
+@media screen and (min-width: 1025px) {
+  /* Make room for the fixed sidebar once shell.js has added it. */
+  body:has(> .admin-shell) {
+    padding-left: var(--admin-sidebar-width);
+  }
+
+  .admin-shell {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--admin-sidebar-width);
+  }
+
+  /* Let brand, nav and tools sit directly in the sidebar column. */
+  .admin-shell-bar {
+    display: contents;
+  }
+
+  .admin-shell-brand {
+    order: 0;
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .admin-shell-nav {
+    order: 1;
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 12px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+
+  .admin-shell-tools {
+    order: 2;
+    padding: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .admin-shell-user {
+    flex-basis: 100%;
+    padding: 0 4px 4px;
+  }
+
+  .admin-shell-tools .btn {
+    flex: 1;
+  }
+
+  /* No top bar at this width, so the sticky POS sale panel sits higher. */
+  .admin-page .pos-layout > .card:last-child {
+    top: 24px;
+  }
+}
+
+/* ==========================================================================
+   7. CARDS
+   ========================================================================== */
+.card,
+.finance-card,
+.finance-metric {
+  padding: var(--admin-card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--admin-radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.admin-page > .card {
+  margin: 0 0 20px;
+}
+
+.card h2,
+.card h3,
+.finance-card h2 {
+  margin-bottom: 0;
+}
+
+.card > h2:not(:last-child),
+.card > h3:not(:last-child) {
+  margin-bottom: 4px;
+}
+
+.card.admin-stack > h2,
+.card.admin-stack > h3 {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   8. BUTTONS
+   Default .btn is the outlined "View Repair Services" button; .btn-primary is
+   the filled "Browse Products" button.
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--admin-link);
+  border-radius: var(--radius);
+  color: var(--admin-link);
+  background: var(--color-surface);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--admin-link-hover);
+  color: var(--admin-link-hover);
+  background: var(--admin-tint);
+}
+
+.btn-primary {
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.btn-primary:hover {
+  border-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+  background: var(--color-primary-hover);
+  box-shadow: 0 6px 16px rgba(31, 95, 214, 0.28);
+}
+
+.btn-danger,
+.btn-danger:hover {
+  border-color: var(--color-danger);
+  color: #ffffff;
+  background: var(--color-danger);
+}
+
+.btn-danger:hover {
+  filter: brightness(0.92);
+}
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-quiet:hover {
+  border-color: transparent;
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  color: var(--admin-link);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--admin-link-hover);
+}
+
+/* ==========================================================================
+   9. FORMS
+   One control style for every input, select and textarea in the admin.
+   ========================================================================== */
+label {
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  min-height: var(--admin-control-height);
+  padding: 8px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in srgb, var(--color-muted) 70%, transparent);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: color-mix(in srgb, var(--admin-link) 45%, var(--color-border));
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--admin-link);
+  outline: none;
+  box-shadow: var(--admin-focus-ring);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* A label that wraps its own checkbox sits on one line. */
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.admin-form,
+.finance-inline-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: var(--admin-gap);
+}
+
+.admin-form > .btn {
+  justify-self: start;
+}
+
+.admin-form > .admin-actions {
+  grid-column: 1 / -1;
+}
+
+.admin-field,
+.finance-search {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-field label,
+.finance-search label {
+  margin-bottom: 0;
+}
+
+/* Inline search boxes and labels inside an action row. */
+.admin-actions > label {
+  margin-bottom: 0;
+}
+
+.admin-actions > input:not([type="checkbox"], [type="radio"]) {
+  flex: 0 1 260px;
+  width: auto;
+}
+
+.admin-header .admin-field {
+  min-width: min(100%, 200px);
+}
+
+.form-row {
+  margin-bottom: var(--admin-gap);
+}
+
+/* ==========================================================================
+   10. TABLES
+   ========================================================================== */
 .admin-table-wrap {
   overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
 }
+
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--color-surface);
 }
+
 .admin-table th,
 .admin-table td {
-  padding: 9px 10px;
+  padding: 12px 14px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--color-border);
 }
+
 .admin-table th {
   color: var(--color-muted);
-  font-size: 0.85rem;
-  font-weight: 650;
+  background: var(--admin-tint-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:hover td {
+  background: var(--admin-tint-soft);
+}
+
+.admin-table th.numeric,
+.admin-table td.numeric,
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact controls inside table rows. */
+.admin-table :is(input:not([type="checkbox"], [type="radio"]), select) {
+  min-width: 110px;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.admin-table .admin-actions {
+  gap: 6px;
+}
+
+/* Row action buttons that sit side by side in a cell. */
+.admin-table td > .btn {
+  margin: 2px 4px 2px 0;
+}
+
+.admin-empty,
+.finance-empty {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.admin-empty {
+  padding: 28px 12px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   11. BADGES & STATUS PILLS
+   ========================================================================== */
+.badge,
+.finance-status,
+.accounting-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--admin-radius-pill);
+  color: var(--admin-link);
+  background: var(--admin-tint);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge-success,
+.finance-status.is-active,
+.accounting-pill[data-state="balanced"] {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 13%, transparent);
+}
+
+.badge-warning,
+.accounting-pill[data-state="unbalanced"] {
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 15%, transparent);
+}
+
+.badge-danger {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 13%, transparent);
+}
+
+.finance-status.is-inactive {
+  color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-muted) 14%, transparent);
+}
+
+/* ==========================================================================
+   12. MESSAGES & NOTICES
+   ========================================================================== */
 .admin-message {
   min-height: 1.4em;
-  margin: 4px 0;
+  margin: 0;
   color: var(--color-muted);
+  font-size: 0.9rem;
 }
+
+.admin-message[data-kind]:not(:empty) {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+
 .admin-message[data-kind="error"] {
   color: var(--color-danger);
 }
+
+.admin-message[data-kind="error"]:not(:empty) {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+
 .admin-message[data-kind="success"] {
   color: var(--color-success);
 }
+
+.admin-message[data-kind="success"]:not(:empty) {
+  background: color-mix(in srgb, var(--color-success) 11%, transparent);
+}
+
+/* An empty status line should not leave a gap at the bottom of a card. */
+.admin-stack > .admin-message:empty {
+  min-height: 0;
+  margin-top: calc(-1 * var(--admin-gap));
+}
+
+.admin-page > .admin-message:not(:empty) {
+  margin-bottom: var(--admin-gap);
+}
+
+/* Preview-mode bar: the yellow notice style from the public price list. */
 .preview-notice {
   position: sticky;
   top: 0;
@@ -98,666 +980,824 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--color-warning);
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--admin-notice-border);
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
-  font-size: 0.9rem;
+  background: var(--admin-notice-bg);
+  font-size: 0.875rem;
 }
+
 .preview-notice span {
   flex: 1 1 280px;
 }
+
 .preview-notice button {
-  padding: 5px 9px;
-  border: 1px solid var(--color-warning);
-  border-radius: 4px;
+  padding: 5px 14px;
+  border: 1.5px solid var(--color-warning);
+  border-radius: var(--admin-radius-pill);
   color: inherit;
   background: transparent;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
-.admin-muted {
-  color: var(--color-muted);
+
+.preview-notice button:hover {
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
 }
-.admin-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.report-export-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  border-top: 1px solid var(--color-border);
-}
-.report-export-actions .finance-help {
-  flex: 1 1 260px;
-}
-.report-export-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.accounting-stats {
+
+/* ==========================================================================
+   13. DASHBOARD & STAT CARDS
+   Shared by the dashboard, report summaries and accounting metrics.
+   ========================================================================== */
+.accounting-stats,
+.finance-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--admin-gap);
+  margin-bottom: 20px;
 }
-.accounting-stats .card {
-  padding: 14px;
+
+.accounting-stats .card,
+.finance-metric,
+.report-stat {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 20px;
 }
-.accounting-stats strong {
-  font-size: 1.45rem;
+
+.accounting-stats .card > span,
+.finance-metric span,
+.report-stat > span {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
+
+.accounting-stats strong,
+.finance-metric strong,
+.report-stat strong {
+  color: var(--admin-link);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.accounting-stats small,
+.finance-metric small,
+.report-stat small {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+/* ==========================================================================
+   14. LOGIN
+   ========================================================================== */
 .login-shell {
   display: grid;
   min-height: 100vh;
   place-items: center;
   padding: 16px;
 }
+
 .login-card {
   width: min(100%, 440px);
-  padding: 24px;
+  padding: 36px 32px;
+  border-radius: 20px;
+  box-shadow: var(--admin-shadow-lg);
 }
+
+/* Centred logo above the heading, as in the public call-to-action band. */
+.login-logo {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.login-card > .accounting-eyebrow,
+.login-card > h1,
+.login-card > h1 + p {
+  text-align: center;
+}
+
 .login-card h1 {
   margin-bottom: 8px;
 }
-.finance-layout {
-  width: min(100% - 32px, 1180px);
-  margin: 0 auto;
-  padding: 20px 0 48px;
+
+.login-card > h1 + p {
+  margin-bottom: 24px;
 }
+
+.login-card .btn {
+  width: 100%;
+  min-height: 46px;
+  font-size: 1rem;
+}
+
+/* Preview mode shows two stacked buttons in place of the form (login.js). */
+.login-card > .btn {
+  display: flex;
+}
+
+.login-card > .btn + .btn {
+  margin-top: 12px;
+}
+
+.login-card .admin-message {
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* No reserved gap under the button until there is a message to show. */
+.login-card .admin-message:empty {
+  min-height: 0;
+  margin-top: 0;
+}
+
+/* Green section eyebrow, as above every public section title. */
+.accounting-eyebrow,
+.finance-overline {
+  margin: 0 0 6px;
+  color: var(--admin-green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   15. ACCOUNTING (finance workspace)
+   ========================================================================== */
+/* Workspace strip: brand on the left, signed-in user on the right. */
 .finance-sidebar {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border);
-}
-.finance-brand {
-  display: inline-flex;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 10px;
-  color: var(--color-text);
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--admin-gap);
 }
+
+.finance-brand,
+.finance-sidebar-footer {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
 .finance-brand small,
 .finance-sidebar-footer small {
   display: block;
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
-.finance-brand-mark {
+
+.finance-brand-mark,
+.finance-avatar,
+.guidance-mark {
   display: inline-grid;
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 36px;
+  height: 36px;
   place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
   font-weight: 700;
 }
+
+/* Logo image in the accounting workspace strip. */
+.finance-brand-mark {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.finance-avatar,
+.guidance-mark {
+  border-radius: 50%;
+  color: var(--admin-link);
+  background: var(--admin-tint);
+}
+
+.guidance-mark {
+  margin-bottom: 12px;
+}
+
 .finance-workspace {
   display: none;
 }
-.finance-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-.finance-nav .nav-back {
-  margin-right: auto;
-  color: var(--color-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-.finance-nav .admin-nav-label {
-  flex-basis: auto;
-}
-.finance-nav a {
-  color: var(--color-primary);
-  text-decoration: none;
-}
-.finance-nav a[aria-current="page"] {
-  font-weight: 700;
-  text-decoration: underline;
-}
-.finance-nav .finance-overline,
-.nav-icon,
-.finance-avatar {
-  display: none;
-}
-.finance-sidebar-footer {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 8px 0;
-  font-size: 0.85rem;
-}
-.finance-main {
-  padding-top: 14px;
-}
+
 .finance-topbar,
 .finance-page-heading,
 .finance-card-heading,
 .finance-composer-heading {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
-.finance-page-heading {
-  margin: 16px 0;
+
+.finance-topbar {
+  margin-bottom: var(--admin-gap);
 }
-.finance-page-heading h1 {
-  margin: 0;
-}
-.finance-page-heading p,
-.finance-help,
-.finance-guidance p,
-.finance-composer-heading p,
-.finance-posting-note {
+
+.finance-crumb {
   color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
-.finance-overline {
-  margin: 0 0 5px;
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  font-weight: 650;
-}
+
 .finance-period {
-  color: var(--color-muted);
-  font-size: 0.9rem;
+  padding: 6px 14px;
+  border-radius: var(--admin-radius-pill);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
+
+.finance-period:empty {
+  display: none;
+}
+
+/* Section tabs: the filter pills from the public price list. */
 .finance-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 12px 0;
-  padding: 9px 0;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  gap: 8px;
+  margin: 0 0 20px;
 }
+
 .finance-tabs button {
-  padding: 4px 0;
-  border: 0;
-  color: var(--color-primary);
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-.finance-tabs button[aria-selected="true"] {
-  font-weight: 700;
-  text-decoration: underline;
-}
-.finance-tab-panel {
-  margin: 14px 0;
-}
-.finance-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.finance-metric,
-.finance-card {
-  padding: 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--admin-radius-pill);
+  color: var(--color-text);
   background: var(--color-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.finance-metric span,
-.finance-metric small {
-  display: block;
-  color: var(--color-muted);
+
+.finance-tabs button:hover {
+  border-color: var(--admin-link);
+  color: var(--admin-link);
 }
-.finance-metric strong {
-  display: block;
-  margin: 4px 0;
-  font-size: 1.35rem;
+
+.finance-tabs button[aria-selected="true"] {
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  font-weight: 600;
 }
+
+.finance-tab-panel {
+  margin: 0 0 20px;
+}
+
 .finance-overview-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: var(--admin-gap);
 }
+
 .finance-card-heading {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
+
 .finance-card-heading h2,
 .finance-composer h3 {
   margin: 0;
 }
-.finance-help {
-  margin: 4px 0 10px;
-  font-size: 0.9rem;
-}
+
 .finance-guidance {
   align-self: start;
 }
-.guidance-mark {
-  display: none;
+
+.finance-guidance h2 {
+  margin-bottom: 8px;
 }
+
+.finance-help,
+.finance-guidance p:not(.finance-overline),
+.finance-composer-heading p,
+.finance-posting-note,
+.finance-ledger-summary,
+.finance-reconciliation-note {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.finance-help {
+  margin: 4px 0 12px;
+}
+
+.finance-ledger-summary {
+  margin: 12px 0;
+}
+
 .finance-toolbar,
 .finance-form-actions,
-.finance-totals,
-.finance-balance-box {
+.finance-totals {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 10px;
-  margin: 10px 0;
-}
-.finance-search {
-  display: grid;
-  gap: 5px;
-}
-.finance-account-name {
-  max-width: 210px;
-  padding: 5px;
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-}
-.finance-status {
-  font-size: 0.85rem;
-}
-.finance-inline-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  align-items: end;
-  gap: 10px;
+  gap: 12px;
   margin: 12px 0;
 }
+
+.finance-inline-form {
+  margin: 12px 0;
+}
+
 .finance-composer {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
+  gap: var(--admin-gap);
+  margin-top: 20px;
+  padding-top: 20px;
   border-top: 1px solid var(--color-border);
 }
+
 .finance-memo {
   grid-column: span 2;
 }
+
 .finance-table {
   min-width: 650px;
 }
-.finance-lines-table input,
-.finance-lines-table select {
+
+.finance-account-name {
+  max-width: 210px;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.finance-lines-table :is(input, select) {
   min-width: 100px;
   max-width: 220px;
-  padding: 6px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
-  font: inherit;
 }
+
 .finance-lines-table td:nth-child(2) input {
   min-width: 140px;
 }
-.finance-empty,
-.finance-posting-note,
-.finance-ledger-summary {
-  color: var(--color-muted);
-  font-size: 0.9rem;
+
+/* Running debit / credit totals under the journal lines. */
+.finance-balance-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--admin-tint-soft);
 }
-.finance-ledger-summary {
-  margin: 12px 0;
-}
+
 .finance-totals {
-  gap: 18px;
+  gap: 24px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
 }
+
 .finance-totals strong {
   display: block;
   color: var(--color-text);
-}
-.accounting-pill {
-  padding: 4px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
-  font-size: 0.85rem;
-}
-.optional-label {
-  color: var(--color-muted);
-  font-weight: 400;
-}
-.numeric {
-  text-align: right !important;
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 700px) {
-  .admin-page {
-    width: min(100% - 20px, 1180px);
-    padding-top: 14px;
-  }
-  .finance-layout {
-    width: min(100% - 20px, 1180px);
-  }
-  .finance-overview-grid {
-    grid-template-columns: 1fr;
-  }
-  .finance-memo {
-    grid-column: auto;
-  }
-  .finance-toolbar > .admin-field {
-    flex: 1 1 140px;
-  }
-  .finance-nav .nav-back {
-    flex-basis: 100%;
-  }
+
+/* ==========================================================================
+   16. REPORTS & AUDIT LOG
+   ========================================================================== */
+.report-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: var(--admin-gap);
+  border-top: 1px solid var(--color-border);
 }
 
-/* ---------- Shared helpers used across admin screens ---------- */
-.btn-small {
-  padding: 4px 10px;
-  font-size: 0.875rem;
+.report-export-actions .finance-help {
+  flex: 1 1 260px;
+  margin: 0;
 }
-.admin-empty {
-  padding: 18px 10px;
-  color: var(--color-muted);
-  text-align: center;
-}
-.admin-hint {
-  color: var(--color-muted);
-  font-size: 0.85rem;
-}
-.badge-success {
-  color: var(--color-success);
-  background: color-mix(in srgb, var(--color-success) 14%, transparent);
-}
-.badge-warning {
-  color: var(--color-warning);
-  background: color-mix(in srgb, var(--color-warning) 16%, transparent);
-}
-.badge-danger {
-  color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
-}
+
+/* ==========================================================================
+   17. PERMISSIONS
+   ========================================================================== */
 .permission-modules {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
 }
+
 .permission-modules .admin-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--admin-tint-soft);
+  font-weight: 500;
   text-transform: capitalize;
+  cursor: pointer;
 }
-.permission-modules input,
-.permission-table input {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-}
+
 .permission-table td:first-child,
 .permission-table td:nth-child(2) {
   text-transform: capitalize;
 }
 
-/* ---------- Shared admin shell (assets/js/admin/shell.js) ---------- */
-.admin-shell {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-  box-shadow: var(--shadow);
-}
-.admin-shell-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(100% - 32px, 1180px);
-  margin: 0 auto;
-  padding: 10px 0;
-}
-.admin-shell-brand {
-  display: grid;
-  margin-right: auto;
-  color: var(--color-text);
-  font-weight: 800;
-  text-decoration: none;
-  line-height: 1.15;
-}
-.admin-shell-brand small,
-.admin-shell-user small {
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-.admin-shell-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.admin-shell-user {
-  display: grid;
-  margin-right: 4px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.15;
-  text-align: right;
-  text-transform: capitalize;
-}
-.admin-shell-menu {
-  display: none;
-}
-.admin-shell-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  width: min(100% - 32px, 1180px);
-  margin: 0 auto;
-  padding: 0 0 10px;
-}
-.admin-shell-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-.admin-shell-label {
-  color: var(--color-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.admin-shell-nav a {
-  padding: 2px 0;
-  color: var(--color-primary);
-  font-size: 0.95rem;
-  text-decoration: none;
-}
-.admin-shell-nav a:hover {
-  text-decoration: underline;
-}
-.admin-shell-nav a[aria-current="page"] {
-  color: var(--color-text);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-@media (max-width: 760px) {
-  .admin-shell-menu {
-    display: inline-flex;
-  }
-  .admin-shell-user {
-    display: none;
-  }
-  .admin-shell-tools .btn {
-    padding: 6px 10px;
-    font-size: 0.85rem;
-  }
-  .admin-shell-nav {
-    display: none;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .admin-shell.is-open .admin-shell-nav {
-    display: flex;
-  }
-  .admin-shell-group {
-    display: grid;
-    gap: 4px;
-  }
-  .admin-shell-nav a {
-    padding: 6px 0;
-  }
-}
-@media print {
-  .admin-shell {
-    display: none;
-  }
-}
-
-.report-stat strong {
-  font-size: 1.3rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Customer picker (admin/customer-picker.js) ---------- */
+/* ==========================================================================
+   18. CUSTOMER PICKER (assets/js/admin/customer-picker.js)
+   ========================================================================== */
 .customer-picker {
   position: relative;
 }
+
 .customer-picker-chosen {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 38px;
-  padding: 6px 10px;
-  border: 1px solid var(--color-border);
+  min-height: var(--admin-control-height);
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
 }
+
 .customer-picker-results {
   position: absolute;
   top: 100%;
   right: 0;
   left: 0;
   z-index: 15;
-  margin: 2px 0 0;
-  padding: 4px;
+  margin: 4px 0 0;
+  padding: 6px;
   list-style: none;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: var(--color-surface);
-  box-shadow: var(--shadow);
+  box-shadow: var(--admin-shadow-lg);
 }
+
 .customer-picker-option {
   width: 100%;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   color: var(--color-text);
   background: transparent;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
+
 .customer-picker-option:hover,
 .customer-picker-option:focus-visible {
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  background: var(--admin-tint);
 }
+
 .customer-picker-option.is-add {
-  color: var(--color-primary);
+  color: var(--admin-link);
   font-weight: 600;
 }
+
 .customer-picker-new {
   display: grid;
   gap: 8px;
   padding: 8px;
 }
-.customer-picker-new input {
-  min-height: 36px;
-  padding: 6px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-}
 
-/* ---------- Customers and warranty screens ---------- */
-.split-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-.split-layout > .card {
-  padding: 18px;
-}
-@media (max-width: 860px) {
-  .split-layout {
-    grid-template-columns: 1fr;
-  }
-}
-.link-button {
-  padding: 0;
-  border: 0;
-  color: var(--color-primary);
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: underline;
-  cursor: pointer;
-}
+/* ==========================================================================
+   19. CUSTOMERS & WARRANTY
+   ========================================================================== */
 .history-list {
   display: grid;
   gap: 6px;
   margin: 0;
   padding-left: 1.1rem;
 }
-.claim-form {
-  padding: 14px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
+
+.history-list li::marker {
+  color: var(--admin-link);
 }
+
+.claim-form {
+  padding: var(--admin-gap);
+  border: 1.5px dashed color-mix(in srgb, var(--admin-link) 40%, var(--color-border));
+  border-radius: 12px;
+  background: var(--admin-tint-soft);
+}
+
 .claim-update {
   min-width: 180px;
   gap: 6px;
 }
-.claim-update select,
-.claim-update input {
-  min-height: 34px;
-  padding: 4px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-}
 
-/* ---------- Website inbox ---------- */
+/* ==========================================================================
+   20. WEBSITE INBOX
+   ========================================================================== */
 .inbox-list {
   display: grid;
   gap: 12px;
 }
+
 .inbox-item {
   display: grid;
-  gap: 8px;
-  padding: 14px;
+  gap: 10px;
+  padding: 16px 18px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 12px;
+  background: var(--color-surface);
 }
+
 .inbox-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
 }
+
 .inbox-body {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
 .inbox-item .admin-actions {
   margin: 0;
+}
+
+/* ==========================================================================
+   21. POINT OF SALE & CASH SUMMARY
+   Layout lives in sales-stock.css; these keep it in step with the admin look.
+   ========================================================================== */
+.admin-page .pos-layout > .card,
+.split-layout > .card {
+  padding: var(--admin-card-padding);
+}
+
+.pos-grand-total dd {
+  color: var(--admin-link);
+  font-family: var(--font-heading);
+}
+
+/* Unclassed summary list on the daily cash summary. */
+.card > dl:not([class]) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px var(--admin-gap);
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--admin-tint-soft);
+}
+
+.card > dl:not([class]) dt {
+  color: var(--color-muted);
+}
+
+.card > dl:not([class]) dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ==========================================================================
+   22. AI ASSISTANT
+   Widget and workspace structure comes from ai.css (shared with the public
+   chatbot); these rules are scoped so only the staff versions change.
+   ========================================================================== */
+.staff-ai-widget .ai-launcher {
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-gradient);
+  box-shadow: 0 10px 24px rgba(31, 95, 214, 0.35);
+}
+
+.staff-ai-widget .ai-launcher:hover {
+  box-shadow: 0 12px 28px rgba(31, 95, 214, 0.45);
+  filter: brightness(1.05);
+}
+
+.staff-ai-widget .ai-panel {
+  overflow: hidden;
+  bottom: 84px;
+  border-radius: var(--admin-radius-card);
+  box-shadow: var(--admin-shadow-lg);
+}
+
+.staff-ai-widget .ai-panel-header {
+  padding: 12px 16px;
+  font-family: var(--font-heading);
+  background: var(--admin-tint-soft);
+}
+
+.staff-ai-widget .ai-panel-header .btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+}
+
+.staff-ai-widget .ai-panel-form {
+  padding: 12px;
+}
+
+.staff-ai-widget .ai-message {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+.assistant-workspace .card {
+  padding: var(--admin-card-padding);
+}
+
+.assistant-workspace .card > h2 {
+  margin-bottom: 8px;
+}
+
+.assistant-workspace .assistant-result pre {
+  border: 1px solid var(--color-border);
+  background: var(--admin-tint-soft);
+}
+
+.assistant-workspace .assistant-result pre:empty {
+  display: none;
+}
+
+/* ==========================================================================
+   23. RESPONSIVE
+   ========================================================================== */
+
+/* Tablet and phone: the sidebar becomes a sticky top bar with a Menu toggle. */
+@media (max-width: 1024px) {
+  .admin-shell {
+    position: sticky;
+    top: 0;
+  }
+
+  .admin-shell-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+  }
+
+  .admin-shell-brand {
+    margin-right: auto;
+    column-gap: 10px;
+    font-size: 1.05rem;
+  }
+
+  .admin-shell-brand .admin-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .admin-shell .admin-shell-menu {
+    display: inline-flex;
+  }
+
+  .admin-shell-tools {
+    flex-wrap: nowrap;
+  }
+
+  .admin-shell-user {
+    margin-right: 4px;
+    text-align: right;
+  }
+
+  .admin-shell-nav {
+    display: none;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding: 12px 12px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .admin-shell.is-open .admin-shell-nav {
+    display: flex;
+  }
+}
+
+@media (max-width: 860px) {
+  .split-layout,
+  .finance-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --admin-card-padding: 18px;
+  }
+
+  .admin-page,
+  .finance-layout {
+    width: min(100% - 24px, var(--admin-content-width));
+    padding-top: 16px;
+  }
+
+  .admin-shell-bar {
+    padding: 10px 12px;
+  }
+
+  .admin-shell-user {
+    display: none;
+  }
+
+  .admin-page > .admin-header,
+  .admin-page > h1,
+  .finance-page-heading,
+  .assistant-workspace-header {
+    margin-bottom: var(--admin-gap);
+    padding: 22px 20px;
+  }
+
+  /* Keep the title readable: fade the decorative squares back. */
+  .admin-page > .admin-header::after,
+  .admin-page > h1::after,
+  .finance-page-heading::after,
+  .assistant-workspace-header::after {
+    opacity: 0.45;
+  }
+
+  .finance-memo {
+    grid-column: auto;
+  }
+
+  .finance-toolbar > .admin-field {
+    flex: 1 1 140px;
+  }
+
+  .admin-actions > input:not([type="checkbox"], [type="radio"]) {
+    flex: 1 1 100%;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 12px;
+  }
+
+  .preview-notice {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-shell .btn {
+    padding: 6px 10px;
+  }
+
+  .btn {
+    white-space: normal;
+  }
+
+  .finance-tabs button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ==========================================================================
+   24. PRINT
+   ========================================================================== */
+@media print {
+  .admin-shell,
+  .staff-ai-widget,
+  .preview-notice {
+    display: none;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .card,
+  .finance-card,
+  .finance-metric {
+    box-shadow: none;
+  }
 }

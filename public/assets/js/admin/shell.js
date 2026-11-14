@@ -61,6 +61,14 @@ function renderShell(user, permissions) {
   const brandSub = document.createElement('small');
   brandSub.textContent = 'JVTEL Enterprise';
   brand.append(brandSub);
+  // Logo image shown beside the brand name (styled by .admin-logo in admin.css).
+  const brandLogo = document.createElement('img');
+  brandLogo.className = 'admin-logo';
+  brandLogo.src = new URL('../../img/JVTEL-LOGO.png', import.meta.url).href;
+  brandLogo.alt = 'JVTEL Enterprise logo';
+  brandLogo.width = 44;
+  brandLogo.height = 44;
+  brand.prepend(brandLogo);
 
   const menuButton = document.createElement('button');
   menuButton.type = 'button';
