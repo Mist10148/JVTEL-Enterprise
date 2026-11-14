@@ -19,16 +19,12 @@
      12. MESSAGES & NOTICES
      13. DASHBOARD & STAT CARDS
      14. LOGIN
-     15. ACCOUNTING (finance workspace)
-     16. REPORTS & AUDIT LOG
-     17. PERMISSIONS
-     18. CUSTOMER PICKER
-     19. CUSTOMERS & WARRANTY
-     20. WEBSITE INBOX
-     21. POINT OF SALE & CASH SUMMARY
-     22. AI ASSISTANT
-     23. RESPONSIVE
-     24. PRINT
+     15. CUSTOMER PICKER
+     16. CUSTOMERS & WARRANTY
+     17. POINT OF SALE
+     18. AI ASSISTANT
+     19. RESPONSIVE
+     20. PRINT
    ========================================================================== */
 
 /* ==========================================================================
@@ -198,8 +194,7 @@ a:hover {
 /* ==========================================================================
    4. PAGE LAYOUT
    ========================================================================== */
-.admin-page,
-.finance-layout {
+.admin-page {
   width: min(100% - 48px, var(--admin-content-width));
   margin: 0 auto;
   padding: 28px 0 56px;
@@ -245,27 +240,13 @@ a:hover {
   align-items: end;
 }
 
-.admin-page > .admin-actions {
-  margin-bottom: 20px;
-}
-
 .admin-muted,
-.admin-hint,
-.optional-label {
+.admin-hint {
   color: var(--color-muted);
 }
 
 .admin-hint {
   font-size: 0.8125rem;
-}
-
-.optional-label {
-  font-weight: 400;
-}
-
-.admin-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .split-layout {
@@ -279,10 +260,7 @@ a:hover {
    5. PAGE HEADER BANNER
    The blue gradient title block used at the top of every public inner page.
    ========================================================================== */
-.admin-page > .admin-header,
-.admin-page > h1,
-.finance-page-heading,
-.assistant-workspace-header {
+.admin-page > .admin-header {
   position: relative;
   overflow: hidden;
   margin: 0 0 24px;
@@ -294,10 +272,7 @@ a:hover {
 }
 
 /* Decorative squares, as on the public banners. */
-.admin-page > .admin-header::after,
-.admin-page > h1::after,
-.finance-page-heading::after,
-.assistant-workspace-header::after {
+.admin-page > .admin-header::after {
   content: "";
   position: absolute;
   top: 0;
@@ -315,32 +290,24 @@ a:hover {
   background-repeat: no-repeat;
 }
 
-.admin-page > .admin-header > *,
-.finance-page-heading > *,
-.assistant-workspace-header > * {
+.admin-page > .admin-header > * {
   position: relative;
   z-index: 1;
 }
 
-.admin-page > .admin-header h1,
-.finance-page-heading h1,
-.assistant-workspace-header h1 {
+.admin-page > .admin-header h1 {
   margin: 0;
   color: #ffffff;
 }
 
-.admin-page > .admin-header p,
-.finance-page-heading p,
-.assistant-workspace-header p {
+.admin-page > .admin-header p {
   max-width: 60ch;
   margin: 6px 0 0;
   color: rgba(255, 255, 255, 0.92);
 }
 
 /* Small line above the title, styled like the public breadcrumb. */
-.admin-page > .admin-header .admin-muted,
-.finance-page-heading .finance-overline,
-.assistant-workspace-header .text-muted:first-child {
+.admin-page > .admin-header .admin-muted {
   margin: 0 0 6px;
   color: rgba(255, 255, 255, 0.85);
   font-size: 0.8125rem;
@@ -349,17 +316,13 @@ a:hover {
 }
 
 /* Buttons on the banner use the white call-to-action style. */
-.admin-page > .admin-header .btn,
-.finance-page-heading .btn,
-.assistant-workspace-header .btn {
+.admin-page > .admin-header .btn {
   border-color: #ffffff;
   color: #1f5fd6;
   background: #ffffff;
 }
 
-.admin-page > .admin-header .btn:hover,
-.finance-page-heading .btn:hover,
-.assistant-workspace-header .btn:hover {
+.admin-page > .admin-header .btn:hover {
   border-color: #ffffff;
   color: #184fb8;
   background: #e3eeff;
@@ -571,9 +534,7 @@ a:hover {
 /* ==========================================================================
    7. CARDS
    ========================================================================== */
-.card,
-.finance-card,
-.finance-metric {
+.card {
   padding: var(--admin-card-padding);
   border: 1px solid var(--color-border);
   border-radius: var(--admin-radius-card);
@@ -586,8 +547,7 @@ a:hover {
 }
 
 .card h2,
-.card h3,
-.finance-card h2 {
+.card h3 {
   margin-bottom: 0;
 }
 
@@ -641,26 +601,6 @@ a:hover {
   color: var(--color-on-primary);
   background: var(--color-primary-hover);
   box-shadow: 0 6px 16px rgba(31, 95, 214, 0.28);
-}
-
-.btn-danger,
-.btn-danger:hover {
-  border-color: var(--color-danger);
-  color: #ffffff;
-  background: var(--color-danger);
-}
-
-.btn-danger:hover {
-  filter: brightness(0.92);
-}
-
-.btn-quiet {
-  border-color: transparent;
-  background: transparent;
-}
-
-.btn-quiet:hover {
-  border-color: transparent;
 }
 
 .btn-small {
@@ -769,8 +709,7 @@ label:has(> input[type="radio"]) {
   cursor: pointer;
 }
 
-.admin-form,
-.finance-inline-form {
+.admin-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   align-items: end;
@@ -785,14 +724,12 @@ label:has(> input[type="radio"]) {
   grid-column: 1 / -1;
 }
 
-.admin-field,
-.finance-search {
+.admin-field {
   display: grid;
   gap: 6px;
 }
 
-.admin-field label,
-.finance-search label {
+.admin-field label {
   margin-bottom: 0;
 }
 
@@ -808,10 +745,6 @@ label:has(> input[type="radio"]) {
 
 .admin-header .admin-field {
   min-width: min(100%, 200px);
-}
-
-.form-row {
-  margin-bottom: var(--admin-gap);
 }
 
 /* ==========================================================================
@@ -878,8 +811,7 @@ label:has(> input[type="radio"]) {
   margin: 2px 4px 2px 0;
 }
 
-.admin-empty,
-.finance-empty {
+.admin-empty {
   color: var(--color-muted);
   font-size: 0.9rem;
 }
@@ -892,9 +824,7 @@ label:has(> input[type="radio"]) {
 /* ==========================================================================
    11. BADGES & STATUS PILLS
    ========================================================================== */
-.badge,
-.finance-status,
-.accounting-pill {
+.badge {
   display: inline-block;
   padding: 3px 10px;
   border-radius: var(--admin-radius-pill);
@@ -906,15 +836,12 @@ label:has(> input[type="radio"]) {
   white-space: nowrap;
 }
 
-.badge-success,
-.finance-status.is-active,
-.accounting-pill[data-state="balanced"] {
+.badge-success {
   color: var(--color-success);
   background: color-mix(in srgb, var(--color-success) 13%, transparent);
 }
 
-.badge-warning,
-.accounting-pill[data-state="unbalanced"] {
+.badge-warning {
   color: var(--color-warning);
   background: color-mix(in srgb, var(--color-warning) 15%, transparent);
 }
@@ -922,11 +849,6 @@ label:has(> input[type="radio"]) {
 .badge-danger {
   color: var(--color-danger);
   background: color-mix(in srgb, var(--color-danger) 13%, transparent);
-}
-
-.finance-status.is-inactive {
-  color: var(--color-muted);
-  background: color-mix(in srgb, var(--color-muted) 14%, transparent);
 }
 
 /* ==========================================================================
@@ -1008,36 +930,28 @@ label:has(> input[type="radio"]) {
 
 /* ==========================================================================
    13. DASHBOARD & STAT CARDS
-   Shared by the dashboard, report summaries and accounting metrics.
    ========================================================================== */
-.accounting-stats,
-.finance-metrics {
+.accounting-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--admin-gap);
   margin-bottom: 20px;
 }
 
-.accounting-stats .card,
-.finance-metric,
-.report-stat {
+.accounting-stats .card {
   display: grid;
   align-content: start;
   gap: 4px;
   padding: 20px;
 }
 
-.accounting-stats .card > span,
-.finance-metric span,
-.report-stat > span {
+.accounting-stats .card > span {
   color: var(--color-muted);
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
-.accounting-stats strong,
-.finance-metric strong,
-.report-stat strong {
+.accounting-stats strong {
   color: var(--admin-link);
   font-family: var(--font-heading);
   font-size: 1.75rem;
@@ -1046,9 +960,7 @@ label:has(> input[type="radio"]) {
   font-variant-numeric: tabular-nums;
 }
 
-.accounting-stats small,
-.finance-metric small,
-.report-stat small {
+.accounting-stats small {
   color: var(--color-muted);
   font-size: 0.8125rem;
 }
@@ -1121,8 +1033,7 @@ label:has(> input[type="radio"]) {
 }
 
 /* Green section eyebrow, as above every public section title. */
-.accounting-eyebrow,
-.finance-overline {
+.accounting-eyebrow {
   margin: 0 0 6px;
   color: var(--admin-green);
   font-size: 0.75rem;
@@ -1132,299 +1043,7 @@ label:has(> input[type="radio"]) {
 }
 
 /* ==========================================================================
-   15. ACCOUNTING (finance workspace)
-   ========================================================================== */
-/* Workspace strip: brand on the left, signed-in user on the right. */
-.finance-sidebar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: var(--admin-gap);
-}
-
-.finance-brand,
-.finance-sidebar-footer {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-text);
-  font-size: 0.9rem;
-  line-height: 1.25;
-}
-
-.finance-brand small,
-.finance-sidebar-footer small {
-  display: block;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-}
-
-.finance-brand-mark,
-.finance-avatar,
-.guidance-mark {
-  display: inline-grid;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  font-weight: 700;
-}
-
-/* Logo image in the accounting workspace strip. */
-.finance-brand-mark {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.finance-avatar,
-.guidance-mark {
-  border-radius: 50%;
-  color: var(--admin-link);
-  background: var(--admin-tint);
-}
-
-.guidance-mark {
-  margin-bottom: 12px;
-}
-
-.finance-workspace {
-  display: none;
-}
-
-.finance-topbar,
-.finance-page-heading,
-.finance-card-heading,
-.finance-composer-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.finance-topbar {
-  margin-bottom: var(--admin-gap);
-}
-
-.finance-crumb {
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.finance-period {
-  padding: 6px 14px;
-  border-radius: var(--admin-radius-pill);
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.18);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.finance-period:empty {
-  display: none;
-}
-
-/* Section tabs: the filter pills from the public price list. */
-.finance-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 20px;
-}
-
-.finance-tabs button {
-  min-height: 40px;
-  padding: 8px 18px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--admin-radius-pill);
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.finance-tabs button:hover {
-  border-color: var(--admin-link);
-  color: var(--admin-link);
-}
-
-.finance-tabs button[aria-selected="true"] {
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  font-weight: 600;
-}
-
-.finance-tab-panel {
-  margin: 0 0 20px;
-}
-
-.finance-overview-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-  gap: var(--admin-gap);
-}
-
-.finance-card-heading {
-  margin-bottom: 14px;
-}
-
-.finance-card-heading h2,
-.finance-composer h3 {
-  margin: 0;
-}
-
-.finance-guidance {
-  align-self: start;
-}
-
-.finance-guidance h2 {
-  margin-bottom: 8px;
-}
-
-.finance-help,
-.finance-guidance p:not(.finance-overline),
-.finance-composer-heading p,
-.finance-posting-note,
-.finance-ledger-summary,
-.finance-reconciliation-note {
-  color: var(--color-muted);
-  font-size: 0.875rem;
-}
-
-.finance-help {
-  margin: 4px 0 12px;
-}
-
-.finance-ledger-summary {
-  margin: 12px 0;
-}
-
-.finance-toolbar,
-.finance-form-actions,
-.finance-totals {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 12px;
-  margin: 12px 0;
-}
-
-.finance-inline-form {
-  margin: 12px 0;
-}
-
-.finance-composer {
-  display: grid;
-  gap: var(--admin-gap);
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border);
-}
-
-.finance-memo {
-  grid-column: span 2;
-}
-
-.finance-table {
-  min-width: 650px;
-}
-
-.finance-account-name {
-  max-width: 210px;
-  min-height: 36px;
-  padding: 6px 10px;
-}
-
-.finance-lines-table :is(input, select) {
-  min-width: 100px;
-  max-width: 220px;
-}
-
-.finance-lines-table td:nth-child(2) input {
-  min-width: 140px;
-}
-
-/* Running debit / credit totals under the journal lines. */
-.finance-balance-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: var(--admin-tint-soft);
-}
-
-.finance-totals {
-  gap: 24px;
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-}
-
-.finance-totals strong {
-  display: block;
-  color: var(--color-text);
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ==========================================================================
-   16. REPORTS & AUDIT LOG
-   ========================================================================== */
-.report-export-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding-top: var(--admin-gap);
-  border-top: 1px solid var(--color-border);
-}
-
-.report-export-actions .finance-help {
-  flex: 1 1 260px;
-  margin: 0;
-}
-
-/* ==========================================================================
-   17. PERMISSIONS
-   ========================================================================== */
-.permission-modules {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
-}
-
-.permission-modules .admin-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--admin-tint-soft);
-  font-weight: 500;
-  text-transform: capitalize;
-  cursor: pointer;
-}
-
-.permission-table td:first-child,
-.permission-table td:nth-child(2) {
-  text-transform: capitalize;
-}
-
-/* ==========================================================================
-   18. CUSTOMER PICKER (assets/js/admin/customer-picker.js)
+   15. CUSTOMER PICKER (assets/js/admin/customer-picker.js)
    ========================================================================== */
 .customer-picker {
   position: relative;
@@ -1486,7 +1105,7 @@ label:has(> input[type="radio"]) {
 }
 
 /* ==========================================================================
-   19. CUSTOMERS & WARRANTY
+   16. CUSTOMERS & WARRANTY
    ========================================================================== */
 .history-list {
   display: grid;
@@ -1512,41 +1131,7 @@ label:has(> input[type="radio"]) {
 }
 
 /* ==========================================================================
-   20. WEBSITE INBOX
-   ========================================================================== */
-.inbox-list {
-  display: grid;
-  gap: 12px;
-}
-
-.inbox-item {
-  display: grid;
-  gap: 10px;
-  padding: 16px 18px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
-}
-
-.inbox-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-}
-
-.inbox-body {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.inbox-item .admin-actions {
-  margin: 0;
-}
-
-/* ==========================================================================
-   21. POINT OF SALE & CASH SUMMARY
+   17. POINT OF SALE
    Layout lives in sales-stock.css; these keep it in step with the admin look.
    ========================================================================== */
 .admin-page .pos-layout > .card,
@@ -1559,32 +1144,10 @@ label:has(> input[type="radio"]) {
   font-family: var(--font-heading);
 }
 
-/* Unclassed summary list on the daily cash summary. */
-.card > dl:not([class]) {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px var(--admin-gap);
-  margin: 0;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: var(--admin-tint-soft);
-}
-
-.card > dl:not([class]) dt {
-  color: var(--color-muted);
-}
-
-.card > dl:not([class]) dd {
-  margin: 0;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
 /* ==========================================================================
-   22. AI ASSISTANT
-   Widget and workspace structure comes from ai.css (shared with the public
-   chatbot); these rules are scoped so only the staff versions change.
+   18. AI ASSISTANT
+   Widget structure comes from ai.css (shared with the public chatbot);
+   these rules are scoped so only the staff widget changes.
    ========================================================================== */
 .staff-ai-widget .ai-launcher {
   min-height: 48px;
@@ -1630,25 +1193,8 @@ label:has(> input[type="radio"]) {
   border-radius: 12px;
 }
 
-.assistant-workspace .card {
-  padding: var(--admin-card-padding);
-}
-
-.assistant-workspace .card > h2 {
-  margin-bottom: 8px;
-}
-
-.assistant-workspace .assistant-result pre {
-  border: 1px solid var(--color-border);
-  background: var(--admin-tint-soft);
-}
-
-.assistant-workspace .assistant-result pre:empty {
-  display: none;
-}
-
 /* ==========================================================================
-   23. RESPONSIVE
+   19. RESPONSIVE
    ========================================================================== */
 
 /* Tablet and phone: the sidebar becomes a sticky top bar with a Menu toggle. */
@@ -1704,8 +1250,7 @@ label:has(> input[type="radio"]) {
 }
 
 @media (max-width: 860px) {
-  .split-layout,
-  .finance-overview-grid {
+  .split-layout {
     grid-template-columns: 1fr;
   }
 }
@@ -1715,8 +1260,7 @@ label:has(> input[type="radio"]) {
     --admin-card-padding: 18px;
   }
 
-  .admin-page,
-  .finance-layout {
+  .admin-page {
     width: min(100% - 24px, var(--admin-content-width));
     padding-top: 16px;
   }
@@ -1729,28 +1273,14 @@ label:has(> input[type="radio"]) {
     display: none;
   }
 
-  .admin-page > .admin-header,
-  .admin-page > h1,
-  .finance-page-heading,
-  .assistant-workspace-header {
+  .admin-page > .admin-header {
     margin-bottom: var(--admin-gap);
     padding: 22px 20px;
   }
 
   /* Keep the title readable: fade the decorative squares back. */
-  .admin-page > .admin-header::after,
-  .admin-page > h1::after,
-  .finance-page-heading::after,
-  .assistant-workspace-header::after {
+  .admin-page > .admin-header::after {
     opacity: 0.45;
-  }
-
-  .finance-memo {
-    grid-column: auto;
-  }
-
-  .finance-toolbar > .admin-field {
-    flex: 1 1 140px;
   }
 
   .admin-actions > input:not([type="checkbox"], [type="radio"]) {
@@ -1775,14 +1305,10 @@ label:has(> input[type="radio"]) {
   .btn {
     white-space: normal;
   }
-
-  .finance-tabs button {
-    flex: 1 1 auto;
-  }
 }
 
 /* ==========================================================================
-   24. PRINT
+   20. PRINT
    ========================================================================== */
 @media print {
   .admin-shell,
@@ -1795,9 +1321,7 @@ label:has(> input[type="radio"]) {
     background: #ffffff;
   }
 
-  .card,
-  .finance-card,
-  .finance-metric {
+  .card {
     box-shadow: none;
   }
 }
