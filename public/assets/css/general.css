@@ -47,3 +47,21 @@
   .site-theme-button, .site-menu-button { font-size: .78rem; padding: 7px; }
   .site-message { min-height: 38px; padding: 7px 9px; font-size: .78rem; }
 }
+
+/* Reusable public product card. */
+.catalog-card { display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 2px 5px rgba(50,70,100,.08), 0 6px 14px rgba(50,70,100,.12), 0 12px 22px rgba(50,70,100,.04); transition: transform .2s, box-shadow .2s; }
+.catalog-card:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(50,70,100,.1), 0 12px 26px rgba(50,70,100,.13); }
+.catalog-card-image { display: grid; place-items: center; width: 100%; height: 174px; overflow: hidden; border-radius: 13px; background: linear-gradient(180deg, #c7edff, #f6fbff); }
+.catalog-card-image img { width: 100%; height: 100%; object-fit: cover; }
+.catalog-card-placeholder { color: #526b80; font-size: .85rem; }
+.catalog-card-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.catalog-badge { padding: 4px 10px; border-radius: 20px; font-size: .75rem; line-height: 1.2; }
+.catalog-badge-demo { color: #245ec2; background: #eaf2ff; }
+.catalog-badge-stock { color: #137b3c; background: #e5f7eb; }
+.catalog-card-brand { margin: 12px 0 0; color: var(--color-primary); font-size: .9rem; font-weight: 700; }
+.catalog-card-name { margin: 0; color: var(--color-text); font-size: 1.25rem; line-height: 1.2; }
+.catalog-card-description { margin: 7px 0 0; color: var(--color-muted); font-size: .75rem; }
+.catalog-card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 12px; }
+.catalog-card-price { color: var(--color-text); font-size: 1.25rem; font-weight: 800; }
+.catalog-card-button { min-height: 38px; padding: 7px 13px; font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) { .catalog-card { transition: none; } .catalog-card:hover { transform: none; } }

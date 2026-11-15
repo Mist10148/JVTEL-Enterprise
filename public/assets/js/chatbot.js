@@ -2,18 +2,39 @@ import { apiPost } from './api.js';
 
 export function mountPublicChatbot() {
   const launcher = document.createElement('button');
-  launcher.className = 'btn btn-primary ai-launcher';
+  launcher.className = 'ai-launcher chat-button';
   launcher.type = 'button';
-  launcher.textContent = 'Chat with us';
+  const icon = document.createElement('span');
+  icon.className = 'chat-button-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.5-.7L4 21l1.4-4A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
+  launcher.append(icon, document.createTextNode('Ask JVTEL Bot'));
   launcher.setAttribute('aria-expanded', 'false');
 
   const panel = createPanel('JVTEL assistant', 'Hi! Ask me about our products, prices, store hours or services. If I do not know, I will connect you with the shop.');
   panel.id = 'public-chat-panel';
   launcher.setAttribute('aria-controls', panel.id);
+  const trigger = document.querySelector('#featured-section');
+  function updateVisibility() {
+    const visible = !trigger || !panel.hidden || trigger.getBoundingClientRect().top <= window.innerHeight * 0.75;
+    launcher.classList.toggle('is-concealed', !visible);
+    launcher.tabIndex = visible ? 0 : -1;
+    launcher.setAttribute('aria-hidden', String(!visible));
+    if (!visible && document.activeElement === launcher) {
+      const heading = document.querySelector('#hero-title');
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    }
+  }
+  if (trigger) {
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+  }
+  updateVisibility();
   launcher.addEventListener('click', function () {
     const isOpen = !panel.hidden;
     panel.hidden = isOpen;
     launcher.setAttribute('aria-expanded', String(!isOpen));
+    updateVisibility();
     if (!isOpen) {
       panel.querySelector('input').focus();
     }
@@ -23,6 +44,7 @@ export function mountPublicChatbot() {
     panel.hidden = true;
     launcher.setAttribute('aria-expanded', 'false');
     launcher.focus();
+    updateVisibility();
   });
 
   panel.querySelector('form').addEventListener('submit', async function (event) {

@@ -27,6 +27,37 @@ async function fillStoreDetails() {
   }
 }
 
+// This card uses only public product fields; sample cards never advertise stock or prices.
+function createFeaturedCard(product, demo = false) {
+  const card = el('article', 'catalog-card');
+  const imageArea = el('div', 'catalog-card-image');
+  const placeholder = () => el('span', 'catalog-card-placeholder', demo ? 'Sample image' : 'Photo unavailable');
+  if (product.image_url) {
+    const img = el('img');
+    img.src = product.image_url;
+    img.alt = product.name;
+    img.loading = 'lazy';
+    img.addEventListener('error', () => imageArea.replaceChildren(placeholder()), { once: true });
+    imageArea.append(img);
+  } else imageArea.append(placeholder());
+  const badges = el('div', 'catalog-card-badges');
+  if (demo) badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Demo'));
+  else if (product.in_stock) badges.append(el('span', 'catalog-badge catalog-badge-stock', 'In stock'));
+  card.append(imageArea, badges);
+  if (product.brand) card.append(el('p', 'catalog-card-brand', product.brand));
+  card.append(el('h3', 'catalog-card-name', product.name));
+  const details = Object.values(product.variant || {}).filter(value => typeof value === 'string' || typeof value === 'number');
+  if (details.length) card.append(el('p', 'catalog-card-description', details.join(' | ')));
+  const footer = el('div', 'catalog-card-footer');
+  footer.append(el('span', 'catalog-card-price', demo ? 'Price on request' : formatPeso(product.selling_price)));
+  const inquiry = el('a', 'btn general-button general-button-outline catalog-card-button', 'Inquire');
+  inquiry.href = 'contact.html';
+  inquiry.setAttribute('aria-label', demo ? 'Contact JVTEL about products' : 'Inquire about ' + product.name);
+  footer.append(inquiry);
+  card.append(footer);
+  return card;
+}
+
 async function loadFeatured() {
   const grid = document.querySelector('#featured-products');
   const status = document.querySelector('#featured-status');
@@ -37,29 +68,12 @@ async function loadFeatured() {
       status.textContent = 'New stock is on the way. Visit the store or message us.';
       return;
     }
-    grid.replaceChildren(
-      ...featured.map((product) => {
-        const card = el('article', 'card product-card');
-        if (product.image_url) {
-          const img = el('img', 'product-image');
-          img.src = product.image_url;
-          img.alt = product.name;
-          img.loading = 'lazy';
-          card.append(img);
-        } else {
-          card.append(el('div', 'product-image-placeholder', product.brand || product.category_name || 'JVTEL'));
-        }
-        card.append(
-          el('h3', '', product.name),
-          el('p', 'muted', [product.brand, product.category_name].filter(Boolean).join(' · ')),
-          el('p', 'product-price', formatPeso(product.selling_price)),
-        );
-        return card;
-      }),
-    );
+    grid.replaceChildren(...featured.map(product => createFeaturedCard(product)));
     status.textContent = '';
   } catch (error) {
-    status.textContent = 'Featured products could not load right now. Try the Products page.';
+    status.textContent = 'Sample cards shown while featured products are unavailable.';
+    const samples = Array.from({ length: 4 }, (_, index) => ({ name: 'Sample gadget ' + (index + 1), brand: 'JVTEL' }));
+    grid.replaceChildren(...samples.map(product => createFeaturedCard(product, true)));
   }
 }
 

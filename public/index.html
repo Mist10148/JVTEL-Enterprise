@@ -35,16 +35,18 @@
         </div>
       </div>
     </section>
-    <div class="container home-sections">
-    <section class="section" aria-labelledby="featured-title">
-      <div class="section-header">
-        <h2 id="featured-title">Featured products</h2>
-        <a href="products.html">See all products</a>
+    <section class="home-featured" id="featured-section" aria-labelledby="featured-title">
+      <div class="container home-featured-inner">
+        <p class="home-featured-eyebrow">Shop gadgets</p>
+        <div class="home-featured-heading">
+          <div><h2 id="featured-title">Featured Products</h2><p>Explore gadgets available at JVTEL.</p></div>
+          <a href="products.html">See all products</a>
+        </div>
+        <p id="featured-status" role="status">Loading products&hellip;</p>
+        <div id="featured-products" class="home-featured-grid"></div>
       </div>
-      <p id="featured-status" class="muted" role="status">Loading products…</p>
-      <div id="featured-products" class="card-grid"></div>
     </section>
-
+    <div class="container home-sections">
     <section class="section" aria-labelledby="services-title">
       <div class="section-header">
         <h2 id="services-title">Repair services</h2>

@@ -27,3 +27,20 @@
 [data-theme="dark"] .home-description, [data-theme="dark"] .home-facts span, [data-theme="dark"] .home-eyebrow { color: #c2d0e5; }
 @media (max-width: 900px) { .home-hero-inner { grid-template-columns: 1fr; gap: 30px; } .home-visual { width: min(100%, 650px); margin: auto; } }
 @media (max-width: 550px) { .home-hero-inner { padding-top: 40px; padding-bottom: 85px; } .home-intro h1 { font-size: 2.45rem; } .home-description { font-size: 1rem; } .home-actions .general-button { flex: 1 1 100%; } .home-facts { gap: 35px; } .home-visual { min-height: 360px; } .home-photo-back { top: 85px; height: 190px; } .home-photo-front { top: 70px; height: 220px; } .home-feature-warranty { left: 0; bottom: 0; } .home-feature-deals { right: 0; bottom: -70px; } .home-feature-repair { top: 0; } }
+
+/* Featured products are a separate, full-width section beneath the hero. */
+.home-featured { background: linear-gradient(180deg, #dbeafd, #f3f7fc); padding: 70px 0 90px; }
+.home-featured-inner { max-width: 1280px; }
+.home-featured-eyebrow { margin: 0; color: #198e49; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+.home-featured-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 15px; }
+.home-featured-heading h2 { margin: 0; color: #10213e; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.03em; }
+.home-featured-heading p { margin: 4px 0 0; color: #526581; }
+.home-featured-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+#featured-status { color: #526581; margin: 12px 0 0; }
+#featured-status:empty { display: none; }
+[data-theme="dark"] .home-featured { background: linear-gradient(180deg, #1b304d, #141d2b); }
+[data-theme="dark"] .home-featured-heading h2 { color: #edf4ff; }
+[data-theme="dark"] .home-featured-heading p, [data-theme="dark"] #featured-status { color: #c2d0e5; }
+[data-theme="dark"] .home-featured-eyebrow { color: #6cdb94; }
+@media (max-width: 950px) { .home-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .home-featured { padding: 48px 0 64px; } .home-featured-grid { grid-template-columns: 1fr; gap: 16px; } }
