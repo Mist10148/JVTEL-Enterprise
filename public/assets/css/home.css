@@ -1,0 +1,29 @@
+﻿/* Homepage hero; reusable controls live in general.css. */
+.home-main { padding-top: 0; }
+.home-hero { background: linear-gradient(145deg, #f1f6fc, #dbeafd); }
+.home-hero-inner { max-width: 1280px; min-height: 615px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 40px; padding-top: 55px; padding-bottom: 55px; }
+.home-eyebrow { color: #48678f; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.home-intro h1 { max-width: 580px; color: #10213e; font-size: clamp(2.5rem, 4vw, 3.7rem); line-height: 1.08; letter-spacing: -.035em; }
+.home-intro h1 span { color: #2874df; }
+.home-description { max-width: 540px; color: #526581; font-size: 1.2rem; line-height: 1.45; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+.home-actions .general-button { min-height: 60px; min-width: 210px; }
+.home-facts { display: flex; gap: 75px; margin-top: 28px; }
+.home-facts div { display: grid; }
+.home-facts strong { color: #2874df; font-size: 1.8rem; line-height: 1.1; }
+.home-facts span { color: #526581; }
+.home-visual { position: relative; min-height: 475px; }
+.home-photo { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: 18px; color: #526b8d; background: linear-gradient(135deg, #c9dbef, #e6eff9 50%, #b9cde5); text-align: center; font-weight: 700; }
+.home-photo-back { top: 100px; left: 0; width: 100%; height: 270px; }
+.home-photo-front { top: 76px; left: 19%; width: 63%; height: 315px; border: 4px solid rgba(255,255,255,.65); box-shadow: 0 15px 35px rgba(40,68,104,.18); font-size: 1.4rem; }
+.home-photo small { font-size: .8rem; font-weight: 400; }
+.home-visual .feature-card { position: absolute; z-index: 1; }
+.home-feature-repair { top: 0; right: 0; }
+.home-feature-warranty { bottom: 0; left: -35px; }
+.home-feature-deals { right: 5%; bottom: -20px; }
+[data-theme="dark"] .home-hero { background: linear-gradient(145deg, #182638, #1b304d); }
+[data-theme="dark"] .home-intro h1 { color: #edf4ff; }
+[data-theme="dark"] .home-intro h1 span, [data-theme="dark"] .home-facts strong { color: #83afff; }
+[data-theme="dark"] .home-description, [data-theme="dark"] .home-facts span, [data-theme="dark"] .home-eyebrow { color: #c2d0e5; }
+@media (max-width: 900px) { .home-hero-inner { grid-template-columns: 1fr; gap: 30px; } .home-visual { width: min(100%, 650px); margin: auto; } }
+@media (max-width: 550px) { .home-hero-inner { padding-top: 40px; padding-bottom: 85px; } .home-intro h1 { font-size: 2.45rem; } .home-description { font-size: 1rem; } .home-actions .general-button { flex: 1 1 100%; } .home-facts { gap: 35px; } .home-visual { min-height: 360px; } .home-photo-back { top: 85px; height: 190px; } .home-photo-front { top: 70px; height: 220px; } .home-feature-warranty { left: 0; bottom: 0; } .home-feature-deals { right: 0; bottom: -70px; } .home-feature-repair { top: 0; } }

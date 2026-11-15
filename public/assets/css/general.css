@@ -1,0 +1,49 @@
+﻿/* Public reusable components. Load after base.css and public.css. */
+.general-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 12px 18px; border: 2px solid var(--color-primary);
+  border-radius: 12px; font-weight: 600; line-height: 1.4; text-align: center;
+  transition: background-color .2s, color .2s, box-shadow .2s, transform .2s;
+}
+.general-button.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.general-button.btn-primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); color: var(--color-on-primary); box-shadow: 0 6px 16px rgba(31,95,214,.28); }
+.general-button-outline { color: var(--color-primary); background: var(--color-surface); }
+.general-button-outline:hover { color: var(--color-primary-hover); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface)); box-shadow: 0 3px 8px rgba(40,120,255,.08); }
+.general-button:active { transform: translateY(1px); }
+.general-button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.feature-card { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 62px; padding: 10px 15px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 4px 10px rgba(85,115,155,.12), 0 10px 22px rgba(85,115,155,.10); color: var(--color-text); }
+.feature-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 4px; background: #e7f7ed; color: #168348; font-size: 23px; }
+.feature-icon-blue { color: #2878ff; background: #e8f0ff; }
+.feature-icon-red { color: #d94650; background: #ffebed; }
+.feature-content { display: flex; flex-direction: column; gap: 2px; }
+.feature-title { font-size: 13px; line-height: 1.2; }
+.feature-description { color: var(--color-muted); font-size: 12px; line-height: 1.3; }
+/* The header is shared by every public page. */
+.site-header { border: 0; box-shadow: 0 4px 24px rgba(41,69,106,.06); }
+.site-header-inner { max-width: 1280px; gap: 18px; min-height: 100px; }
+.site-brand { flex: 0 0 auto; margin-right: auto; }
+.site-brand { align-items: center; gap: 4px; }
+.site-brand img { width: 64px; height: 64px; object-fit: contain; }
+.site-brand-text { display: grid; line-height: 1; }
+.site-brand-text strong { font-size: 1.45rem; }
+.site-brand-text span { color: #249657; font-size: .66rem; letter-spacing: .03em; }
+.site-nav { align-items: center; justify-content: center; flex-wrap: nowrap; gap: 4px; }
+.site-nav a { padding: 8px 10px; border-radius: 999px; color: var(--color-muted); white-space: nowrap; }
+.site-nav a[aria-current="page"] { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-primary); text-decoration: none; }
+.site-theme-button { flex: 0 0 auto; border-radius: 999px; white-space: nowrap; }
+.site-message { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 1100px) {
+  .site-header-inner { flex-wrap: wrap; min-height: 76px; }
+  .site-menu-button { display: inline-flex; }
+  .site-nav { display: none; order: 5; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: var(--space-2); }
+  .site-header.is-open .site-nav { display: flex; }
+  .site-nav a { border-radius: 6px; padding: 9px 12px; }
+}
+@media (max-width: 480px) {
+  .site-header-inner { gap: 8px; }
+  .site-brand img { width: 42px; height: 42px; }
+  .site-brand-text strong { font-size: 1rem; }
+  .site-brand-text span { font-size: .5rem; }
+  .site-theme-button, .site-menu-button { font-size: .78rem; padding: 7px; }
+  .site-message { min-height: 38px; padding: 7px 9px; font-size: .78rem; }
+}

@@ -195,3 +195,9 @@ The remaining work is tracked in the [prototype checklist](docs/tasks/prototype-
 ## License
 
 Developed as a Web Development final project for academic purposes. All JVTEL Enterprise names and business details belong to their owner.
+
+## Public CSS organization
+
+Public pages load `base.css` for site-wide tokens and defaults, then `public.css` for the public layout, and `general.css` for reusable public components. Page or feature styles, such as `home.css` or `product.css`, load afterwards. Admin pages keep their own `admin.css` styling.
+
+Use `btn btn-primary general-button` for a filled public action and `btn general-button general-button-outline` for an outlined action. A `feature-card` contains a `feature-icon` and `feature-content` with a `feature-title` and `feature-description`. Keep page-specific positioning in the page stylesheet; use the shared theme variables for colors.

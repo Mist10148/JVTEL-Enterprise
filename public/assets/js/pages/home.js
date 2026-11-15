@@ -1,6 +1,6 @@
 import { apiGet } from '../api.js';
 import { loadSite } from '../nav.js';
-import { el, formatPeso, mapLink } from './common.js';
+import { el, formatPeso } from './common.js';
 
 const SERVICE_TEXT = {
   'Gadget Repair & Troubleshooting': 'Screens, batteries, charging ports, cameras, water damage and software problems.',
@@ -11,13 +11,7 @@ const SERVICE_TEXT = {
 
 async function fillStoreDetails() {
   try {
-    const { business, services } = await loadSite();
-    if (business.tagline) document.querySelector('#hero-tagline').textContent = business.tagline;
-    document.querySelector('#store-hours').textContent = business.hours || 'Please message us for today’s hours.';
-    document.querySelector('#store-address').textContent = business.address || '';
-    document.querySelector('#store-phone').textContent = business.phone || '';
-    document.querySelector('#map-link').href = mapLink(business.address);
-
+    const { services } = await loadSite();
     const list = document.querySelector('#service-cards');
     if (services.length) {
       list.replaceChildren(
@@ -29,7 +23,7 @@ async function fillStoreDetails() {
       );
     }
   } catch (error) {
-    document.querySelector('#store-hours').textContent = 'Store details are temporarily unavailable.';
+    /* Keep the static service cards when the API is unavailable. */
   }
 }
 

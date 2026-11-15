@@ -8,34 +8,34 @@
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/public.css">
+  <link rel="stylesheet" href="assets/css/general.css">
+  <link rel="stylesheet" href="assets/css/home.css">
   <link rel="stylesheet" href="assets/css/ai.css">
 </head>
 <body>
-  <main class="container">
-    <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <p class="muted">Marymart Mall · Iloilo City</p>
-        <h1 id="hero-title">Gadgets, accessories and repairs you can trust</h1>
-        <p id="hero-tagline">Your go-to shop for high quality gadget needs and repair services.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="products.html">Browse products</a>
-          <a class="btn" href="contact.html">Contact us</a>
+  <main class="home-main">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="container home-hero-inner">
+        <div class="home-intro">
+          <p class="home-eyebrow">JVTEL ENTERPRISE &middot; ILOILO CITY</p>
+          <h1 id="hero-title">Your go-to shop for <span>gadgets &amp; repair services</span></h1>
+          <p class="home-description">Brand-new and pre-owned smartphones, tablets and accessories &mdash; plus reliable repairs for phones, tablets and laptops, right here in Iloilo City.</p>
+          <div class="home-actions">
+            <a class="btn btn-primary general-button" href="products.html">Browse Products</a>
+            <a class="btn general-button general-button-outline" href="services.html">View Repair Services</a>
+          </div>
+          <div class="home-facts"><div><strong>20+</strong><span>Years serving Iloilo</span></div><div><strong>Local</strong><span>Service you can count on</span></div></div>
+        </div>
+        <div class="home-visual" aria-label="Store photos coming soon">
+          <div class="home-photo home-photo-back"><span>Store photo coming soon</span></div>
+          <div class="home-photo home-photo-front"><span>JVTEL Enterprise<br><small>Store photo coming soon</small></span></div>
+          <div class="feature-card home-feature-repair"><span class="feature-icon feature-icon-blue" aria-hidden="true">&#9881;</span><span class="feature-content"><strong class="feature-title">Repairs from &#8369;350</strong><span class="feature-description">Ask us about your device</span></span></div>
+          <div class="feature-card home-feature-warranty"><span class="feature-icon" aria-hidden="true">&#10003;</span><span class="feature-content"><strong class="feature-title">Warranty assistance</strong><span class="feature-description">Help with eligible purchases</span></span></div>
+          <div class="feature-card home-feature-deals"><span class="feature-icon feature-icon-red" aria-hidden="true">&#9826;</span><span class="feature-content"><strong class="feature-title">Sulit deals</strong><span class="feature-description">Explore gadgets and accessories</span></span></div>
         </div>
       </div>
-      <aside class="card hero-panel" aria-labelledby="visit-title">
-        <h2 id="visit-title">Visit the store</h2>
-        <dl>
-          <dt>Hours</dt>
-          <dd id="store-hours">Loading…</dd>
-          <dt>Address</dt>
-          <dd id="store-address"></dd>
-          <dt>Phone</dt>
-          <dd id="store-phone"></dd>
-        </dl>
-        <a id="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Marymart%20Mall%20Iloilo%20City" target="_blank" rel="noopener">Open in Google Maps</a>
-      </aside>
     </section>
-
+    <div class="container home-sections">
     <section class="section" aria-labelledby="featured-title">
       <div class="section-header">
         <h2 id="featured-title">Featured products</h2>
@@ -64,6 +64,7 @@
       </div>
       <div id="home-reviews" class="card-grid"></div>
     </section>
+    </div>
   </main>
 
   <script type="module" src="assets/js/nav.js"></script>

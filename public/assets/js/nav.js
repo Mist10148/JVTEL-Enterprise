@@ -5,9 +5,11 @@ import './chatbot.js';
 
 const LINKS = [
   ['Home', 'index.html'],
+  ['About', 'about.html'],
   ['Products', 'products.html'],
   ['Services', 'services.html'],
   ['Warranty', 'warranty.html'],
+  ['Testimonials', 'testimonials.html'],
   ['FAQ', 'faq.html'],
   ['Contact', 'contact.html'],
 ];
@@ -42,7 +44,12 @@ function buildHeader() {
 
   const brand = el('a', 'site-brand');
   brand.href = 'index.html';
-  brand.append(el('strong', '', 'JVTEL'), el('span', '', 'Enterprise'));
+  const logo = document.createElement('img');
+  logo.src = 'assets/img/JVTEL-LOGO.png';
+  logo.alt = '';
+  const brandText = el('span', 'site-brand-text');
+  brandText.append(el('strong', '', 'JVTEL'), el('span', '', 'ENTERPRISE'));
+  brand.append(logo, brandText);
 
   const menu = el('button', 'btn site-menu-button', 'Menu');
   menu.type = 'button';
@@ -72,7 +79,10 @@ function buildHeader() {
     menu.setAttribute('aria-expanded', String(open));
   });
 
-  inner.append(brand, menu, nav, theme);
+  const message = el('a', 'btn btn-primary general-button site-message', 'Message Us');
+  message.href = 'contact.html';
+
+  inner.append(brand, menu, nav, theme, message);
   header.append(inner);
   return header;
 }
