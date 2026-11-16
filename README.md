@@ -207,3 +207,5 @@ The reusable `catalog-card` component uses `catalog-card-image`, `catalog-card-b
 Use `service-card` with `service-card-icon`, `service-card-title`, `service-card-description`, and `service-card-footer` for reusable repair cards; the homepage renderer demonstrates pricing and inquiry links. Keep page grids and backgrounds in their page stylesheet.
 
 The `scroll-top-button` class provides the reusable circular control; the homepage script owns its visibility threshold and scrolling behavior.
+
+Use `review-card` with its stars, message, and caption classes for customer reviews. The `feature-card-mint` variant adds a mint background to the shared feature card.

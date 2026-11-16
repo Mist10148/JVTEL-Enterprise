@@ -1,6 +1,6 @@
 import { apiGet } from '../api.js';
 import { loadSite } from '../nav.js';
-import { el, formatPeso } from './common.js';
+import { el, formatPeso, mapLink } from './common.js';
 
 // Fallback prices mirror the documented repair list; live settings take precedence.
 const FEATURED_REPAIRS = [
@@ -106,28 +106,68 @@ async function loadFeatured() {
   }
 }
 
+function placeholderReview() {
+  const card = el('article', 'card review-card review-card-placeholder');
+  card.append(el('strong', 'review-card-sample', 'Sample card'), el('p', 'review-card-message', 'Customer feedback will appear here when available.'), el('span', 'review-card-date', 'Awaiting an approved review'));
+  return card;
+}
+
+function createReviewCard(review) {
+  const card = el('figure', 'card review-card');
+  const rating = Math.max(0, Math.min(5, Math.round(Number(review.rating) || 0)));
+  const stars = el('div', 'review-card-stars', '\u2605'.repeat(rating) + '\u2606'.repeat(5 - rating));
+  stars.setAttribute('aria-label', rating + ' out of 5 stars');
+  const quote = el('blockquote', 'review-card-message', review.message);
+  const caption = el('figcaption', 'review-card-caption');
+  caption.append(el('strong', 'review-card-name', review.customer_name));
+  const date = new Date(review.created_at);
+  if (!Number.isNaN(date.getTime())) caption.append(el('time', 'review-card-date', new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' }).format(date)));
+  card.append(stars, quote, caption);
+  return card;
+}
+
 async function loadReviews() {
   const target = document.querySelector('#home-reviews');
-  if (!target) return;
+  const status = document.querySelector('#home-reviews-status');
+  const showSamples = () => {
+    target.replaceChildren(...Array.from({ length: 3 }, placeholderReview));
+    status.textContent = 'Sample cards shown until customer reviews are available.';
+  };
   try {
     const reviews = await apiGet('testimonials.php?limit=3');
-    if (!reviews.length) return;
-    target.replaceChildren(
-      ...reviews.map((review) => {
-        const card = el('figure', 'card testimonial-card');
-        const quote = el('blockquote', '', '“' + review.message + '”');
-        const caption = el('figcaption', 'muted');
-        caption.append(el('span', 'stars', '★'.repeat(review.rating)), document.createTextNode(' ' + review.customer_name));
-        card.append(quote, caption);
-        return card;
-      }),
-    );
-    target.closest('section').hidden = false;
+    // The sample seeded by the project is not an actual customer review.
+    const actual = reviews.filter(review => !(review.customer_name === 'Sample Customer' && review.message.includes('(placeholder')));
+    if (!actual.length) { showSamples(); return; }
+    target.replaceChildren(...actual.map(createReviewCard));
+    status.textContent = '';
   } catch (error) {
-    /* Reviews are optional on Home. */
+    showSamples();
   }
 }
 
+async function loadVisitDetails() {
+  try {
+    const { business } = await loadSite();
+    for (const [id, value] of [['visit-address', business.address], ['visit-hours', business.hours], ['visit-phone', business.phone]]) {
+      if (value) document.getElementById(id).textContent = value;
+    }
+    if (business.email) {
+      const email = document.getElementById('visit-email');
+      email.textContent = business.email;
+      email.href = 'mailto:' + business.email;
+    }
+    if (business.address) {
+      const directions = mapLink(business.address);
+      document.getElementById('visit-directions').href = directions;
+      document.getElementById('visit-map-fallback').href = directions;
+      document.getElementById('visit-map').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(business.address) + '&output=embed';
+    }
+  } catch (error) {
+    /* Keep the existing contact details when the API is unavailable. */
+  }
+}
+
+loadVisitDetails();
 loadRepairs();
 loadFeatured();
 loadReviews();

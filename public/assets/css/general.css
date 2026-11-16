@@ -89,3 +89,17 @@
 .scroll-top-button.is-concealed { opacity: 0; visibility: hidden; pointer-events: none; }
 @media (max-width: 760px) { .scroll-top-button { left: 16px; translate: none; } }
 @media (prefers-reduced-motion: reduce) { .scroll-top-button { transition: none; } .scroll-top-button:hover { transform: none; } }
+
+/* Reusable customer review card and mint feature-card variant. */
+.feature-card-mint { gap: 16px; min-height: 72px; padding: 14px 18px; border-radius: 17px; background: linear-gradient(135deg, #e7f7ed, #dff3e7); border-color: rgba(255,255,255,.25); box-shadow: 0 3px 8px rgba(70,110,85,.06), 0 8px 18px rgba(70,110,85,.08); }
+.feature-card-mint .feature-title { color: #168348; font-size: 1.1rem; }
+.feature-card-mint .feature-description { color: #526581; }
+.feature-icon-mint { width: 45px; height: 45px; border-radius: 13px; color: #168348; background: #fff; }
+.review-card { display: flex; flex-direction: column; min-width: 0; min-height: 220px; margin: 0; padding: 28px; border-radius: 16px; }
+.review-card-stars { margin-bottom: 12px; color: #b77700; font-size: 1.4rem; letter-spacing: 2px; }
+.review-card blockquote, .review-card-message { margin: 0 0 24px; color: var(--color-text); overflow-wrap: anywhere; }
+.review-card-caption { display: grid; gap: 2px; margin-top: auto; }
+.review-card-name { color: var(--color-text); }
+.review-card-date { color: var(--color-muted); font-size: .85rem; }
+.review-card-sample { margin-bottom: 16px; color: var(--color-primary); font-size: .85rem; }
+.review-card-placeholder .review-card-date { margin-top: auto; }
