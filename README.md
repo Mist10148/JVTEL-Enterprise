@@ -203,3 +203,5 @@ Public pages load `base.css` for site-wide tokens and defaults, then `public.css
 Use `btn btn-primary general-button` for a filled public action and `btn general-button general-button-outline` for an outlined action. A `feature-card` contains a `feature-icon` and `feature-content` with a `feature-title` and `feature-description`. Keep page-specific positioning in the page stylesheet; use the shared theme variables for colors.
 
 The reusable `catalog-card` component uses `catalog-card-image`, `catalog-card-badges`, `catalog-card-brand`, `catalog-card-name`, `catalog-card-description`, and `catalog-card-footer`; see the homepage renderer for an example. Keep grids and section backgrounds in the page stylesheet. Product information should come from the API, with missing fields omitted.
+
+Use `service-card` with `service-card-icon`, `service-card-title`, `service-card-description`, and `service-card-footer` for reusable repair cards; the homepage renderer demonstrates pricing and inquiry links. Keep page grids and backgrounds in their page stylesheet.

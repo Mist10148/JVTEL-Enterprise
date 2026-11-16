@@ -44,3 +44,22 @@
 [data-theme="dark"] .home-featured-eyebrow { color: #6cdb94; }
 @media (max-width: 950px) { .home-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .home-featured { padding: 48px 0 64px; } .home-featured-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+/* Homepage repair services section. */
+.home-repairs { padding: 70px 0 65px; background: #f1f5fa; text-align: center; }
+.home-repairs-inner { max-width: 1120px; }
+.home-repairs-eyebrow { margin: 0; color: #198e49; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+.home-repairs h2 { margin: 2px 0 0; color: #10213e; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -.03em; }
+.home-repairs-intro, .home-repairs-note, #repair-status { color: #526581; }
+.home-repairs-intro { margin: 8px 0 0; }
+#repair-status { margin: 14px 0 0; font-size: .875rem; }
+#repair-status:empty { display: none; }
+.home-repairs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; text-align: left; }
+.home-repairs-note { margin: 20px 0 0; font-size: .85rem; }
+.home-repairs-all { margin-top: 20px; }
+[data-theme="dark"] .home-repairs { background: #182331; }
+[data-theme="dark"] .home-repairs h2 { color: #edf4ff; }
+[data-theme="dark"] .home-repairs-eyebrow { color: #6cdb94; }
+[data-theme="dark"] .home-repairs-intro, [data-theme="dark"] .home-repairs-note, [data-theme="dark"] #repair-status { color: #c2d0e5; }
+@media (max-width: 850px) { .home-repairs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .home-repairs { padding: 48px 0; } .home-repairs-grid { grid-template-columns: 1fr; } }
