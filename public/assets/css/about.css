@@ -1,0 +1,42 @@
+﻿/* About page layout. Shared buttons, cards and floating controls live in general.css. */
+.about-main { padding: 0 0 64px; }
+.about-hero { position: relative; overflow: hidden; background: linear-gradient(105deg, #2159c8, #32afe9); color: #fff; }
+.about-hero::after { content: ''; position: absolute; top: 55px; right: 11%; width: 45px; height: 45px; background: rgba(255,255,255,.24); box-shadow: 65px -20px rgba(255,255,255,.24), 110px 55px rgba(255,255,255,.24), 35px 80px rgba(255,255,255,.24); pointer-events: none; }
+.about-hero-inner { position: relative; z-index: 1; max-width: 1120px; padding-top: 75px; padding-bottom: 85px; }
+.about-breadcrumb { margin-bottom: 24px; font-weight: 600; }
+.about-breadcrumb a { color: #fff; }
+.about-hero h1 { max-width: 720px; color: #fff; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1.1; }
+.about-hero p { max-width: 570px; margin: 0; color: #fff; font-size: 1.1rem; }
+.about-story { padding: 70px 0; background: var(--color-surface); }
+.about-story-inner { max-width: 1120px; display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(32px, 6vw, 75px); }
+.about-story-photo { display: grid; place-items: center; min-height: 415px; border-radius: 16px; background: linear-gradient(135deg, #c9dbef, #e6eff9 50%, #b9cde5); color: #526b8d; text-align: center; font-size: 1.4rem; font-weight: 700; }
+.about-story-photo small { font-size: .8rem; font-weight: 400; }
+.about-story-eyebrow { margin: 0; color: var(--color-success); font-size: 1.1rem; font-weight: 800; text-transform: uppercase; }
+.about-story h2 { margin: 4px 0 18px; font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.12; letter-spacing: -.03em; }
+.about-story-inner > div:last-child > p:not(.about-story-eyebrow) { color: var(--color-muted); }
+.about-milestones { display: flex; flex-wrap: wrap; gap: 12px; }
+.about-milestones .badge { padding: 7px 14px; background: #eaf2ff; color: #205bb8; font-weight: 700; }
+.about-milestones .about-milestone-green { background: #e7f7ed; color: #137b3c; }
+.about-details { max-width: 1120px; padding-top: 10px; }
+@media (max-width: 760px) { .about-hero-inner { padding-top: 50px; padding-bottom: 60px; } .about-hero::after { opacity: .4; } .about-story { padding: 48px 0; } .about-story-inner { grid-template-columns: 1fr; gap: 30px; } .about-story-photo { min-height: 270px; } }
+
+/* About page statistics and purpose. */
+.about-stats { padding: 55px 0; background: linear-gradient(105deg, #2159c8, #32afe9); color: #fff; }
+.about-stats-grid { max-width: 1120px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; text-align: center; }
+.about-stats-grid div { display: grid; align-content: start; gap: 8px; }
+.about-stats-grid strong { color: #fff; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1; }
+.about-stats-grid span { font-size: 1.1rem; }
+.about-purpose { padding: 70px 0 90px; background: linear-gradient(180deg, #dbeafd, #f8fafc); text-align: center; }
+.about-purpose-inner { max-width: 1120px; }
+.about-purpose-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
+.about-purpose h2 { margin: 3px 0 42px; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); }
+.about-purpose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.about-purpose-card { display: flex; flex-direction: column; align-items: center; padding: 28px; border-radius: 24px; }
+.about-purpose-card svg { width: 48px; height: 48px; margin-bottom: 14px; fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.about-purpose-card svg.about-vision-icon { stroke: var(--color-success); }
+.about-purpose-card h3 { margin: 0 0 14px; font-size: 1.75rem; }
+.about-purpose-card p { margin: 0; color: var(--color-muted); }
+[data-theme="dark"] .about-purpose { background: linear-gradient(180deg, #1b304d, #182331); }
+[data-theme="dark"] .about-purpose h2 { color: #edf4ff; }
+[data-theme="dark"] .about-purpose-eyebrow { color: #6cdb94; }
+@media (max-width: 650px) { .about-stats-grid { grid-template-columns: 1fr; gap: 32px; } .about-purpose { padding: 48px 0; } .about-purpose h2 { margin-bottom: 28px; } .about-purpose-grid { grid-template-columns: 1fr; gap: 16px; } }

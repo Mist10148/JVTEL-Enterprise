@@ -9,22 +9,57 @@
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/public.css">
   <link rel="stylesheet" href="assets/css/general.css">
+  <link rel="stylesheet" href="assets/css/about.css">
   <link rel="stylesheet" href="assets/css/ai.css">
 </head>
 <body>
-  <main class="container">
-    <header class="page-intro">
-      <h1>About JVTEL Enterprise</h1>
-      <p>A locally owned gadget retail and repair shop at Marymart Mall, Iloilo City, serving customers since 2000.</p>
+  <main class="about-main">
+    <header class="about-hero">
+      <div class="container about-hero-inner">
+        <nav class="about-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">About</span></nav>
+        <h1 id="about-title">About JVTEL Enterprise</h1>
+        <p>A locally owned gadget retail and repair shop at Marymart Mall, serving Iloilo City since 2000.</p>
+      </div>
     </header>
-
-    <div class="card-grid">
-      <article class="card">
-        <h2>Our story</h2>
-        <p>JVTEL Enterprise began operating in 2000 and was officially established in 2005, built on providing accessible and reliable technology products and services to the local community.</p>
-        <p>We sell smartphones from Apple, Samsung, OPPO, vivo, realme, Huawei, Xiaomi, Infinix, TECNO, itel, Nubia, Honor and other brands, and we repair and troubleshoot mobile devices so our customers can keep using them longer.</p>
-        <p>Many customers know us from our Facebook page. This website puts our catalog, repair prices and warranty checks online so you can check before you visit.</p>
-      </article>
+    <section class="about-story" id="about-story" aria-labelledby="story-title">
+      <div class="container about-story-inner">
+        <div class="about-story-photo" role="img" aria-label="JVTEL store photo coming soon"><span>JVTEL Enterprise<br><small>Store photo coming soon</small></span></div>
+        <div>
+          <p class="about-story-eyebrow">Our story</p>
+          <h2 id="story-title">Two decades of gadgets and repairs in Iloilo</h2>
+          <p>JVTEL Enterprise began operating in 2000 and was officially established in 2005, building its foundation on accessible and reliable technology products and services for the local community.</p>
+          <p>We carry smartphones from Apple, Samsung, OPPO, vivo, realme, Huawei, Xiaomi, Infinix, TECNO, itel, Nubia, Honor and more, plus repair and troubleshooting services that help customers keep their devices running longer.</p>
+          <p>Many customers know us from Facebook. This website brings our catalog, repair prices and warranty checks online.</p>
+          <div class="about-milestones"><span class="badge">2000 &middot; Started operations</span><span class="badge about-milestone-green">2005 &middot; Officially established</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="about-stats" aria-label="JVTEL at a glance">
+      <div class="container about-stats-grid">
+        <div><strong>20+</strong><span>Years in business</span></div>
+        <div><strong>Local</strong><span>Serving the Iloilo community</span></div>
+        <div><strong>12+</strong><span>Gadget brands</span></div>
+      </div>
+    </section>
+    <section class="about-purpose" aria-labelledby="purpose-title">
+      <div class="container about-purpose-inner">
+        <p class="about-purpose-eyebrow">What drives us</p>
+        <h2 id="purpose-title">Mission &amp; Vision</h2>
+        <div class="about-purpose-grid">
+          <article class="card about-purpose-card">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="26" r="17"/><circle cx="22" cy="26" r="10"/><circle cx="22" cy="26" r="3"/><path d="m22 26 18-18m-1-5 1 5 5 1-7 7-5-1-1-5z"/></svg>
+            <h3>Our Mission</h3>
+            <p>To provide customers with affordable, quality, and reliable gadgets, electronic accessories, and repair services while delivering excellent customer service. We aim to make technology accessible with a wide selection of mobile devices and dependable technical help.</p>
+          </article>
+          <article class="card about-purpose-card">
+            <svg class="about-vision-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24s8-12 21-12 21 12 21 12-8 12-21 12S3 24 3 24Z"/><circle cx="24" cy="24" r="6"/></svg>
+            <h3>Our Vision</h3>
+            <p>To become a trusted and recognized gadget retail and repair business in Iloilo City, known for its quality products, reliable services, and customer satisfaction. We are modernizing how we work with digital tools while keeping our in-store service.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <div class="container about-details card-grid">
       <article class="card">
         <h2>What we do</h2>
         <ul>
@@ -37,16 +72,6 @@
         </ul>
       </article>
       <article class="card">
-        <h2>Mission</h2>
-        <p><em>To provide customers with affordable, quality, and reliable gadgets, electronic accessories, and repair services while delivering excellent customer service.</em></p>
-        <p class="muted">We aim to make technology accessible to the community with a wide selection of mobile devices and dependable technical help.</p>
-      </article>
-      <article class="card">
-        <h2>Vision</h2>
-        <p><em>To become a trusted and recognized gadget retail and repair business in Iloilo City, known for its quality products, reliable services, and customer satisfaction.</em></p>
-        <p class="muted">We are modernizing how we work with digital tools while keeping our in-store service.</p>
-      </article>
-      <article class="card">
         <h2>Find us</h2>
         <p data-site-field="address">2nd Floor, Marymart Mall, Valeria Street, Iloilo City Proper</p>
         <p class="muted" data-site-field="hours"></p>
@@ -55,6 +80,9 @@
     </div>
   </main>
 
+  <button class="scroll-top-button is-concealed" id="scroll-top" type="button" aria-label="Back to top" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M5 10l7-7 7 7"/></svg>
+  </button>
   <script type="module" src="assets/js/nav.js"></script>
   <script type="module" src="assets/js/pages/about.js"></script>
 </body>

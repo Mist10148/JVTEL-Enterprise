@@ -1,6 +1,6 @@
 ﻿/* Homepage hero; reusable controls live in general.css. */
-.home-main { padding-top: 0; }
-.home-hero { background: linear-gradient(145deg, #f1f6fc, #dbeafd); }
+.home-main { padding-top: 0; padding-bottom: 0; }
+.home-hero { background: linear-gradient(180deg, #f1f6fc, #dbeafd); }
 .home-hero-inner { max-width: 1280px; min-height: 615px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 40px; padding-top: 55px; padding-bottom: 55px; }
 .home-eyebrow { color: #48678f; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
 .home-intro h1 { max-width: 580px; color: #10213e; font-size: clamp(2.5rem, 4vw, 3.7rem); line-height: 1.08; letter-spacing: -.035em; }
@@ -21,7 +21,7 @@
 .home-feature-repair { top: 0; right: 0; }
 .home-feature-warranty { bottom: 0; left: -35px; }
 .home-feature-deals { right: 5%; bottom: -20px; }
-[data-theme="dark"] .home-hero { background: linear-gradient(145deg, #182638, #1b304d); }
+[data-theme="dark"] .home-hero { background: linear-gradient(180deg, #182638, #1b304d); }
 [data-theme="dark"] .home-intro h1 { color: #edf4ff; }
 [data-theme="dark"] .home-intro h1 span, [data-theme="dark"] .home-facts strong { color: #83afff; }
 [data-theme="dark"] .home-description, [data-theme="dark"] .home-facts span, [data-theme="dark"] .home-eyebrow { color: #c2d0e5; }

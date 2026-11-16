@@ -1,5 +1,8 @@
 import { loadSite } from '../nav.js';
 import { mapLink } from './common.js';
+import { setupScrollTop } from '../scroll-top.js';
+
+setupScrollTop('#about-story', '#about-title');
 
 try {
   const { business } = await loadSite();

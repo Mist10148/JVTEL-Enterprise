@@ -13,13 +13,6 @@ const LINKS = [
   ['FAQ', 'faq.html'],
   ['Contact', 'contact.html'],
 ];
-const FOOTER_LINKS = [
-  ['About us', 'about.html'],
-  ['Testimonials', 'testimonials.html'],
-  ['Contact us', 'contact.html'],
-  ['Staff sign in', 'admin/login.html'],
-];
-
 // Fetched once and shared with page scripts (Home, About, Contact, FAQ).
 let siteRequest = null;
 export function loadSite() {
@@ -87,51 +80,119 @@ function buildHeader() {
   return header;
 }
 
+function footerLink(label, href, className = '') {
+  const link = el('a', className, label);
+  link.href = href;
+  return link;
+}
+
+function footerBrand() {
+  const brand = footerLink('', 'index.html', 'footer-brand');
+  const logo = document.createElement('img');
+  logo.src = 'assets/img/JVTEL-LOGO_WhiteVariant.png';
+  logo.alt = '';
+  const name = el('span', 'footer-brand-name');
+  name.append(el('strong', '', 'JVTEL'), el('span', '', 'ENTERPRISE'));
+  brand.append(logo, name);
+  brand.setAttribute('aria-label', 'JVTEL Enterprise home');
+  return brand;
+}
+
+function footerNav(title, entries) {
+  const nav = el('nav', 'site-footer-col');
+  nav.setAttribute('aria-label', title);
+  nav.append(el('h2', 'site-footer-heading', title));
+  entries.forEach(([label, href]) => nav.append(footerLink(label, href)));
+  return nav;
+}
+
 function buildFooter() {
   const footer = el('footer', 'site-footer');
+  const cta = el('section', 'footer-cta');
+  cta.setAttribute('aria-labelledby', 'footer-cta-title');
+  const ctaInner = el('div', 'container footer-cta-inner');
+  const mark = document.createElement('img');
+  mark.className = 'footer-cta-logo';
+  mark.src = 'assets/img/JVTEL-LOGO_WhiteVariant.png';
+  mark.alt = '';
+  const title = el('h2', '', 'Need a gadget or a repair? Talk to us.');
+  title.id = 'footer-cta-title';
+  const description = el('p', '', 'Message us or contact our team. We will help you find the right unit or fix.');
+  const actions = el('div', 'footer-cta-actions');
+  const messenger = footerLink('Message on Messenger', 'contact.html', 'btn general-button footer-messenger');
+  messenger.dataset.messengerCta = '';
+  const messengerIcon = document.createElement('img');
+  messengerIcon.src = 'assets/img/HomePage_IMG/Messenger_Icon.png';
+  messengerIcon.alt = '';
+  messenger.append(messengerIcon);
+  const inquiry = footerLink('Send an Inquiry', 'contact.html', 'btn btn-primary general-button footer-inquiry');
+  actions.append(messenger, inquiry);
+  ctaInner.append(mark, title, description, actions);
+  cta.append(ctaInner);
+
   const inner = el('div', 'container site-footer-inner');
-
-  const about = el('section', 'site-footer-col');
-  about.append(el('strong', '', 'JVTEL Enterprise'));
-  const tagline = el('p', 'text-muted', 'Gadgets, accessories and repair services in Iloilo City.');
+  const about = el('section', 'site-footer-col site-footer-about');
+  const tagline = el('p', '', 'Your go-to shop for gadgets, accessories and repair services in Iloilo City.');
   tagline.dataset.site = 'tagline';
-  about.append(tagline);
+  const socials = el('div', 'footer-socials');
+  const facebook = footerLink('f', 'contact.html', 'footer-social');
+  facebook.dataset.social = 'facebook';
+  facebook.setAttribute('aria-label', 'JVTEL on Facebook');
+  facebook.hidden = true;
+  const socialMessenger = footerLink('', 'contact.html', 'footer-social');
+  socialMessenger.dataset.social = 'messenger';
+  socialMessenger.setAttribute('aria-label', 'Message JVTEL on Messenger');
+  socialMessenger.hidden = true;
+  const socialIcon = messengerIcon.cloneNode();
+  socialMessenger.append(socialIcon);
+  socials.append(facebook, socialMessenger);
+  about.append(footerBrand(), tagline, socials);
 
-  const visit = el('section', 'site-footer-col');
-  visit.append(el('strong', '', 'Visit us'));
-  const address = el('p', 'text-muted', 'Marymart Mall, Iloilo City');
-  address.dataset.site = 'address';
-  const hours = el('p', 'text-muted', '');
-  hours.dataset.site = 'hours';
-  const phone = el('p', 'text-muted', '');
-  phone.dataset.site = 'phone';
-  visit.append(address, hours, phone);
-
-  const links = el('nav', 'site-footer-col');
-  links.setAttribute('aria-label', 'Footer');
-  links.append(el('strong', '', 'More'));
-  FOOTER_LINKS.forEach(([label, href]) => {
-    const link = el('a', '', label);
-    link.href = href;
-    links.append(link);
-  });
-
-  inner.append(about, visit, links);
-  const copy = el('p', 'container site-copy text-muted', '© ' + new Date().getFullYear() + ' JVTEL Enterprise · Powered by MSMease');
-  footer.append(inner, copy);
+  const explore = footerNav('Explore', [['Home', 'index.html'], ['About', 'about.html'], ['Products', 'products.html'], ['Services', 'services.html'], ['Contact', 'contact.html']]);
+  const help = footerNav('Customer Help', [['Warranty', 'warranty.html'], ['Testimonials', 'testimonials.html'], ['FAQ', 'faq.html'], ['Staff sign in', 'admin/login.html']]);
+  const visit = el('section', 'site-footer-col site-footer-visit');
+  visit.append(el('h2', 'site-footer-heading', 'Visit Us'));
+  const address = el('p', '', '2nd Floor, Marymart Mall, Valeria Street, Iloilo City Proper'); address.dataset.site = 'address';
+  const hours = el('p', '', 'Monday - Sunday, 9:00 AM - 6:00 PM'); hours.dataset.site = 'hours';
+  const phone = el('p', '', '0916-563-8486 / 0930-849-3100'); phone.dataset.site = 'phone';
+  const email = footerLink('jvtelenterprise062426@gmail.com', 'mailto:jvtelenterprise062426@gmail.com'); email.dataset.site = 'email';
+  visit.append(address, hours, phone, email);
+  inner.append(about, explore, help, visit);
+  const copy = el('p', 'container site-copy', '\u00a9 ' + new Date().getFullYear() + ' JVTEL Enterprise. All rights reserved.');
+  footer.append(cta, inner, copy);
   return footer;
 }
 
-// Fill footer details from the database; the static fallback text stays if it fails.
+// Only shop-specific HTTPS links are used; generic provider URLs are placeholders.
+function usableSocialUrl(value, hosts) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && hosts.includes(url.hostname.toLowerCase()) && url.pathname.replace(/\//g, '').length > 0 ? url.href : '';
+  } catch (error) { return ''; }
+}
+
 async function fillFooter(footer) {
   try {
     const { business } = await loadSite();
-    for (const key of ['tagline', 'address', 'hours', 'phone']) {
+    for (const key of ['tagline', 'address', 'hours', 'phone', 'email']) {
       const target = footer.querySelector(`[data-site="${key}"]`);
-      if (target && business[key]) target.textContent = business[key];
+      if (target && business[key]) {
+        target.textContent = business[key];
+        if (key === 'email') target.href = 'mailto:' + business[key];
+      }
+    }
+    const messenger = usableSocialUrl(business.messenger_url, ['m.me', 'www.messenger.com', 'messenger.com']);
+    const facebook = usableSocialUrl(business.facebook_url, ['facebook.com', 'www.facebook.com', 'fb.com', 'www.fb.com']);
+    for (const [kind, url] of [['messenger', messenger], ['facebook', facebook]]) {
+      const link = footer.querySelector(`[data-social="${kind}"]`);
+      if (url) { link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.hidden = false; }
+    }
+    if (messenger) {
+      const cta = footer.querySelector('[data-messenger-cta]');
+      cta.href = messenger; cta.target = '_blank'; cta.rel = 'noopener noreferrer';
     }
   } catch (error) {
-    /* Keep the fallback text so the page still works offline or without the API. */
+    /* Keep the fallback contact details and Contact link. */
   }
 }
 
