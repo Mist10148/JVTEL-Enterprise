@@ -63,3 +63,33 @@
 [data-theme="dark"] .home-repairs-intro, [data-theme="dark"] .home-repairs-note, [data-theme="dark"] #repair-status { color: #c2d0e5; }
 @media (max-width: 850px) { .home-repairs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 540px) { .home-repairs { padding: 48px 0; } .home-repairs-grid { grid-template-columns: 1fr; } }
+
+/* Why JVTEL section */
+.home-about { padding: 80px 0; background: #f1f5fa; }
+.home-about-inner { max-width: 1120px; display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 48px; }
+.home-about-photo { display: grid; place-items: center; min-height: 390px; border-radius: 20px; background: linear-gradient(135deg, #c9dbef, #e6eff9 50%, #b9cde5); color: #526b8d; text-align: center; font-size: 1.4rem; font-weight: 700; }
+.home-about-photo small { font-size: .8rem; font-weight: 400; }
+.home-about-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
+.home-about-content h2 { margin: 4px 0 18px; color: #10213e; font-size: clamp(2rem, 3.5vw, 2.8rem); line-height: 1.12; letter-spacing: -.03em; }
+.home-about-content > p:not(.home-about-eyebrow) { color: #526581; }
+.home-about-list { display: grid; gap: 12px; margin: 28px 0; padding: 0; list-style: none; }
+.home-about-list li { display: flex; align-items: flex-start; gap: 12px; }
+.home-about-list li::before { content: '\2713'; display: grid; place-items: center; flex: 0 0 25px; height: 25px; border-radius: 6px; color: #168348; background: #e7f7ed; }
+[data-theme="dark"] .home-about { background: #182331; }
+[data-theme="dark"] .home-about-content h2 { color: #edf4ff; }
+[data-theme="dark"] .home-about-content > p:not(.home-about-eyebrow) { color: #c2d0e5; }
+[data-theme="dark"] .home-about-eyebrow { color: #6cdb94; }
+@media (max-width: 760px) { .home-about { padding: 48px 0; } .home-about-inner { grid-template-columns: 1fr; gap: 30px; } .home-about-photo { min-height: 260px; } }
+
+/* Homepage brand logo gallery. */
+.home-brands { padding: 56px 0 72px; background: #f1f5fa; }
+.home-brands-inner { max-width: 1120px; }
+.home-brands h2 { margin: 0 0 32px; color: #526581; font-size: 1.5525rem; font-weight: 800; text-align: center; text-transform: uppercase; }
+.home-brands-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 175px; align-items: center; gap: 0 35px; margin: 0; padding: 0; list-style: none; }
+.home-brands-grid li { display: grid; place-items: center; min-width: 0; height: 200px; }
+.home-brands-grid img { width: 100%; height: 100%; max-width: 250px; max-height: 195px; object-fit: contain; }
+[data-theme="dark"] .home-brands { background: #182331; }
+[data-theme="dark"] .home-brands h2 { color: #c2d0e5; }
+[data-theme="dark"] .home-brands-grid li { background: #f1f5fa; border-radius: 12px; padding: 8px; }
+@media (max-width: 760px) { .home-brands-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; } }
+@media (max-width: 480px) { .home-brands { padding: 42px 0 52px; } .home-brands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; } .home-brands-grid { grid-auto-rows: 135px; } .home-brands-grid li { height: 155px; } }

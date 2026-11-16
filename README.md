@@ -205,3 +205,5 @@ Use `btn btn-primary general-button` for a filled public action and `btn general
 The reusable `catalog-card` component uses `catalog-card-image`, `catalog-card-badges`, `catalog-card-brand`, `catalog-card-name`, `catalog-card-description`, and `catalog-card-footer`; see the homepage renderer for an example. Keep grids and section backgrounds in the page stylesheet. Product information should come from the API, with missing fields omitted.
 
 Use `service-card` with `service-card-icon`, `service-card-title`, `service-card-description`, and `service-card-footer` for reusable repair cards; the homepage renderer demonstrates pricing and inquiry links. Keep page grids and backgrounds in their page stylesheet.
+
+The `scroll-top-button` class provides the reusable circular control; the homepage script owns its visibility threshold and scrolling behavior.
