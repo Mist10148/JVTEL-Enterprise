@@ -1,6 +1,8 @@
 import { apiGet } from '../api.js';
 import { loadSite } from '../nav.js';
-import { el, formatPeso, mapLink } from './common.js';
+import { el } from './common.js';
+import { createProductCard } from '../product-card.js';
+import { loadVisitDetails } from '../visit.js';
 import { setupScrollTop } from '../scroll-top.js';
 
 // Fallback prices mirror the documented repair list; live settings take precedence.
@@ -57,37 +59,6 @@ async function loadRepairs() {
   }
 }
 
-// This card uses only public product fields; sample cards never advertise stock or prices.
-function createFeaturedCard(product, demo = false) {
-  const card = el('article', 'catalog-card');
-  const imageArea = el('div', 'catalog-card-image');
-  const placeholder = () => el('span', 'catalog-card-placeholder', demo ? 'Sample image' : 'Photo unavailable');
-  if (product.image_url) {
-    const img = el('img');
-    img.src = product.image_url;
-    img.alt = product.name;
-    img.loading = 'lazy';
-    img.addEventListener('error', () => imageArea.replaceChildren(placeholder()), { once: true });
-    imageArea.append(img);
-  } else imageArea.append(placeholder());
-  const badges = el('div', 'catalog-card-badges');
-  if (demo) badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Demo'));
-  else if (product.in_stock) badges.append(el('span', 'catalog-badge catalog-badge-stock', 'In stock'));
-  card.append(imageArea, badges);
-  if (product.brand) card.append(el('p', 'catalog-card-brand', product.brand));
-  card.append(el('h3', 'catalog-card-name', product.name));
-  const details = Object.values(product.variant || {}).filter(value => typeof value === 'string' || typeof value === 'number');
-  if (details.length) card.append(el('p', 'catalog-card-description', details.join(' | ')));
-  const footer = el('div', 'catalog-card-footer');
-  footer.append(el('span', 'catalog-card-price', demo ? 'Price on request' : formatPeso(product.selling_price)));
-  const inquiry = el('a', 'btn general-button general-button-outline catalog-card-button', 'Inquire');
-  inquiry.href = 'contact.html';
-  inquiry.setAttribute('aria-label', demo ? 'Contact JVTEL about products' : 'Inquire about ' + product.name);
-  footer.append(inquiry);
-  card.append(footer);
-  return card;
-}
-
 async function loadFeatured() {
   const grid = document.querySelector('#featured-products');
   const status = document.querySelector('#featured-status');
@@ -98,12 +69,12 @@ async function loadFeatured() {
       status.textContent = 'New stock is on the way. Visit the store or message us.';
       return;
     }
-    grid.replaceChildren(...featured.map(product => createFeaturedCard(product)));
+    grid.replaceChildren(...featured.map(product => createProductCard(product)));
     status.textContent = '';
   } catch (error) {
     status.textContent = 'Sample cards shown while featured products are unavailable.';
     const samples = Array.from({ length: 4 }, (_, index) => ({ name: 'Sample gadget ' + (index + 1), brand: 'JVTEL' }));
-    grid.replaceChildren(...samples.map(product => createFeaturedCard(product, true)));
+    grid.replaceChildren(...samples.map(product => createProductCard(product, true)));
   }
 }
 
@@ -146,27 +117,6 @@ async function loadReviews() {
   }
 }
 
-async function loadVisitDetails() {
-  try {
-    const { business } = await loadSite();
-    for (const [id, value] of [['visit-address', business.address], ['visit-hours', business.hours], ['visit-phone', business.phone]]) {
-      if (value) document.getElementById(id).textContent = value;
-    }
-    if (business.email) {
-      const email = document.getElementById('visit-email');
-      email.textContent = business.email;
-      email.href = 'mailto:' + business.email;
-    }
-    if (business.address) {
-      const directions = mapLink(business.address);
-      document.getElementById('visit-directions').href = directions;
-      document.getElementById('visit-map-fallback').href = directions;
-      document.getElementById('visit-map').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(business.address) + '&output=embed';
-    }
-  } catch (error) {
-    /* Keep the existing contact details when the API is unavailable. */
-  }
-}
 
 loadVisitDetails();
 loadRepairs();

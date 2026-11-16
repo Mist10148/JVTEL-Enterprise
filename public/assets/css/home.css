@@ -110,19 +110,3 @@
 [data-theme="dark"] .home-reviews-status { color: #c2d0e5; }
 @media (max-width: 760px) { .home-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; } }
 @media (max-width: 520px) { .home-reviews { padding: 48px 0; } .home-reviews-grid { grid-template-columns: 1fr; } }
-
-/* Homepage store visit and map. */
-.home-visit { padding: 88px 0; background: #dbeafd; }
-.home-visit-inner { max-width: 1120px; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: clamp(30px, 6vw, 80px); }
-.home-visit-map { min-width: 0; }
-.home-visit-map iframe { display: block; width: 100%; height: 390px; border: 0; border-radius: 24px; background: #c9dbef; }
-.home-visit-map > a { display: inline-block; margin-top: 10px; }
-.home-visit-card { padding: clamp(24px, 4vw, 42px); border-radius: 28px; box-shadow: none; }
-.home-visit-card h2 { font-size: clamp(2rem, 3vw, 2.5rem); }
-.home-visit-details { display: grid; gap: 22px; margin: 24px 0 32px; }
-.home-visit-details > div { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 18px; align-items: start; }
-.home-visit-details svg { width: 30px; height: 30px; fill: none; stroke: var(--color-primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.home-visit-details dt { color: var(--color-muted); font-size: .8rem; font-weight: 700; text-transform: uppercase; }
-.home-visit-details dd { margin: 2px 0 0; color: var(--color-text); overflow-wrap: anywhere; }
-[data-theme="dark"] .home-visit { background: #1b304d; }
-@media (max-width: 760px) { .home-visit { padding: 50px 0; } .home-visit-inner { grid-template-columns: 1fr; gap: 26px; } .home-visit-map iframe { height: 300px; } }

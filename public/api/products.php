@@ -9,11 +9,60 @@ $db = Database::connect();
 // Public visitors use the configured business because they have no staff session.
 $businessId = businessId();
 
+if (($_GET['view'] ?? '') === 'catalog') {
+    listCatalog($db, $businessId);
+}
+
 if (($_GET['view'] ?? '') === 'filters') {
     listFilterChoices($db, $businessId);
 }
 
 listProducts($db, $businessId);
+
+// Opt-in catalog response; legacy product clients retain their existing array shape.
+function listCatalog($db, $businessId)
+{
+    $sorts = ['newest' => 'p.created_at DESC, p.id DESC', 'name' => 'p.name ASC, p.id ASC', 'price_asc' => 'p.selling_price ASC, p.id ASC', 'price_desc' => 'p.selling_price DESC, p.id DESC'];
+    $sort = $_GET['sort'] ?? 'newest';
+    if (!is_string($sort) || !isset($sorts[$sort])) Response::error('Unknown sort order');
+    $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]);
+    if ($page === false) Response::error('Invalid page');
+    $filters = [];
+    foreach (['brand', 'category', 'condition'] as $key) {
+        $value = $_GET[$key] ?? [];
+        if (!is_array($value) || count($value) > 100) Response::error('Invalid filters');
+        foreach ($value as $item) if (!is_string($item) || $item === '' || strlen($item) > 120) Response::error('Invalid filters');
+        $filters[$key] = array_values(array_unique($value));
+    }
+    foreach ($filters['category'] as $id) if (!ctype_digit($id) || (int) $id < 1) Response::error('Invalid category');
+    foreach ($filters['condition'] as $value) if (!in_array($value, ['New', 'Pre-owned'], true)) Response::error('Invalid condition');
+    $min = $_GET['min_price'] ?? '';
+    $max = $_GET['max_price'] ?? '';
+    foreach ([$min, $max] as $amount) if ($amount !== '' && (!is_scalar($amount) || !is_numeric($amount) || !is_finite((float) $amount) || (float) $amount < 0)) Response::error('Invalid price range');
+    if ($min !== '' && $max !== '' && (float) $min > (float) $max) Response::error('Invalid price range');
+    $search = $_GET['q'] ?? '';
+    if (!is_string($search) || mb_strlen($search) > 80) Response::error('Invalid search');
+    $inStock = $_GET['in_stock'] ?? '';
+    if (!in_array($inStock, ['', '1'], true)) Response::error('Invalid availability');
+    $where = ' WHERE p.business_id = ? AND p.is_published = true';
+    $params = [$businessId];
+    if (trim($search) !== '') { $where .= " AND (p.name ILIKE ? OR COALESCE(p.brand, '') ILIKE ? OR COALESCE(p.description, '') ILIKE ?)"; $term = '%' . trim($search) . '%'; array_push($params, $term, $term, $term); }
+    foreach (['brand' => 'p.brand', 'category' => 'p.category_id', 'condition' => "p.variant->>'condition'"] as $key => $column) {
+        if ($filters[$key]) { $where .= ' AND ' . $column . ' IN (' . implode(',', array_fill(0, count($filters[$key]), '?')) . ')'; array_push($params, ...$filters[$key]); }
+    }
+    if ($min !== '') { $where .= ' AND p.selling_price >= ?'; $params[] = $min; }
+    if ($max !== '') { $where .= ' AND p.selling_price <= ?'; $params[] = $max; }
+    if ($inStock === '1') $where .= ' AND (NOT p.track_stock OR p.stock_qty > 0)';
+    $from = ' FROM products p LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id';
+    $count = $db->prepare('SELECT COUNT(*)' . $from . $where); $count->execute($params); $total = (int) $count->fetchColumn();
+    $pageSize = 9;
+    $page = min($page, max(1, (int) ceil($total / $pageSize)));
+    $sql = 'SELECT p.id, p.name, p.brand, p.variant, p.image_url, p.selling_price, c.name AS category_name, (NOT p.track_stock OR p.stock_qty > 0) AS in_stock' . $from . $where . ' ORDER BY ' . $sorts[$sort] . ' LIMIT 9 OFFSET ' . (($page - 1) * $pageSize);
+    $stmt = $db->prepare($sql); $stmt->execute($params); $products = $stmt->fetchAll();
+    foreach ($products as &$product) { $product['variant'] = json_decode($product['variant'], true) ?: new stdClass(); $product['in_stock'] = in_array($product['in_stock'], [true, 1, '1', 't', 'true'], true); }
+    unset($product);
+    Response::ok(['items' => $products, 'total' => $total, 'page' => $page, 'page_size' => $pageSize]);
+}
 
 // Public endpoint: only published products, and never cost price or exact stock quantity.
 function listProducts($db, $businessId)

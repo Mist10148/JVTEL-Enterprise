@@ -115,19 +115,29 @@ function buildFooter() {
   mark.className = 'footer-cta-logo';
   mark.src = 'assets/img/JVTEL-LOGO_WhiteVariant.png';
   mark.alt = '';
-  const title = el('h2', '', 'Need a gadget or a repair? Talk to us.');
+  const isAbout = currentPage() === 'about.html';
+  const isProducts = currentPage() === 'products.html';
+  const title = el('h2', '', isAbout ? 'Come visit us at Marymart Mall' : isProducts ? 'Can\u2019t find the model you want?' : 'Need a gadget or a repair? Talk to us.');
   title.id = 'footer-cta-title';
-  const description = el('p', '', 'Message us or contact our team. We will help you find the right unit or fix.');
   const actions = el('div', 'footer-cta-actions');
-  const messenger = footerLink('Message on Messenger', 'contact.html', 'btn general-button footer-messenger');
-  messenger.dataset.messengerCta = '';
   const messengerIcon = document.createElement('img');
   messengerIcon.src = 'assets/img/HomePage_IMG/Messenger_Icon.png';
   messengerIcon.alt = '';
-  messenger.append(messengerIcon);
-  const inquiry = footerLink('Send an Inquiry', 'contact.html', 'btn btn-primary general-button footer-inquiry');
-  actions.append(messenger, inquiry);
-  ctaInner.append(mark, title, description, actions);
+  ctaInner.append(mark, title);
+  if (isAbout) {
+    actions.append(
+      footerLink('Browse Products', 'products.html', 'btn general-button footer-messenger'),
+      footerLink('View Services', 'services.html', 'btn btn-primary general-button footer-inquiry'),
+    );
+  } else {
+    const description = el('p', '', isProducts ? 'Message us on Messenger or send an inquiry. We\u2019ll help you find the right unit or fix.' : 'Message us or contact our team. We will help you find the right unit or fix.');
+    const messenger = footerLink('Message on Messenger', 'contact.html', 'btn general-button footer-messenger');
+    messenger.dataset.messengerCta = '';
+    messenger.append(messengerIcon);
+    actions.append(messenger, footerLink('Send an Inquiry', 'contact.html', 'btn btn-primary general-button footer-inquiry'));
+    ctaInner.append(description);
+  }
+  ctaInner.append(actions);
   cta.append(ctaInner);
 
   const inner = el('div', 'container site-footer-inner');
@@ -189,7 +199,7 @@ async function fillFooter(footer) {
     }
     if (messenger) {
       const cta = footer.querySelector('[data-messenger-cta]');
-      cta.href = messenger; cta.target = '_blank'; cta.rel = 'noopener noreferrer';
+      if (cta) { cta.href = messenger; cta.target = '_blank'; cta.rel = 'noopener noreferrer'; }
     }
   } catch (error) {
     /* Keep the fallback contact details and Contact link. */

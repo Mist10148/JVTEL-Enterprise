@@ -139,3 +139,25 @@
 .site-footer a:focus-visible { outline: 3px solid #8fd8ff; outline-offset: 4px; }
 @media (max-width: 850px) { .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; } }
 @media (max-width: 480px) { .footer-cta { padding: 40px 0 50px; } .footer-cta p { font-size: 1rem; } .footer-cta-actions { width: 100%; gap: 12px; } .footer-cta-actions a { width: 100%; } .site-footer-inner { grid-template-columns: 1fr; gap: 28px; } }
+
+/* A centered informational variant of the shared image card. */
+.catalog-card-feature { text-align: center; }
+.catalog-card-feature .catalog-card-name { margin-top: 12px; }
+.catalog-card-feature .catalog-card-description { font-size: .95rem; line-height: 1.4; }
+
+/* Shared store visit and map. */
+.store-visit { padding: 88px 0; background: #dbeafd; }
+.store-visit-inner { max-width: 1120px; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: clamp(30px, 6vw, 80px); }
+.store-visit-map { min-width: 0; }
+.store-visit-map iframe { display: block; width: 100%; height: 390px; border: 0; border-radius: 24px; background: #c9dbef; }
+.store-visit-map > a { display: inline-block; margin-top: 10px; }
+.store-visit-card { padding: clamp(24px, 4vw, 42px); border-radius: 28px; box-shadow: none; }
+.store-visit-card h2 { font-size: clamp(2rem, 3vw, 2.5rem); }
+.store-visit-details { display: grid; gap: 22px; margin: 24px 0 32px; }
+.store-visit-details > div { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 18px; align-items: start; }
+.store-visit-details svg { width: 30px; height: 30px; fill: none; stroke: var(--color-primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.store-visit-details dt { color: var(--color-muted); font-size: .8rem; font-weight: 700; text-transform: uppercase; }
+.store-visit-details dd { margin: 2px 0 0; color: var(--color-text); overflow-wrap: anywhere; }
+[data-theme="dark"] .store-visit { background: #1b304d; }
+@media (max-width: 760px) { .store-visit { padding: 50px 0; } .store-visit-inner { grid-template-columns: 1fr; gap: 26px; } .store-visit-map iframe { height: 300px; } }
+.catalog-badge-out { color: #a51d2d; background: #ffebed; }

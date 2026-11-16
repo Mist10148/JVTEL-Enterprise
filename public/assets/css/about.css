@@ -1,5 +1,5 @@
 ﻿/* About page layout. Shared buttons, cards and floating controls live in general.css. */
-.about-main { padding: 0 0 64px; }
+.about-main { padding: 0; }
 .about-hero { position: relative; overflow: hidden; background: linear-gradient(105deg, #2159c8, #32afe9); color: #fff; }
 .about-hero::after { content: ''; position: absolute; top: 55px; right: 11%; width: 45px; height: 45px; background: rgba(255,255,255,.24); box-shadow: 65px -20px rgba(255,255,255,.24), 110px 55px rgba(255,255,255,.24), 35px 80px rgba(255,255,255,.24); pointer-events: none; }
 .about-hero-inner { position: relative; z-index: 1; max-width: 1120px; padding-top: 75px; padding-bottom: 85px; }
@@ -40,3 +40,39 @@
 [data-theme="dark"] .about-purpose h2 { color: #edf4ff; }
 [data-theme="dark"] .about-purpose-eyebrow { color: #6cdb94; }
 @media (max-width: 650px) { .about-stats-grid { grid-template-columns: 1fr; gap: 32px; } .about-purpose { padding: 48px 0; } .about-purpose h2 { margin-bottom: 28px; } .about-purpose-grid { grid-template-columns: 1fr; gap: 16px; } }
+
+/* Why choose JVTEL. */
+.about-advantages { padding: 70px 0 80px; background: var(--color-surface); text-align: center; }
+.about-advantages-inner { max-width: 1120px; }
+.about-advantages-eyebrow { margin: 0; color: var(--color-success); font-weight: 800; text-transform: uppercase; }
+.about-advantages h2 { margin: 3px 0 36px; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
+.about-advantages h2 span { color: var(--color-primary); }
+.about-advantages-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 850px) { .about-advantages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .about-advantages { padding: 48px 0; } .about-advantages-grid { grid-template-columns: 1fr; } }
+
+/* About page offerings use the shared service-card component. */
+.about-offerings { padding: 70px 0 90px; background: linear-gradient(180deg, #f8fafc, #dbeafd); text-align: center; }
+.about-offerings-inner { max-width: 1080px; }
+.about-offerings-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
+.about-offerings h2 { margin: 3px 0 32px; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
+.about-offerings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+[data-theme="dark"] .about-offerings { background: linear-gradient(180deg, #182331, #1b304d); }
+[data-theme="dark"] .about-offerings-eyebrow { color: #6cdb94; }
+[data-theme="dark"] .about-offerings h2 { color: #edf4ff; }
+@media (max-width: 760px) { .about-offerings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (max-width: 480px) { .about-offerings { padding: 48px 0; } .about-offerings-grid { grid-template-columns: 1fr; } }
+
+/* About page team cards reuse the shared image-card component. */
+.about-team { padding: 70px 0 90px; background: #dbeafd; text-align: center; }
+.about-team-inner { max-width: 960px; }
+.about-team-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
+.about-team h2 { margin: 3px 0 32px; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
+.about-team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.about-team-card { padding: 28px; }
+.about-team-photo { height: auto; aspect-ratio: 5 / 4; }
+.about-team-card .catalog-card-name { margin: 24px 0 10px; font-size: 1.65rem; }
+[data-theme="dark"] .about-team { background: #1b304d; }
+[data-theme="dark"] .about-team-eyebrow { color: #6cdb94; }
+[data-theme="dark"] .about-team h2 { color: #edf4ff; }
+@media (max-width: 650px) { .about-team { padding: 48px 0; } .about-team-grid { grid-template-columns: 1fr; gap: 20px; } .about-team-card { padding: 20px; } }

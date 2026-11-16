@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Products | JVTEL Enterprise</title>
-  
+  <meta name="description" content="Explore gadgets and products available at JVTEL Enterprise in Iloilo City.">
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/public.css">
@@ -13,58 +13,82 @@
   <link rel="stylesheet" href="assets/css/ai.css">
 </head>
 <body>
-  <main class="container">
-    <header class="products-header">
-      <h1>Products</h1>
-      <p class="text-muted">Browse what JVTEL Enterprise has in stock. Visit us at Marymart Mall to buy.</p>
+  <main class="products-main">
+    <header class="products-hero">
+      <div class="container products-hero-inner">
+        <nav aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Products</span></nav>
+        <h1 id="products-title">Gadgets in stock</h1>
+        <p>Brand-new and pre-owned smartphones, tablets and more &mdash; with live prices and availability.</p>
+      </div>
     </header>
-
-    <form id="filter-form" class="card products-filters" role="search">
-      <div class="filter-field filter-search">
-        <label for="search">Search</label>
-        <input id="search" name="q" type="search" placeholder="Name or brand" maxlength="80">
+    <section id="catalog-section" class="container products-catalog" aria-label="Product catalog">
+      <form id="filter-form" role="search">
+        <div class="products-toolbar">
+          <div class="products-search"><label class="sr-only" for="search">Search products</label><input id="search" type="search" placeholder="Search brand or model..." maxlength="80"></div>
+          <p id="product-message" tabindex="-1" role="status" aria-live="polite">Loading products&hellip;</p>
+          <label class="products-sort">Sort <select id="sort"><option value="newest">Newest</option><option value="name">Name</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
+        </div>
+        <div class="products-layout">
+          <details class="products-filter-panel" id="filter-panel" open>
+            <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4-2v-5L3 4z"/></svg>Filters</summary>
+            <div class="products-filter-content">
+              <button id="clear-filters" class="products-clear" type="button">Clear all</button>
+              <fieldset><legend>Brand</legend><div id="brand-filters" class="filter-options"></div></fieldset>
+              <fieldset><legend>Category</legend><div id="category-filters" class="filter-options"></div></fieldset>
+              <fieldset><legend>Condition</legend><label><input type="checkbox" name="condition" value="New"> Brand-new</label><label><input type="checkbox" name="condition" value="Pre-owned"> Pre-owned</label></fieldset>
+              <fieldset><legend>Price range (&#8369;)</legend><div class="products-price-range"><label><span class="sr-only">Minimum price</span><input id="min-price" type="number" min="0" step="any" placeholder="Min"></label><label><span class="sr-only">Maximum price</span><input id="max-price" type="number" min="0" step="any" placeholder="Max"></label></div></fieldset>
+              <fieldset><legend>Availability</legend><label class="products-stock-switch"><span>In stock only</span><input id="in-stock" type="checkbox" role="switch"></label></fieldset>
+            </div>
+          </details>
+          <div class="products-results">
+            <div id="active-filters" class="products-active-filters" aria-label="Active filters"></div>
+            <div id="product-list" class="product-grid" aria-label="Product list"></div>
+            <nav id="pagination" class="products-pagination" aria-label="Product pages"></nav>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section class="products-more" aria-labelledby="products-more-title">
+      <div class="container products-more-inner">
+        <p class="products-more-eyebrow">More in store</p>
+        <h2 id="products-more-title">Accessories &amp; other products</h2>
+        <div class="products-more-grid">
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="3" width="16" height="26" rx="3"/><path d="M18 6h4M19 26h2"/><circle cx="8" cy="12" r="4"/><path d="M8 16v8c0 2 3 2 3 0v-4"/></svg></div>
+            <h3 class="service-card-title">Mobile accessories</h3>
+            <p class="service-card-description">Chargers, cables, earphones, phone cases, screen protectors and more.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="28" height="8" rx="2"/><path d="M8 13v4a10 10 0 0 0 20 0v-4"/><circle cx="18" cy="19" r="4"/></svg></div>
+            <h3 class="service-card-title">CCTV &amp; security</h3>
+            <p class="service-card-description">CCTV cameras and security products for home and business.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 19 12-12 9 9-12 12a6 6 0 0 1-9-9ZM19 7l4-4 9 9-4 4M22 8l2 2M26 12l2 2"/></svg></div>
+            <h3 class="service-card-title">Storage devices</h3>
+            <p class="service-card-description">USB flash drives, memory cards and other storage products.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="24" height="15" rx="2"/><path d="M6 12h18M6 16h18M6 20h12M30 12v12a4 4 0 0 1-8 0v-1"/></svg></div>
+            <h3 class="service-card-title">Computer &amp; gadget upgrades</h3>
+            <p class="service-card-description">Upgrade components for computers and gadgets.</p>
+          </article>
+        </div>
+        <a class="btn general-button general-button-outline products-more-action" href="contact.html">Ask about availability</a>
       </div>
-
-      <!-- Brand and category choices are populated by products.js from API data. -->
-      <div class="filter-field">
-        <label for="brand-filter">Brand</label>
-        <select id="brand-filter" name="brand">
-          <option value="">All brands</option>
-        </select>
+    </section>
+    <section class="products-payments" aria-labelledby="payments-title">
+      <div class="container products-payments-inner">
+        <p class="products-payments-eyebrow">Payment methods</p>
+        <h2 id="payments-title">We also accept</h2>
+        <div class="products-payments-images">
+          <img src="assets/img/ProductPage_IMG/PaymentMethods_1.png" alt="BDO Pay, QR Ph, GCash, Alipay and GrabPay" loading="lazy">
+          <img src="assets/img/ProductPage_IMG/PaymentMethods_2.png" alt="Mastercard, Visa, American Express, BancNet, UnionPay, Diners Club International, JCB and Discover" loading="lazy">
+        </div>
       </div>
-      <div class="filter-field">
-        <label for="category-filter">Category</label>
-        <select id="category-filter" name="category_id">
-          <option value="">All categories</option>
-        </select>
-      </div>
-      <div class="filter-field">
-        <label for="min-price">Min price (₱)</label>
-        <input id="min-price" name="min_price" type="number" min="0" step="1" inputmode="numeric">
-      </div>
-      <div class="filter-field">
-        <label for="max-price">Max price (₱)</label>
-        <input id="max-price" name="max_price" type="number" min="0" step="1" inputmode="numeric">
-      </div>
-      <div class="filter-field">
-        <label for="availability-filter">Availability</label>
-        <select id="availability-filter" name="availability">
-          <option value="">Any</option>
-          <option value="in_stock">In stock</option>
-          <option value="out_of_stock">Out of stock</option>
-        </select>
-      </div>
-      <div class="filter-actions">
-        <button class="btn btn-primary" type="submit">Search</button>
-        <button id="clear-filters" class="btn" type="button">Clear</button>
-      </div>
-    </form>
-
-    <!-- Announce loading and result updates without moving keyboard focus. -->
-    <p id="product-message" class="text-muted" role="status" aria-live="polite">Loading products…</p>
-    <section id="product-list" class="product-grid" aria-label="Product list"></section>
+    </section>
   </main>
-
+  <button class="scroll-top-button is-concealed" id="scroll-top" type="button" aria-label="Back to top" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M5 10l7-7 7 7"/></svg></button>
   <script type="module" src="assets/js/nav.js"></script>
   <script type="module" src="assets/js/pages/products.js"></script>
 </body>

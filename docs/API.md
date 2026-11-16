@@ -78,3 +78,8 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | `users.php` | GET | Owner | Read-only staff directory: name, email, role, active status, and timestamps. Account changes are deferred. |
 | `settings.php` | GET / PUT | settings | Business profile and checkout tax |
 | `ai/assistant.php` | POST | Signed in (CSRF) | `{ message }` → `{ answer, sources, handoff }` from staff facts for the user's role. See [How the chatbot works](AI_ARCHITECTURE.md). |
+
+
+### Public product catalog
+
+`GET /api/products.php?view=catalog` returns `{ items, total, page, page_size }` inside the normal response envelope. The page size is nine. Optional query parameters are `q`, repeated `brand[]`, `category[]` (category IDs), `condition[]` (`New` or `Pre-owned`), `min_price`, `max_price`, `in_stock=1`, `page`, and `sort` (`newest`, `name`, `price_asc`, or `price_desc`). Only published products are returned; availability is a boolean, not a stock count. The existing default product response and `view=filters` remain unchanged.
