@@ -16,7 +16,7 @@ export function createProductCard(product, demo = false, showPlaceholderPrice = 
   const badges = el('div', 'catalog-card-badges');
   if (demo) badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Demo'));
   else if (product.snapshot) {
-    badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Inventory snapshot'));
+    badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Brand-new'), el('span', 'catalog-badge catalog-badge-stock', 'In stock'));
   } else {
     const condition = product.variant?.condition;
     if (condition === 'New' || condition === 'Pre-owned') badges.append(el('span', 'catalog-badge catalog-badge-demo', condition === 'New' ? 'Brand-new' : 'Pre-owned'));
