@@ -10,35 +10,40 @@
   <link rel="stylesheet" href="assets/css/public.css">
   <link rel="stylesheet" href="assets/css/general.css">
   <link rel="stylesheet" href="assets/css/ai.css">
+  <link rel="stylesheet" href="assets/css/faq.css">
 </head>
 <body>
-  <main class="container">
-    <header class="page-intro">
-      <h1>Frequently asked questions</h1>
-      <p>Search below, or ask our assistant if you can’t find your answer.</p>
-    </header>
-
-    <div class="faq-search">
-      <label for="faq-search" class="sr-only">Search questions</label>
-      <input id="faq-search" type="search" placeholder="Search e.g. warranty, hours, GCash">
-    </div>
-    <p id="faq-status" class="muted" role="status"></p>
-    <div id="faq-list" class="faq-list"></div>
-
-    <div id="faq-empty" class="card" hidden>
-      <h2>No matching question</h2>
-      <p>Our assistant can answer questions about products, warranty and store information.</p>
-      <div class="cta-row">
-        <button class="btn btn-primary" type="button" data-open-chat>Ask the assistant</button>
-        <a class="btn" href="contact.html">Contact us</a>
+  <main class="faq-main">
+    <header class="faq-hero">
+      <div class="container faq-hero-inner">
+        <nav class="faq-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">FAQ</span></nav>
+        <h1>Frequently asked questions</h1>
+        <p>Quick answers about our products, repairs, warranty and store.</p>
       </div>
-    </div>
-
-    <section class="section card" aria-labelledby="ask-title">
-      <h2 id="ask-title">Still have a question?</h2>
-      <div class="cta-row">
-        <button class="btn btn-primary" type="button" data-open-chat>Chat with our assistant</button>
-        <a class="btn" href="contact.html">Send us a message</a>
+      <div class="faq-hero-squares" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </header>
+    <section class="faq-content" aria-label="Questions and answers">
+      <div class="container faq-content-inner">
+        <div class="faq-toolbar">
+          <div class="faq-search"><label for="faq-search" class="sr-only">Search questions</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="faq-search" type="search" placeholder="Search questions..."></div>
+          <div class="faq-filters" role="group" aria-label="Filter questions by topic">
+            <button type="button" class="faq-filter is-active" data-category="all" aria-pressed="true">All</button><button type="button" class="faq-filter" data-category="products" aria-pressed="false">Products</button><button type="button" class="faq-filter" data-category="repair" aria-pressed="false">Repair</button><button type="button" class="faq-filter" data-category="warranty" aria-pressed="false">Warranty</button><button type="button" class="faq-filter" data-category="payments" aria-pressed="false">Payments</button><button type="button" class="faq-filter" data-category="store" aria-pressed="false">Store &amp; Location</button>
+          </div>
+        </div>
+        <div class="faq-columns">
+          <div><p id="faq-status" class="muted" role="status"></p><div id="faq-list" class="faq-list"></div>
+            <div id="faq-empty" class="card" hidden><h2>No matching question</h2><p>Try another search or topic, or ask our assistant.</p><a href="contact.html">Contact us</a></div>
+          </div>
+          <aside id="faq-chat" class="faq-chat" aria-label="JVTEL assistant"></aside>
+        </div>
+      </div>
+    </section>
+    <section class="faq-inquiry" aria-labelledby="faq-inquiry-title">
+      <div class="container faq-inquiry-inner">
+        <div class="card faq-inquiry-card">
+          <div><h2 id="faq-inquiry-title">Still have questions?</h2><p>Send us an inquiry or give us a call ? we?re happy to help.</p></div>
+          <a class="btn btn-primary general-button" href="contact.html">Send an Inquiry</a>
+        </div>
       </div>
     </section>
   </main>

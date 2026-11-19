@@ -1,0 +1,119 @@
+﻿/* Warranty page layout; cards, buttons and form controls use shared styles. */
+.warranty-main { padding: 0; }
+.warranty-hero { position: relative; overflow: hidden; background: linear-gradient(110deg, #245bc9, #37b3ec); color: #fff; }
+.warranty-hero-inner { position: relative; z-index: 1; max-width: 1120px; min-height: 300px; padding-top: 64px; padding-bottom: 64px; }
+.warranty-breadcrumb { margin-bottom: 24px; font-weight: 600; }
+.warranty-breadcrumb a { color: inherit; text-decoration: none; }
+.warranty-breadcrumb a:hover { text-decoration: underline; }
+.warranty-hero h1 { margin: 0 0 22px; color: #fff; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1.1; }
+.warranty-hero p { max-width: 510px; margin: 0; color: #fff; font-size: 1.1rem; line-height: 1.45; }
+.warranty-hero-squares { position: absolute; top: 30px; right: 5%; width: 230px; height: 170px; pointer-events: none; }
+.warranty-hero-squares span { position: absolute; background: rgba(255,255,255,.3); }
+.warranty-hero-squares span:nth-child(1) { top: 20px; left: 0; width: 58px; height: 58px; }
+.warranty-hero-squares span:nth-child(2) { top: 0; left: 90px; width: 46px; height: 46px; }
+.warranty-hero-squares span:nth-child(3) { top: 55px; left: 67px; width: 38px; height: 38px; }
+.warranty-hero-squares span:nth-child(4) { top: 92px; left: 32px; width: 26px; height: 26px; }
+.warranty-hero-squares span:nth-child(5) { top: 120px; left: 133px; width: 48px; height: 48px; }
+.warranty-hero-squares span:nth-child(6) { top: 6px; right: 20px; width: 18px; height: 18px; box-shadow: -26px 51px rgba(255,255,255,.3), 15px 83px 0 8px rgba(255,255,255,.3); }
+.warranty-checker { padding: 80px 0; background: var(--color-surface); }
+.warranty-checker-inner { max-width: 1120px; display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.warranty-eyebrow { margin: 0 0 6px; color: var(--color-success); font-size: 1.1rem; font-weight: 800; text-transform: uppercase; }
+.warranty-checker h2 { margin: 0 0 20px; font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.12; }
+.warranty-checker-intro > p:last-child { max-width: 400px; margin: 0; color: var(--color-muted); }
+.warranty-checker-card { padding: clamp(24px, 3vw, 32px); box-shadow: none; }
+.warranty-checker .lookup-form { display: grid; gap: 18px; }
+.warranty-checker .field { display: grid; gap: 8px; }
+.warranty-checker label { color: var(--color-muted); font-weight: 700; font-size: .9rem; }
+.warranty-checker select { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font: inherit; }
+.warranty-checker button { width: 100%; }
+.warranty-status:empty { display: none; }
+.warranty-status { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-bg); }
+.warranty-status[data-kind="error"] { border-color: #ed4545; background: #fff0f0; color: #a41919; }
+.warranty-status[data-kind="not-found"] { border-color: #9aabc2; background: #f1f5fa; color: #526581; }
+#warranty-results { display: grid; gap: 12px; }
+#warranty-results:not(:empty) { margin-top: 20px; }
+.warranty-result { padding: 15px 16px; border: 1px solid #90a3ba; border-radius: 10px; background: #f1f5fa; color: #34495f; }
+.warranty-result.is-active { border-color: #2baa53; background: #e7f7ec; color: #116d32; }
+.warranty-result.is-expired { border-color: #e2a900; background: #fff4cd; color: #815b00; }
+.warranty-result h3 { margin: 0 0 4px; font-size: 1rem; }
+.warranty-result p { margin: 0; color: #435875; font-size: .9rem; }
+.warranty-result p + p { margin-top: 8px; }
+.warranty-details { padding-top: 12px; padding-bottom: 64px; }
+[data-theme="dark"] .warranty-eyebrow { color: #6cdb94; }
+@media (max-width: 760px) { .warranty-checker { padding: 50px 0; } .warranty-checker-inner { grid-template-columns: 1fr; gap: 28px; } .warranty-hero-inner { min-height: 270px; padding-top: 55px; padding-bottom: 55px; } .warranty-hero-squares { right: -65px; opacity: .4; } }
+@media (max-width: 480px) { .warranty-main { padding: 0; } }
+.warranty-result h3::before { content: 'i'; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 4px; background: #8195ad; color: #fff; font-weight: 700; vertical-align: middle; }
+.warranty-result.is-active h3::before { content: '\2713'; background: #20a24b; }
+.warranty-result.is-expired h3::before { content: '!'; background: #e5a500; }
+/* Checker result examples and real results share the same visual language. */
+.warranty-checker-card { max-width: 555px; width: 100%; padding: 28px 26px; border-radius: 14px; }
+.warranty-checker .lookup-form { gap: 22px; }
+.warranty-checker .lookup-form .field { gap: 8px; }
+.warranty-checker .lookup-form input { min-height: 46px; }
+.warranty-checker .lookup-form button { min-height: 46px; border-radius: 6px; }
+.warranty-examples { display: grid; gap: 12px; margin-top: 28px; }
+.warranty-examples[hidden] { display: none; }
+.warranty-examples-label { margin: 0; color: var(--color-muted); font-size: .8rem; }
+.warranty-message { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 12px 16px; border: 1px solid; border-radius: 12px; text-align: left; }
+.warranty-message-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 4px; color: #fff; font-size: 1.4rem; font-weight: 700; line-height: 1; }
+.warranty-message strong { display: block; font-size: .95rem; line-height: 1.2; }
+.warranty-message p { margin: 0; color: #526581; font-size: .9rem; line-height: 1.3; }
+.warranty-message.is-active { border-color: #36bd62; background: #e8f7eb; color: #1aa24a; }
+.warranty-message.is-active .warranty-message-icon { background: #20a24b; }
+.warranty-message.is-expired { border-color: #ffb800; background: #fff4c9; color: #e6a000; }
+.warranty-message.is-expired .warranty-message-icon { background: #f5ad00; }
+.warranty-message.is-not-found { border-color: #a5b8d0; background: #f2f6fb; color: #91a5c0; }
+.warranty-message.is-not-found .warranty-message-icon { background: #93a7c0; }
+.warranty-message.is-error { border-color: #f04b4b; background: #fdecec; color: #e42727; }
+.warranty-message.is-error .warranty-message-icon { background: #e42727; }
+
+@media (min-width: 761px) { .warranty-checker-inner { align-items: start; } .warranty-checker-intro { padding-top: 88px; } }
+
+/* Coverage cards extend the shared public service-card component. */
+.warranty-coverage { padding: 58px 0 76px; background: var(--color-bg); text-align: center; }
+.warranty-coverage-inner { max-width: 1220px; }
+.warranty-coverage h2 { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
+.warranty-coverage-intro { margin: 8px 0 0; color: var(--color-muted); }
+.warranty-coverage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.warranty-coverage-card { min-height: 265px; padding: 22px 18px; border-radius: 16px; box-shadow: 0 4px 18px rgba(42,64,95,.16); }
+.warranty-coverage-card .service-card-icon { color: #35b5ef; margin-bottom: 10px; }
+.warranty-coverage-card .service-card-title { font-size: 1.1rem; line-height: 1.25; }
+.warranty-coverage-period { margin: 8px 0 0; color: var(--color-primary); font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
+.warranty-coverage-card .service-card-description { font-size: .9rem; line-height: 1.4; }
+@media (max-width: 850px) { .warranty-coverage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .warranty-coverage { padding: 45px 0 55px; } .warranty-coverage-grid { grid-template-columns: 1fr; gap: 16px; } .warranty-coverage-card { min-height: 0; } }
+
+/* Service center table builds on the shared responsive table wrapper. */
+.warranty-centers { padding: 76px 0 64px; background: linear-gradient(180deg, var(--color-surface) 35%, #e2efff); }
+.warranty-centers-inner { max-width: 1120px; }
+.warranty-centers h2 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.15; }
+.warranty-centers-intro { max-width: 560px; margin: 20px 0 32px; color: var(--color-muted); }
+.warranty-centers-table { overflow-x: auto; border: 1px solid #b3c5dc; border-radius: 22px; background: var(--color-surface); }
+.warranty-centers-table table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.warranty-centers-table th, .warranty-centers-table td { padding: 19px 28px; border-bottom: 1px solid #c4d0e0; text-align: left; }
+.warranty-centers-table th { background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); color: var(--color-muted); font-size: .95rem; text-transform: uppercase; }
+.warranty-centers-table td:first-child { width: 43%; color: var(--color-text); }
+.warranty-centers-table td:last-child { color: var(--color-muted); }
+.warranty-centers-table tr:last-child td { border-bottom: 0; }
+.warranty-centers-note { margin: 20px 0 0; color: var(--color-muted); font-size: .9rem; }
+[data-theme="dark"] .warranty-centers { background: linear-gradient(180deg, var(--color-surface), #1b304d); }
+@media (max-width: 760px) { .warranty-centers { padding: 50px 0; } .warranty-centers-table th, .warranty-centers-table td { padding: 16px 20px; } }
+
+/* Claim guidance cards use the shared card surface. */
+.warranty-claims { padding: 64px 0 76px; background: #dcecff; }
+.warranty-claims-grid { max-width: 1120px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.warranty-claim-card { padding: 38px 34px; border-radius: 16px; box-shadow: 0 4px 18px rgba(42,64,95,.1); }
+.warranty-claim-icon { display: block; width: 56px; height: 56px; margin: 0 auto 18px; color: #35b5ef; }
+.warranty-claim-card h2 { margin: 0 0 18px; font-size: clamp(1.4rem, 2.5vw, 1.8rem); line-height: 1.2; text-align: center; }
+.warranty-claim-card ul { margin: 0; padding-left: 20px; }
+.warranty-claim-card li { line-height: 1.45; }
+.warranty-claim-checklist { display: grid; gap: 9px; padding: 0 !important; list-style: none; }
+.warranty-claim-checklist li { display: flex; align-items: start; gap: 10px; }
+.warranty-claim-checklist li::before { content: '\2713'; display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 6px; background: #e7f7ec; color: #31ad60; font-weight: 700; }
+.warranty-reminders { background: #fff3c7; border-color: #fff3c7; color: #132440; }
+.warranty-reminders h2 { color: #132440; }
+.warranty-reminders .warranty-claim-icon { color: #eda900; }
+[data-theme="dark"] .warranty-claims { background: #1b304d; }
+@media (max-width: 760px) { .warranty-claims { padding: 48px 0; } .warranty-claims-grid { grid-template-columns: 1fr; gap: 20px; } .warranty-claim-card { padding: 30px 24px; } }
+
+.footer-cta-warranty .footer-inquiry::after { content: '\2192'; margin-left: 10px; font-size: 1.2em; line-height: 1; }

@@ -117,7 +117,13 @@ function buildFooter() {
   mark.alt = '';
   const isAbout = currentPage() === 'about.html';
   const isProducts = currentPage() === 'products.html';
-  const title = el('h2', '', isAbout ? 'Come visit us at Marymart Mall' : isProducts ? 'Can\u2019t find the model you want?' : 'Need a gadget or a repair? Talk to us.');
+  const isServices = currentPage() === 'services.html';
+  const isWarranty = currentPage() === 'warranty.html';
+  const isTestimonials = currentPage() === 'testimonials.html';
+  if (isTestimonials) cta.classList.add('footer-cta-testimonials');
+  if (isWarranty) cta.classList.add('footer-cta-warranty');
+  if (isServices) cta.classList.add('footer-cta-services');
+  const title = el('h2', '', isAbout ? 'Come visit us at Marymart Mall' : isProducts ? 'Can\u2019t find the model you want?' : isServices ? 'Got a broken gadget? Let\u2019s fix it.' : isWarranty ? 'Have a warranty concern?' : isTestimonials ? 'Ready to shop or fix your gadget?' : 'Need a gadget or a repair? Talk to us.');
   title.id = 'footer-cta-title';
   const actions = el('div', 'footer-cta-actions');
   const messengerIcon = document.createElement('img');
@@ -130,7 +136,7 @@ function buildFooter() {
       footerLink('View Services', 'services.html', 'btn btn-primary general-button footer-inquiry'),
     );
   } else {
-    const description = el('p', '', isProducts ? 'Message us on Messenger or send an inquiry. We\u2019ll help you find the right unit or fix.' : 'Message us or contact our team. We will help you find the right unit or fix.');
+    const description = el('p', '', isProducts ? 'Message us on Messenger or send an inquiry. We\u2019ll help you find the right unit or fix.' : isServices ? 'Send us the model and the problem, and we\u2019ll give you an idea of the cost.' : isWarranty ? 'Please inform us as soon as possible.' : isTestimonials ? 'Browse our gadgets or check repair prices.' : 'Message us or contact our team. We will help you find the right unit or fix.');
     const messenger = footerLink('Message on Messenger', 'contact.html', 'btn general-button footer-messenger');
     messenger.dataset.messengerCta = '';
     messenger.append(messengerIcon);
@@ -169,7 +175,8 @@ function buildFooter() {
   visit.append(address, hours, phone, email);
   inner.append(about, explore, help, visit);
   const copy = el('p', 'container site-copy', '\u00a9 ' + new Date().getFullYear() + ' JVTEL Enterprise. All rights reserved.');
-  footer.append(cta, inner, copy);
+  if (!['faq.html', 'contact.html'].includes(currentPage())) footer.append(cta);
+  footer.append(inner, copy);
   return footer;
 }
 

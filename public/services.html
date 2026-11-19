@@ -9,72 +9,104 @@
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/public.css">
   <link rel="stylesheet" href="assets/css/general.css">
+  <link rel="stylesheet" href="assets/css/services.css">
   <link rel="stylesheet" href="assets/css/ai.css">
 </head>
 <body>
-  <main class="container">
-    <header class="page-intro">
-      <h1>Repair services</h1>
-      <p>We repair and troubleshoot mobile devices with hardware or software problems. Every job starts with a check-up, and we only start work once you approve the price.</p>
+  <main class="services-main">
+    <header class="services-hero">
+      <div class="container services-hero-inner">
+        <nav class="services-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Services</span></nav>
+        <h1>Repair services</h1>
+        <p>Repairs and troubleshooting for cellphones, tablets and laptops &mdash; with a diagnosis and quote before we start.</p>
+      </div>
+      <div class="services-hero-squares" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </header>
 
-    <div class="card-grid">
-      <article class="card">
-        <h2>Gadget repair and troubleshooting</h2>
-        <p class="muted">Repair and technical help for mobile devices with hardware or software issues.</p>
-      </article>
-      <article class="card">
-        <h2>Device assessment and diagnosis</h2>
-        <p class="muted">We find out what is wrong with your gadget and recommend the right repair.</p>
-      </article>
-      <article class="card">
-        <h2>Pre-owned iPhone repair assistance</h2>
-        <p class="muted">Repair and warranty help for pre-owned iPhones bought from JVTEL Enterprise.</p>
-      </article>
-      <article class="card">
-        <h2>Customer support</h2>
-        <p class="muted">Help with gadget purchases, product questions, specifications and warranty concerns.</p>
-      </article>
-    </div>
-
-    <section class="section" aria-labelledby="prices-title">
-      <h2 id="prices-title">Repair price list</h2>
-      <div class="table-scroll">
-        <table class="price-table">
-          <thead>
-            <tr><th scope="col">Repair</th><th scope="col">What it covers</th><th scope="col" class="price-cell">Starts at</th></tr>
-          </thead>
-          <tbody id="repair-prices">
-            <tr><td>LCD/Screen Replacement</td><td>Replacement of cracked, damaged, or unresponsive phone screens.</td><td class="price-cell">₱1,000</td></tr>
-            <tr><td>Battery Replacement</td><td>Replacing batteries that drain quickly, overheat, or fail to hold a charge.</td><td class="price-cell">₱900</td></tr>
-            <tr><td>Charging Port Repair</td><td>Repairing loose, damaged, or malfunctioning charging ports.</td><td class="price-cell">₱650</td></tr>
-            <tr><td>Power Button Repair</td><td>Fixing unresponsive or damaged power buttons.</td><td class="price-cell">₱350</td></tr>
-            <tr><td>Speaker Repair</td><td>Resolving distorted, weak, or no sound from device speakers.</td><td class="price-cell">₱650</td></tr>
-            <tr><td>Microphone Repair</td><td>Fixing microphone problems affecting calls and audio recordings.</td><td class="price-cell">₱650</td></tr>
-            <tr><td>Camera Repair</td><td>Repairing or replacing malfunctioning front or rear cameras.</td><td class="price-cell">₱600</td></tr>
-            <tr><td>Water Damage Repair</td><td>Diagnosing and attempting to repair devices exposed to water or liquids.</td><td class="price-cell">₱600</td></tr>
-            <tr><td>Software Troubleshooting</td><td>Fixing system errors, software glitches, freezing, and boot loops.</td><td class="price-cell">₱800</td></tr>
-            <tr><td>Phone Reformatting / Factory Reset</td><td>Restoring devices to factory settings to resolve software-related issues.</td><td class="price-cell">₱800</td></tr>
-            <tr><td>Back Cover Replacement</td><td>Replacing cracked, broken, or damaged phone back panels.</td><td class="price-cell">₱1,000</td></tr>
-            <tr><td>Button and Flex Cable Repair</td><td>Repairing faulty volume buttons, side buttons, and internal connecting cables.</td><td class="price-cell">₱350</td></tr>
-            <tr><td>Motherboard Repair</td><td>Diagnosing and repairing internal circuit board and component issues.</td><td class="price-cell">₱1,000</td></tr>
-            <tr><td>Data Recovery Assistance</td><td>Attempting to retrieve inaccessible or lost files from malfunctioning devices.</td><td class="price-cell">₱1,000</td></tr>
-          </tbody>
-        </table>
+    <section class="services-overview" aria-labelledby="services-title">
+      <div class="container services-overview-inner">
+        <p class="services-eyebrow">What we do</p>
+        <h2 id="services-title">Our services</h2>
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a9 9 0 0 0-9 12L8 31a5 5 0 0 0 7 7l13-13A9 9 0 0 0 39 14l-6 6-5-5 6-6a9 9 0 0 0-4-3Z"/><path d="m9 9 7 7m-9-3 4-4 4 1 1 4-4 4-4-1-1-4Zm21 19 6 6a4 4 0 0 0 6-6l-6-6"/></svg></div>
+            <h3 class="service-card-title">Gadget repair &amp; troubleshooting</h3>
+            <p class="service-card-description">Hardware and software repairs for phones, tablets and laptops.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="27" cy="20" r="14"/><path d="M17 30 5 42m17-31a10 10 0 0 1 7-2"/></svg></div>
+            <h3 class="service-card-title">FREE Assessment &amp; diagnosis</h3>
+            <p class="service-card-description">We identify the problem and recommend the right repair.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M31.2 8.2c1.6-1.9 2.7-4.6 2.4-7.2-2.3.1-5 1.5-6.7 3.4-1.5 1.7-2.8 4.5-2.5 7 2.6.2 5.2-1.3 6.8-3.2ZM39.2 34.5c-1 2.3-1.5 3.3-2.8 5.4-1.8 2.9-4.4 6.5-7.6 6.5-2.8 0-3.5-1.9-7.3-1.9s-4.6 2-7.4 2c-3.2.1-5.6-3.3-7.4-6.2C1.6 32.3 1 22.8 4.1 18c2.2-3.4 5.7-5.4 9-5.4 3.4 0 5.5 1.9 8.3 1.9 2.7 0 4.3-1.9 8.3-1.9 2.9 0 6 1.6 8.2 4.4-7.2 4-6 14.3 1.3 17.5Z"/></svg></div>
+            <h3 class="service-card-title">Pre-owned iPhone assistance</h3>
+            <p class="service-card-description">Repair and warranty help for pre-owned iPhones bought from JVTEL.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="17"/><path d="M24 21v11"/><circle cx="24" cy="15" r="1" fill="currentColor" stroke="none"/></svg></div>
+            <h3 class="service-card-title">Product &amp; warranty support</h3>
+            <p class="service-card-description">Help with purchases, specs, and warranty concerns.</p>
+          </article>
+        </div>
       </div>
-      <p id="repair-note" class="muted">All prices listed are starting prices. The final cost may vary depending on the extent of the damage, gadget model and brand, and the complexity of the repair. Additional charges may apply if replacement parts or extra services are required.</p>
     </section>
 
-    <section class="section" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol class="card-grid steps">
-        <li class="card"><h3>1. Drop off</h3><p class="muted">We record your device, its condition and accessories, and give you a claim slip with a job number.</p></li>
-        <li class="card"><h3>2. Estimate</h3><p class="muted">A technician checks the problem and tells you the price, based on the damage, the model and any parts needed.</p></li>
-        <li class="card"><h3>3. Repair</h3><p class="muted">Work starts only after you approve. Call or message us anytime for an update.</p></li>
-        <li class="card"><h3>4. Pick up</h3><p class="muted">Pay with cash or GCash and pick up your device.</p></li>
-      </ol>
-      <div class="cta-row">
-        <a class="btn" href="contact.html">Ask for a quote</a>
+    <section class="repair-prices" aria-labelledby="prices-title">
+      <div class="container repair-prices-inner">
+        <p class="services-eyebrow">Price list</p>
+        <h2 id="prices-title">Repair prices</h2>
+        <p class="repair-prices-intro">Starting prices for common gadget repairs.</p>
+        <div class="repair-controls">
+          <label class="repair-search"><span class="visually-hidden">Search repairs</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="repair-search" type="search" placeholder="Search a problem (e.g. battery)"></label>
+          <div class="repair-filters" role="group" aria-label="Filter repairs by category">
+            <button type="button" class="repair-filter is-active" data-category="all" aria-pressed="true">All</button>
+            <button type="button" class="repair-filter" data-category="screen" aria-pressed="false">Screen &amp; body</button>
+            <button type="button" class="repair-filter" data-category="power" aria-pressed="false">Power &amp; battery</button>
+            <button type="button" class="repair-filter" data-category="audio" aria-pressed="false">Audio &amp; camera</button>
+          </div>
+        </div>
+        <div id="repair-prices" class="repair-card-grid"></div>
+        <p id="repair-status" class="repair-status" role="status"></p>
+        <div class="repair-notice">
+          <span class="repair-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.7-3.1l8-14Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+          <p id="repair-note">All prices listed are starting prices. The final cost may vary depending on the extent of the damage, gadget model and brand, and the complexity of the repair. Additional charges may apply if replacement parts or extra services are required.</p>
+        </div>
+        <noscript><p>Please enable JavaScript to view repair prices, or contact us for a quote.</p></noscript>
+      </div>
+    </section>
+
+    <section class="repair-archive" aria-labelledby="archive-title" aria-roledescription="carousel">
+      <p class="services-eyebrow">Recently fixed gadgets</p>
+      <h2 id="archive-title">Repair archive</h2>
+      <div class="archive-stage" id="archive-stage" aria-live="polite">
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="1 of 8"><img src="assets/img/Services_IMG/Repair-1.png" alt="JVTEL gadget repair photo 1" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="2 of 8"><img src="assets/img/Services_IMG/Repair-2.png" alt="JVTEL gadget repair photo 2" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="3 of 8"><img src="assets/img/Services_IMG/Repair-3.png" alt="JVTEL gadget repair photo 3" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="4 of 8"><img src="assets/img/Services_IMG/Repair-4.png" alt="JVTEL gadget repair photo 4" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="5 of 8"><img src="assets/img/Services_IMG/Repair-5.png" alt="JVTEL gadget repair photo 5" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="6 of 8"><img src="assets/img/Services_IMG/Repair-6.png" alt="JVTEL gadget repair photo 6" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="7 of 8"><img src="assets/img/Services_IMG/Repair-7.png" alt="JVTEL gadget repair photo 7" loading="lazy"></figure>
+        <figure class="archive-slide" role="group" aria-roledescription="slide" aria-label="8 of 8"><img src="assets/img/Services_IMG/Repair-8.png" alt="JVTEL gadget repair photo 8" loading="lazy"></figure>
+      </div>
+      <div class="archive-controls" aria-label="Repair archive controls">
+        <button type="button" id="archive-prev" aria-label="Previous repair photo" aria-controls="archive-stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button type="button" id="archive-next" aria-label="Next repair photo" aria-controls="archive-stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+    <section class="repair-process" aria-labelledby="how-title">
+      <div class="container repair-process-inner">
+        <p class="services-eyebrow">How it works</p>
+        <h2 id="how-title">Your repair in 6 steps</h2>
+        <ol class="repair-steps">
+          <li><span class="repair-step-number" aria-hidden="true">1</span><h3>Bring your device</h3><p>Visit us at Marymart Mall with your gadget.</p></li>
+          <li><span class="repair-step-number" aria-hidden="true">2</span><h3>Diagnosis</h3><p>We check the device and find the problem.</p></li>
+          <li><span class="repair-step-number" aria-hidden="true">3</span><h3>Quote &amp; approval</h3><p>You approve the price before work starts.</p></li>
+          <li><span class="repair-step-number" aria-hidden="true">4</span><h3>Repair</h3><p>Our technician fixes your device.</p></li>
+          <li><span class="repair-step-number" aria-hidden="true">5</span><h3>Ready for pickup</h3><p>We?ll let you know it?s ready.</p></li>
+          <li><span class="repair-step-number" aria-hidden="true">6</span><h3>Released</h3><p>Your repair warranty starts on release.</p></li>
+        </ol>
       </div>
     </section>
   </main>

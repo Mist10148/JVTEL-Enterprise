@@ -9,71 +9,85 @@
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/public.css">
   <link rel="stylesheet" href="assets/css/general.css">
+  <link rel="stylesheet" href="assets/css/warranty.css">
   <link rel="stylesheet" href="assets/css/ai.css">
 </head>
 <body>
-  <main class="container">
-    <header class="page-intro">
-      <h1>Warranty &amp; policy</h1>
-      <p>Coverage depends on the product type, its condition and the applicable terms. Read the policy below, or check a purchase with the receipt number or IMEI/serial number.</p>
+  <main class="warranty-main">
+    <header class="warranty-hero">
+      <div class="container warranty-hero-inner">
+        <nav class="warranty-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Warranty</span></nav>
+        <h1>Warranty &amp; guarantee</h1>
+        <p>What?s covered, for how long, and where to go ? plus a quick warranty checker.</p>
+      </div>
+      <div class="warranty-hero-squares" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </header>
 
-    <form id="warranty-form" class="lookup-form card" novalidate>
-      <div class="field">
-        <label for="lookup-type">Look up by</label>
-        <select id="lookup-type" name="lookup_type">
-          <option value="receipt_no">Receipt or job number</option>
-          <option value="imei">IMEI / serial number</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="lookup-value">Number</label>
-        <input id="lookup-value" name="lookup_value" maxlength="100" autocomplete="off" required>
-      </div>
-      <button class="btn btn-primary" type="submit">Check warranty</button>
-    </form>
-    <p id="warranty-status" class="form-status" role="status" aria-live="polite"></p>
-    <div id="warranty-results"></div>
-
-    <section class="section" aria-labelledby="policy-title">
-      <h2 id="policy-title">Warranty policy</h2>
-      <div class="card-grid">
-        <article class="card">
-          <h3>Brand-new gadgets</h3>
-          <ul>
-            <li><strong>One-week replacement period</strong> from the date of purchase, subject to inspection.</li>
-            <li><strong>One-year manufacturer's warranty</strong>, subject to the brand's warranty policy.</li>
-            <li>Manufacturer warranty concerns are handled by the brand's service center (see below).</li>
-          </ul>
-        </article>
-        <article class="card">
-          <h3>Pre-owned gadgets</h3>
-          <ul>
-            <li><strong>Two-month warranty</strong> from the date of purchase.</li>
-            <li>Claims are handled directly by JVTEL Enterprise.</li>
-          </ul>
-        </article>
-        <article class="card">
-          <h3>Accessories</h3>
-          <ul>
-            <li>Cases and tempered glass: <strong>no warranty</strong>.</li>
-            <li>Other accessories: <strong>one-week warranty</strong> from the date of purchase.</li>
-          </ul>
-        </article>
-        <article class="card">
-          <h3>Other products</h3>
-          <ul>
-            <li><strong>One-week warranty</strong> from the date of purchase.</li>
-            <li>Claims need proof of purchase and product inspection.</li>
-          </ul>
-        </article>
+    <section class="warranty-checker" aria-labelledby="checker-title">
+      <div class="container warranty-checker-inner">
+        <div class="warranty-checker-intro">
+          <p class="warranty-eyebrow">Warranty checker</p>
+          <h2 id="checker-title">Check your warranty</h2>
+          <p>Enter your IMEI / serial number to see if your gadget is still covered.</p>
+        </div>
+        <div class="card warranty-checker-card">
+          <form id="warranty-form" class="lookup-form" novalidate>
+            <input type="hidden" name="lookup_type" value="imei">
+            <div class="field">
+              <label for="lookup-value" id="lookup-label">IMEI or serial number</label>
+              <input id="lookup-value" name="lookup_value" maxlength="100" autocomplete="off" placeholder="15-digit IMEI (dial *#06# to see it) or serial number" required>
+            </div>
+            <button class="btn btn-primary general-button" type="submit">Check Warranty</button>
+          </form>
+          <div class="warranty-examples" id="warranty-examples" aria-label="Examples of possible warranty results">
+            <p class="warranty-examples-label">Examples of possible results</p>
+            <div class="warranty-message is-active"><span class="warranty-message-icon" aria-hidden="true">&#10003;</span><div><strong>Covered</strong><p>Pre-owned gadget - Warranty until Month DD, 2026</p></div></div>
+            <div class="warranty-message is-expired"><span class="warranty-message-icon" aria-hidden="true">&#9888;</span><div><strong>Expired</strong><p>Warranty expired on Month DD, YYYY</p></div></div>
+            <div class="warranty-message is-not-found"><span class="warranty-message-icon" aria-hidden="true">&#9906;</span><div><strong>Not found</strong><p>No warranty record found. Please check the serial number or IMEI and try again.</p></div></div>
+            <div class="warranty-message is-error"><span class="warranty-message-icon" aria-hidden="true">!</span><div><strong>Error</strong><p>Invalid format. Please enter a valid serial number or IMEI and try again.</p></div></div>
+          </div>
+          <p id="warranty-status" class="form-status warranty-status" role="status" aria-live="polite"></p>
+          <div id="warranty-results" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="centers-title">
-      <h2 id="centers-title">Brand service centers</h2>
-      <p>For the manufacturer's warranty on brand-new gadgets, visit the brand's service center:</p>
-      <div class="table-scroll">
+    <section class="warranty-coverage" aria-labelledby="policy-title">
+      <div class="container warranty-coverage-inner">
+        <p class="warranty-eyebrow">Coverage</p>
+        <h2 id="policy-title">What your warranty covers</h2>
+        <p class="warranty-coverage-intro">Coverage depends on the product type, condition and applicable terms.</p>
+        <div class="warranty-coverage-grid">
+          <article class="service-card warranty-coverage-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="3" width="20" height="34" rx="3"/><path d="M19 6h8M21 33h4M8 15a5 5 0 0 1 10 0v5a3 3 0 0 1-3 3v7a2 2 0 0 1-4 0v-7a3 3 0 0 1-3-3v-5Z"/><circle cx="13" cy="16" r="2"/></svg></div>
+            <h3 class="service-card-title">Accessories</h3><p class="warranty-coverage-period">None ? 1 week</p>
+            <p class="service-card-description">Cases and tempered glass: no warranty. Other accessories: 1 week from purchase.</p>
+          </article>
+          <article class="service-card warranty-coverage-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21 21 4h12l3 3v12L19 36 4 21Z"/><circle cx="28" cy="12" r="2"/><path d="M29 10c2-5 6-7 8-5 2 2 0 6-5 8"/></svg></div>
+            <h3 class="service-card-title">Other products</h3><p class="warranty-coverage-period">1 week</p>
+            <p class="service-card-description">From the purchase date. Proof of purchase and inspection required.</p>
+          </article>
+          <article class="service-card warranty-coverage-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="10" y="2" width="20" height="36" rx="3"/><path d="M16 5h8M18 35h4"/></svg></div>
+            <h3 class="service-card-title">Brand-new gadgets</h3><p class="warranty-coverage-period">1 week + 1 year</p>
+            <p class="service-card-description">1-week replacement (subject to inspection) plus 1-year manufacturer warranty, per brand policy.</p>
+          </article>
+          <article class="service-card warranty-coverage-card">
+            <div class="service-card-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M29 11a13 13 0 1 1-9-4h4M21 3l4 4-4 4"/></svg></div>
+            <h3 class="service-card-title">Pre-owned gadgets</h3><p class="warranty-coverage-period">2 months</p>
+            <p class="service-card-description">From the purchase date. Claims are handled directly by JVTEL Enterprise.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="warranty-centers" aria-labelledby="centers-title">
+      <div class="container warranty-centers-inner">
+      <p class="warranty-eyebrow">Service centers</p>
+      <h2 id="centers-title">Where to claim brand warranties</h2>
+      <p class="warranty-centers-intro">For brand-new gadgets, warranty concerns may be referred to these authorized service centers.</p>
+      <div class="table-scroll warranty-centers-table">
         <table>
           <thead><tr><th scope="col">Brand</th><th scope="col">Service center</th></tr></thead>
           <tbody>
@@ -87,19 +101,33 @@
           </tbody>
         </table>
       </div>
-      <p class="muted"><em>Service center locations and procedures may change. Please verify before visiting.</em></p>
+      <p class="warranty-centers-note">Service center locations and procedures may change. Please verify before visiting.</p>
+      </div>
     </section>
 
-    <section class="section card" aria-labelledby="claim-title">
-      <h2 id="claim-title">Making a claim</h2>
-      <ul>
-        <li>Present the original receipt or proof of purchase.</li>
-        <li>Bring the product for inspection and describe the issue.</li>
-        <li>Warranty periods start on the purchase date.</li>
-        <li>Physical damage, misuse and unauthorized repairs may void coverage.</li>
-        <li>Manufacturer warranties follow the brand's own policy. All claims are subject to the applicable terms and conditions.</li>
-      </ul>
-      <p>For warranty concerns or help, contact or visit JVTEL Enterprise. <a href="contact.html">Contact us</a></p>
+    <section class="warranty-claims" aria-label="Warranty claim guidance">
+      <div class="container warranty-claims-grid">
+        <article class="card warranty-claim-card">
+          <svg class="warranty-claim-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h26l8 8v34H7zM33 3v8h8M12 9h16M12 14h16M17 21h16M17 27h16M17 33h16M17 39h16"/><circle cx="12" cy="21" r="1"/><circle cx="12" cy="27" r="1"/><circle cx="12" cy="33" r="1"/><circle cx="12" cy="39" r="1"/><path d="m27 25 11-11 4 4-11 11-5 1z"/></svg>
+          <h2>Claim requirements</h2>
+          <ul class="warranty-claim-checklist">
+            <li>Keep your original receipt or proof of purchase</li>
+            <li>Bring the product for inspection when needed</li>
+            <li>Describe the issue and give the product details</li>
+            <li>Ask JVTEL about coverage and the claim process</li>
+          </ul>
+        </article>
+        <article class="card warranty-claim-card warranty-reminders">
+          <svg class="warranty-claim-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5a3.5 3.5 0 0 1 6 0l18 32a3.5 3.5 0 0 1-3 5H6a3.5 3.5 0 0 1-3-5L21 5Z"/><path d="M24 16v11m0 6h.01"/></svg>
+          <h2>Important reminders</h2>
+          <ul>
+            <li>Warranty periods begin on the date of purchase</li>
+            <li>Replacement and warranty claims are subject to inspection and applicable terms</li>
+            <li>Physical damage, misuse, or unauthorized repairs may affect eligibility</li>
+            <li>Manufacturer warranties follow each brand?s own policies</li>
+          </ul>
+        </article>
+      </div>
     </section>
   </main>
 
