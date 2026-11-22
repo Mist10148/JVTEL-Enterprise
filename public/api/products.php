@@ -83,8 +83,14 @@ function listCatalog($db, $businessId)
 // Public endpoint: only published products, and never cost price or exact stock quantity.
 function listProducts($db, $businessId)
 {
-    $term = '%' . trim($_GET['q'] ?? '') . '%';
-    $brand = trim($_GET['brand'] ?? '');
+    $search = $_GET['q'] ?? '';
+    $brand = $_GET['brand'] ?? '';
+    if (!is_string($search) || !is_string($brand)) {
+        Response::error('Search and brand filters must be text');
+    }
+
+    $term = '%' . trim($search) . '%';
+    $brand = trim($brand);
     $availability = $_GET['availability'] ?? '';
     $minPrice = $_GET['min_price'] ?? '';
     $maxPrice = $_GET['max_price'] ?? '';
