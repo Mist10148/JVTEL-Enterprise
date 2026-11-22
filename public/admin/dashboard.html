@@ -25,14 +25,17 @@
         </article>
         <article class="card admin-stack">
           <span>Low stock items</span><strong id="low-count">—</strong
-          ><small>At or below reorder point</small>
+          ><small>At or below reorder point, with stock remaining</small>
         </article>
-
+        <article class="card admin-stack">
+          <span>Out of stock</span><strong id="out-count">—</strong>
+          <small>Tracked items with no stock remaining</small>
+        </article>
       </section>
       <section class="card admin-stack">
         <div class="admin-header">
           <h2>Stock needing attention</h2>
-          <a href="inventory.html">Manage inventory</a>
+          <a id="manage-inventory" href="inventory.html" hidden>Manage inventory</a>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table">
@@ -48,6 +51,7 @@
             <tbody id="low-rows"></tbody>
           </table>
         </div>
+        <p id="low-limit" class="admin-muted" hidden></p>
         <p id="low-empty" class="admin-muted" hidden>
           No items are currently at or below their reorder point.
         </p>

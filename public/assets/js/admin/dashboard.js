@@ -1,8 +1,9 @@
-import { apiGet, requireUser } from "../api.js";
+import { apiGet, can, requireUser } from "../api.js";
 const user = await requireUser();
 if (user)
   document.querySelector("#welcome").textContent =
     `Welcome, ${user.name}. Here is today's shop activity.`;
+document.querySelector("#manage-inventory").hidden = !can("inventory");
 const money = new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP",
@@ -19,7 +20,12 @@ try {
   );
   document.querySelector("#sales-count").textContent =
     `${d.sales.transaction_count} completed sales`;
-  document.querySelector("#low-count").textContent = d.low_stock.length;
+  document.querySelector("#low-count").textContent = d.low_stock_count;
+  document.querySelector("#out-count").textContent = d.out_of_stock_count;
+  const totalNeedingAttention = Number(d.low_stock_count) + Number(d.out_of_stock_count);
+  const limit = document.querySelector("#low-limit");
+  limit.hidden = d.low_stock.length >= totalNeedingAttention;
+  limit.textContent = 'Showing ' + d.low_stock.length + ' of ' + totalNeedingAttention + ' items.';
   const rows = document.querySelector("#low-rows");
   d.low_stock.forEach((p) => {
     const tr = document.createElement("tr");

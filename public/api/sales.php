@@ -356,7 +356,7 @@ function insertSale($db, $businessId, $cashierId, $customerId, $subtotal, $disco
     $stmt = $db->prepare(
         "INSERT INTO sales (business_id, receipt_no, customer_id, cashier_id, subtotal, discount, tax, total, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed')
-         RETURNING id, receipt_no"
+         RETURNING id, receipt_no, created_at"
     );
     $stmt->execute([
         $businessId, $receiptNo, $customerId, $cashierId,
@@ -453,8 +453,10 @@ function saveSaleWarranties($db, $businessId, $sale, $lines)
 {
     $stmt = $db->prepare(
         "INSERT INTO warranties (business_id, source_type, source_id, receipt_no, coverage, starts_on, ends_on)
-         VALUES (?, 'sale', ?, ?, ?, current_date, current_date + ?::integer)"
+         VALUES (?, 'sale', ?, ?, ?, ?::date, ?::date + ?::integer)"
     );
+    $saleTime = new DateTimeImmutable($sale['created_at']);
+    $saleDate = $saleTime->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
 
     foreach ($lines as $line) {
         $days = min((int) ($line['product']['warranty_days'] ?? 0), 3650);
@@ -462,7 +464,7 @@ function saveSaleWarranties($db, $businessId, $sale, $lines)
         if ($days > 0) {
             $stmt->execute([
                 $businessId, $sale['id'], $sale['receipt_no'],
-                warrantyCoverage($line['product'], $days), $days,
+                warrantyCoverage($line['product'], $days), $saleDate, $saleDate, $days,
             ]);
         }
     }

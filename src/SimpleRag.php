@@ -106,12 +106,9 @@ class SimpleRag
 
         // Only owners and managers see sales totals.
         if (in_array($role, ['owner', 'manager'], true)) {
-            $stmt = $db->prepare("SELECT COUNT(*) AS sale_count, COALESCE(SUM(total), 0) AS sales_total
-                                  FROM sales WHERE business_id = ? AND status = 'completed'
-                                    AND created_at >= ?::timestamptz");
-            $stmt->execute([$businessId, (new DateTimeImmutable('today'))->format(DATE_ATOM)]);
-            $today = $stmt->fetch();
-            $facts[] = self::fact("Today's sales", "Today's sales: " . $today['sale_count'] . ' completed sales totalling PHP '
+            $summary = SalesSummary::today($db, $businessId);
+            $today = $summary['sales'];
+            $facts[] = self::fact("Today's sales", "Today's sales: " . $today['transaction_count'] . ' completed sales totalling PHP '
                 . number_format((float) $today['sales_total'], 2) . '.');
         }
 

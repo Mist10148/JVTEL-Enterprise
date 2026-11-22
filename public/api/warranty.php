@@ -39,12 +39,13 @@ function publicWarrantyLookup($db, $businessId)
     $column = $imei !== '' ? 'serial_or_imei' : 'receipt_no';
     $stmt = $db->prepare(
         "SELECT source_type, coverage, starts_on, ends_on,
-                CASE WHEN current_date < starts_on THEN 'not_started'
-                     WHEN current_date <= ends_on THEN 'active' ELSE 'expired' END AS status
+                CASE WHEN ?::date < starts_on THEN 'not_started'
+                     WHEN ?::date <= ends_on THEN 'active' ELSE 'expired' END AS status
          FROM warranties WHERE business_id = ? AND upper(" . $column . ") = upper(?)
          ORDER BY starts_on DESC LIMIT 10"
     );
-    $stmt->execute([$businessId, $value]);
+    $today = date('Y-m-d');
+    $stmt->execute([$today, $today, $businessId, $value]);
     $warranties = $stmt->fetchAll();
     if (!$warranties) Response::error('No warranty was found for that number', 404);
     Response::ok(['warranties' => $warranties]);
@@ -59,8 +60,8 @@ function listWarranties($db, $businessId)
     $stmt = $db->prepare(
         "SELECT w.id, w.source_type, w.source_id, w.serial_or_imei, w.receipt_no, w.coverage,
                 w.starts_on, w.ends_on,
-                CASE WHEN current_date < w.starts_on THEN 'not_started'
-                     WHEN current_date <= w.ends_on THEN 'active' ELSE 'expired' END AS status,
+                CASE WHEN ?::date < w.starts_on THEN 'not_started'
+                     WHEN ?::date <= w.ends_on THEN 'active' ELSE 'expired' END AS status,
                 COALESCE(sc.name, rc.name) AS customer_name
          FROM warranties w
          LEFT JOIN sales s ON w.source_type = 'sale' AND s.id = w.source_id AND s.business_id = w.business_id
@@ -73,7 +74,8 @@ function listWarranties($db, $businessId)
          ORDER BY w.ends_on DESC, w.id DESC
          LIMIT 100"
     );
-    $stmt->execute([$businessId, $term, $term, $term]);
+    $today = date('Y-m-d');
+    $stmt->execute([$today, $today, $businessId, $term, $term, $term]);
     Response::ok($stmt->fetchAll());
 }
 

@@ -4,10 +4,11 @@
 //   <script src="assets/js/theme.js"></script>
 
 const THEME_KEY = 'msmease-theme';
+let themeStorageKey = THEME_KEY;
 
 function getSavedTheme() {
   try {
-    return localStorage.getItem(THEME_KEY);
+    return localStorage.getItem(themeStorageKey);
   } catch (error) {
     return null;
   }
@@ -15,7 +16,7 @@ function getSavedTheme() {
 
 function saveTheme(theme) {
   try {
-    localStorage.setItem(THEME_KEY, theme);
+    localStorage.setItem(themeStorageKey, theme);
   } catch (error) {
     // Private mode can block localStorage; the theme still works for this visit.
   }
@@ -48,6 +49,12 @@ function toggleTheme() {
   const next = current === 'dark' ? 'light' : 'dark';
   saveTheme(next);
   applyTheme(next);
+}
+
+// Sign-in identifies which preference to apply. Public pages keep their own key.
+function useStaffTheme(user) {
+  themeStorageKey = THEME_KEY + ':staff:' + user.business_id + ':' + user.id;
+  applyTheme(getStartingTheme());
 }
 
 applyTheme(getStartingTheme());

@@ -161,6 +161,7 @@ async function loadUser() {
     const data = await apiGet("auth/me.php");
     setCsrfToken(data.csrf_token);
     currentPermissions = data.permissions || {};
+    window.useStaffTheme?.(data.user);
     return data.user;
   } catch (error) {
     const loginUrl = new URL("../../admin/login.html", import.meta.url);
@@ -397,7 +398,9 @@ function previewRequest(method, path, body = {}) {
         transaction_count: state.journals.length,
         sales_total: "12450.00",
       },
-      low_stock: low,
+      low_stock: low.slice(0, 12),
+      low_stock_count: low.filter(product => product.stock_qty > 0).length,
+      out_of_stock_count: low.filter(product => product.stock_qty <= 0).length,
       repairs: [
         { status: "diagnosing", job_count: 1 },
         { status: "ready", job_count: 1 },
