@@ -1,4 +1,4 @@
-﻿/* Products page layout; shared card, button and floating styles are in general.css. */
+/* Products page layout; shared card, button and floating styles are in general.css. */
 .products-main { padding: 0; }
 .products-hero { position: relative; overflow: hidden; background: linear-gradient(105deg, #2159c8, #32afe9); color: #fff; }
 .products-hero::after { content: ''; position: absolute; top: 55px; right: 11%; width: 45px; height: 45px; background: rgba(255,255,255,.24); box-shadow: 65px -20px rgba(255,255,255,.24), 110px 55px rgba(255,255,255,.24), 35px 80px rgba(255,255,255,.24); pointer-events: none; }
@@ -73,12 +73,7 @@
 .products-payments-inner { max-width: 1000px; }
 .products-payments-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
 .products-payments h2 { margin: 4px 0 0; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
-.products-payments-images { display: grid; justify-items: center; gap: 0; }
-.products-payments-images img { display: block; width: min(100%, 820px); height: auto; object-fit: contain; }
-.products-payments-images img:first-child { width: min(75%, 615px); margin-top: clamp(-35px, -3vw, -12px); }
-.products-payments-images img + img { margin-top: clamp(-120px, -12vw, -40px); margin-bottom: clamp(-85px, -8vw, -25px); }
 [data-theme="dark"] .products-payments { background: #1b304d; }
 [data-theme="dark"] .products-payments-eyebrow { color: #6cdb94; }
 [data-theme="dark"] .products-payments h2 { color: #edf4ff; }
-[data-theme="dark"] .products-payments-images { padding: 12px; background: #dbeafd; border-radius: 16px; }
 @media (max-width: 480px) { .products-payments { padding: 32px 0 20px; } }

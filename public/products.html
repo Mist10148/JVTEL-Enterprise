@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -18,7 +18,7 @@
       <div class="container products-hero-inner">
         <nav aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Products</span></nav>
         <h1 id="products-title">Our gadget catalog</h1>
-        <p>Explore the prototype inventory listed on November 8, 2026. Please contact us to confirm current prices and availability.</p>
+        <p>Browse the current catalog. Contact us to confirm availability for items listed as available in store.</p>
       </div>
     </header>
     <section id="catalog-section" class="container products-catalog" aria-label="Product catalog">
@@ -26,7 +26,7 @@
         <div class="products-toolbar">
           <div class="products-search"><label class="sr-only" for="search">Search products</label><input id="search" type="search" placeholder="Search brand or model..." maxlength="80"></div>
           <p id="product-message" tabindex="-1" role="status" aria-live="polite">Loading products&hellip;</p>
-          <label class="products-sort">Sort <select id="sort"><option value="newest">Inventory order</option><option value="name">Name</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
+          <label class="products-sort">Sort <select id="sort"><option value="newest">Newest first</option><option value="name">Name</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
         </div>
         <div class="products-layout">
           <details class="products-filter-panel" id="filter-panel" open>
@@ -38,11 +38,20 @@
 
               <fieldset><legend>Price range (&#8369;)</legend><div class="products-price-range"><label><span class="sr-only">Minimum price</span><input id="min-price" type="number" min="0" step="any" placeholder="Min"></label><label><span class="sr-only">Maximum price</span><input id="max-price" type="number" min="0" step="any" placeholder="Max"></label></div></fieldset>
 
+              <label for="availability">Availability</label>
+              <select id="availability">
+                <option value="">All products</option>
+                <option value="in_stock">In stock</option>
+                <option value="out_of_stock">Out of stock</option>
+                <option value="in_store">Available in store</option>
+              </select>
+              <p id="filter-message" role="status" hidden></p>
             </div>
           </details>
           <div class="products-results">
             <div id="active-filters" class="products-active-filters" aria-label="Active filters"></div>
             <div id="product-list" class="product-grid" aria-label="Product list"></div>
+            <button id="retry-products" type="button" class="btn" hidden>Try again</button>
             <nav id="pagination" class="products-pagination" aria-label="Product pages"></nav>
           </div>
         </div>
@@ -80,11 +89,7 @@
     <section class="products-payments" aria-labelledby="payments-title">
       <div class="container products-payments-inner">
         <p class="products-payments-eyebrow">Payment methods</p>
-        <h2 id="payments-title">We also accept</h2>
-        <div class="products-payments-images">
-          <img src="assets/img/ProductPage_IMG/PaymentMethods_1.png" alt="BDO Pay, QR Ph, GCash, Alipay and GrabPay" loading="lazy">
-          <img src="assets/img/ProductPage_IMG/PaymentMethods_2.png" alt="Mastercard, Visa, American Express, BancNet, UnionPay, Diners Club International, JCB and Discover" loading="lazy">
-        </div>
+        <h2 id="payments-title">Cash and GCash</h2>
       </div>
     </section>
   </main>

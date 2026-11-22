@@ -44,23 +44,39 @@ function listCatalog($db, $businessId)
     if (!is_string($search) || mb_strlen($search) > 80) Response::error('Invalid search');
     $inStock = $_GET['in_stock'] ?? '';
     if (!in_array($inStock, ['', '1'], true)) Response::error('Invalid availability');
+    $availability = $_GET['availability'] ?? '';
+    if (!in_array($availability, ['', 'in_stock', 'out_of_stock', 'in_store'], true)) {
+        Response::error('Invalid availability');
+    }
+
     $where = ' WHERE p.business_id = ? AND p.is_published = true';
     $params = [$businessId];
-    if (trim($search) !== '') { $where .= " AND (p.name ILIKE ? OR COALESCE(p.brand, '') ILIKE ? OR COALESCE(p.description, '') ILIKE ?)"; $term = '%' . trim($search) . '%'; array_push($params, $term, $term, $term); }
+    if (trim($search) !== '') {
+        $where .= " AND CONCAT_WS(' ', p.brand, p.name, p.description, p.variant::text) ILIKE ?";
+        $params[] = '%' . trim($search) . '%';
+    }
     foreach (['brand' => 'p.brand', 'category' => 'p.category_id', 'condition' => "p.variant->>'condition'"] as $key => $column) {
         if ($filters[$key]) { $where .= ' AND ' . $column . ' IN (' . implode(',', array_fill(0, count($filters[$key]), '?')) . ')'; array_push($params, ...$filters[$key]); }
     }
     if ($min !== '') { $where .= ' AND p.selling_price >= ?'; $params[] = $min; }
     if ($max !== '') { $where .= ' AND p.selling_price <= ?'; $params[] = $max; }
-    if ($inStock === '1') $where .= ' AND (NOT p.track_stock OR p.stock_qty > 0)';
+    if ($inStock === '1') {
+        $where .= ' AND (NOT p.track_stock OR p.stock_qty > 0)';
+    }
+
+    $availabilityConditions = [
+        'in_stock' => ' AND p.track_stock AND p.stock_qty > 0',
+        'out_of_stock' => ' AND p.track_stock AND p.stock_qty <= 0',
+        'in_store' => ' AND NOT p.track_stock',
+    ];
+    $where .= $availabilityConditions[$availability] ?? '';
     $from = ' FROM products p LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id';
     $count = $db->prepare('SELECT COUNT(*)' . $from . $where); $count->execute($params); $total = (int) $count->fetchColumn();
     $pageSize = 9;
     $page = min($page, max(1, (int) ceil($total / $pageSize)));
-    $sql = 'SELECT p.id, p.name, p.brand, p.variant, p.image_url, p.selling_price, c.name AS category_name, (NOT p.track_stock OR p.stock_qty > 0) AS in_stock' . $from . $where . ' ORDER BY ' . $sorts[$sort] . ' LIMIT 9 OFFSET ' . (($page - 1) * $pageSize);
+    $sql = 'SELECT p.id, p.name, p.brand, p.variant, p.image_url, p.selling_price, c.name AS category_name, p.track_stock, (NOT p.track_stock OR p.stock_qty > 0) AS in_stock' . $from . $where . ' ORDER BY ' . $sorts[$sort] . ' LIMIT 9 OFFSET ' . (($page - 1) * $pageSize);
     $stmt = $db->prepare($sql); $stmt->execute($params); $products = $stmt->fetchAll();
-    foreach ($products as &$product) { $product['variant'] = json_decode($product['variant'], true) ?: new stdClass(); $product['in_stock'] = in_array($product['in_stock'], [true, 1, '1', 't', 'true'], true); }
-    unset($product);
+    $products = formatPublicProducts($products);
     Response::ok(['items' => $products, 'total' => $total, 'page' => $page, 'page_size' => $pageSize]);
 }
 
@@ -95,7 +111,7 @@ function listProducts($db, $businessId)
     // Return availability as a boolean so visitors cannot see internal stock quantities.
     // Only gadgets have their stock counted; other products show as available in store.
     $sql = 'SELECT p.id, p.name, p.brand, p.variant, p.image_url, p.selling_price,
-                   c.name AS category_name, (NOT p.track_stock OR p.stock_qty > 0) AS in_stock
+                   c.name AS category_name, p.track_stock, (NOT p.track_stock OR p.stock_qty > 0) AS in_stock
             FROM products p
             LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id
             WHERE p.business_id = ? AND p.is_published = true
@@ -135,12 +151,21 @@ function listProducts($db, $businessId)
     $stmt->execute($values);
     $products = $stmt->fetchAll();
 
-    // The database sends variant as JSON text; the page needs it as an object.
+    Response::ok(formatPublicProducts($products));
+}
+
+function formatPublicProducts($products)
+{
     foreach ($products as $index => $product) {
+        $inStock = in_array($product['in_stock'], [true, 1, '1', 't', 'true'], true);
+        $tracked = in_array($product['track_stock'], [true, 1, '1', 't', 'true'], true);
         $products[$index]['variant'] = json_decode($product['variant'], true) ?: new stdClass();
+        $products[$index]['in_stock'] = $inStock;
+        $products[$index]['availability'] = $tracked ? ($inStock ? 'in_stock' : 'out_of_stock') : 'in_store';
+        unset($products[$index]['track_stock']);
     }
 
-    Response::ok($products);
+    return $products;
 }
 
 function listFilterChoices($db, $businessId)

@@ -8,26 +8,29 @@ export function createProductCard(product, demo = false, showPlaceholderPrice = 
   if (product.image_url) {
     const img = el('img');
     img.src = product.image_url;
-    img.alt = product.snapshot ? 'Representative image of ' + product.brand + ' ' + product.name + '; color may vary' : product.name;
+    img.alt = product.name;
     img.loading = 'lazy';
     img.addEventListener('error', () => imageArea.replaceChildren(placeholder()), { once: true });
     imageArea.append(img);
   } else imageArea.append(placeholder());
   const badges = el('div', 'catalog-card-badges');
   if (demo) badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Demo'));
-  else if (product.snapshot) {
-    badges.append(el('span', 'catalog-badge catalog-badge-demo', 'Brand-new'), el('span', 'catalog-badge catalog-badge-stock', 'In stock'));
-  } else {
+  else {
     const condition = product.variant?.condition;
     if (condition === 'New' || condition === 'Pre-owned') badges.append(el('span', 'catalog-badge catalog-badge-demo', condition === 'New' ? 'Brand-new' : 'Pre-owned'));
-    const inStock = [true, 1, '1', 't', 'true'].includes(product.in_stock);
-    badges.append(el('span', inStock ? 'catalog-badge catalog-badge-stock' : 'catalog-badge catalog-badge-out', inStock ? 'In stock' : 'Out of stock'));
+    const availability = product.availability || (product.in_stock ? 'in_stock' : 'out_of_stock');
+    const labels = {
+      in_stock: 'In stock',
+      out_of_stock: 'Out of stock',
+      in_store: 'Available in store',
+    };
+    const badgeClass = availability === 'out_of_stock' ? 'catalog-badge-out' : 'catalog-badge-stock';
+    badges.append(el('span', 'catalog-badge ' + badgeClass, labels[availability]));
   }
   card.append(imageArea, badges);
   if (product.brand) card.append(el('p', 'catalog-card-brand', product.brand));
   card.append(el('h3', 'catalog-card-name', product.name));
   const details = Object.entries(product.variant || {}).filter(([key]) => key !== 'condition').map(([, value]) => value).filter(value => typeof value === 'string' || typeof value === 'number');
-  if (product.snapshot) details.push('Listed quantity: ' + product.quantity);
   if (details.length) card.append(el('p', 'catalog-card-description', details.join(' | ')));
   const footer = el('div', 'catalog-card-footer');
   const price = el('span', 'catalog-card-price', demo ? (showPlaceholderPrice ? '\u20b100,000' : 'Price on request') : formatPeso(product.selling_price));
