@@ -16,14 +16,20 @@ if ($method === 'GET') {
     $view = $_GET['view'] ?? 'products';
 
     if ($view === 'categories') {
-        listCategories($db, $businessId);
+        Response::ok(listCategories($db, $businessId));
     }
 
     if ($view === 'movements') {
         listMovements($db, $businessId, $user);
     }
 
-    listProducts($db, $businessId, $user, $view === 'low_stock');
+    if ($view === 'workspace') {
+        Response::ok([
+            'categories' => listCategories($db, $businessId),
+            'products' => listProducts($db, $businessId, $user, false),
+        ]);
+    }
+    Response::ok(listProducts($db, $businessId, $user, $view === 'low_stock'));
 }
 
 // Require CSRF validation before handling any inventory changes.
@@ -55,7 +61,7 @@ function listCategories($db, $businessId)
     );
     $stmt->execute([$businessId]);
 
-    Response::ok($stmt->fetchAll());
+    return $stmt->fetchAll();
 }
 
 function listProducts($db, $businessId, $user, $lowStockOnly)
@@ -86,7 +92,7 @@ function listProducts($db, $businessId, $user, $lowStockOnly)
     );
     $stmt->execute([$businessId, $term, $term, $term, $term]);
 
-    Response::ok($stmt->fetchAll());
+    return $stmt->fetchAll();
 }
 
 function listMovements($db, $businessId, $user)

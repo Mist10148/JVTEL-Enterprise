@@ -431,12 +431,13 @@ function previewRequest(method, path, body = {}) {
   }
   if (route === "inventory.php" && method === "GET") {
     if (url.searchParams.get("view") === "movements") return [];
-    if (url.searchParams.get("view") === "categories")
-      return [
+    const categories = [
         { id: 1, name: "Smartphones" },
         { id: 2, name: "Mobile Accessories" },
         { id: 3, name: "Tablets" },
       ];
+    if (url.searchParams.get("view") === "categories") return categories;
+    if (url.searchParams.get("view") === "workspace") return { categories, products: state.products };
     const q = (url.searchParams.get("q") || "").toLowerCase();
     const lowOnly = url.searchParams.get("view") === "low_stock";
     return state.products.filter(
@@ -547,6 +548,9 @@ function previewRequest(method, path, body = {}) {
     return done({ saved: true });
   }
   if (route === "users.php" && method === "GET") return state.users;
+  if (route === "warranty.php" && url.searchParams.get("view") === "workspace") {
+    return { warranties: [], claims: [] };
+  }
   if (route === "warranty.php" || route === "customers.php") return [];
   return {};
 }

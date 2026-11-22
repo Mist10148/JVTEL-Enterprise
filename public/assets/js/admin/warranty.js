@@ -44,31 +44,35 @@ export async function mountPage(root, { apiGet, user }) {
     try {
       const warranties = await apiGet('warranty.php?view=warranties&q=' + encodeURIComponent(term));
       if (request !== latestSearch) return;
-      warrantyRows.replaceChildren();
-      if (warranties.length === 0) warrantyRows.append(createEmptyRow(7, 'No warranty matches that search.'));
-      warranties.forEach((w) => {
-        const row = document.createElement('tr');
-        const action = document.createElement('td');
-        if (canCreate) {
-          const file = createButton('File claim');
-          file.addEventListener('click', () => openClaimForm(w));
-          action.append(file);
-        }
-        row.append(
-          createCell(w.coverage || statusLabel(w.source_type)),
-          createCell(w.receipt_no),
-          createCell(w.serial_or_imei),
-          createCell(w.customer_name || 'Walk-in'),
-          createCell(formatDate(w.ends_on)),
-          badge(w.status),
-          action,
-        );
-        warrantyRows.append(row);
-      });
-      showStatus(warrantyMessage, warranties.length + (warranties.length === 1 ? ' warranty.' : ' warranties.'));
+      showWarranties(warranties);
     } catch (error) {
       if (request === latestSearch) showMessage(warrantyMessage, error.message, true);
     }
+  }
+
+  function showWarranties(warranties) {
+    warrantyRows.replaceChildren();
+    if (warranties.length === 0) warrantyRows.append(createEmptyRow(7, 'No warranty matches that search.'));
+    warranties.forEach((w) => {
+      const row = document.createElement('tr');
+      const action = document.createElement('td');
+      if (canCreate) {
+        const file = createButton('File claim');
+        file.addEventListener('click', () => openClaimForm(w));
+        action.append(file);
+      }
+      row.append(
+        createCell(w.coverage || statusLabel(w.source_type)),
+        createCell(w.receipt_no),
+        createCell(w.serial_or_imei),
+        createCell(w.customer_name || 'Walk-in'),
+        createCell(formatDate(w.ends_on)),
+        badge(w.status),
+        action,
+      );
+      warrantyRows.append(row);
+    });
+    showStatus(warrantyMessage, warranties.length + (warranties.length === 1 ? ' warranty.' : ' warranties.'));
   }
 
   function openClaimForm(warranty) {
@@ -85,15 +89,19 @@ export async function mountPage(root, { apiGet, user }) {
     try {
       const claims = await apiGet('warranty.php' + (claimStatus.value ? '?status=' + claimStatus.value : ''));
       if (request !== latestClaims) return;
-      claimRows.replaceChildren();
-      if (claims.length === 0) claimRows.append(createEmptyRow(5, 'No claims yet.'));
-      claims.forEach((claim) => claimRows.append(claimRow(claim)));
-      showStatus(claimsMessage, claims.length + (claims.length === 1 ? ' claim.' : ' claims.'));
+      showClaims(claims);
     } catch (error) {
       if (request !== latestClaims) return;
       claimRows.replaceChildren();
       showMessage(claimsMessage, error.message, true);
     }
+  }
+
+  function showClaims(claims) {
+    claimRows.replaceChildren();
+    if (claims.length === 0) claimRows.append(createEmptyRow(5, 'No claims yet.'));
+    claims.forEach((claim) => claimRows.append(claimRow(claim)));
+    showStatus(claimsMessage, claims.length + (claims.length === 1 ? ' claim.' : ' claims.'));
   }
 
   function claimRow(claim) {
@@ -165,7 +173,12 @@ export async function mountPage(root, { apiGet, user }) {
   });
   claimStatus.addEventListener('change', loadClaims);
 
-  if (user) {
-    await Promise.all([searchWarranties(), loadClaims()]);
+  try {
+    const { warranties, claims } = await apiGet('warranty.php?view=workspace');
+    showWarranties(warranties);
+    showClaims(claims);
+  } catch (error) {
+    showMessage(warrantyMessage, 'Could not load warranties. ' + error.message, true);
+    showMessage(claimsMessage, 'Could not load claims. ' + error.message, true);
   }
 }

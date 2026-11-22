@@ -226,9 +226,7 @@ export async function mountPage(root, { apiGet, user }) {
     try {
       const results = await apiGet('inventory.php?' + query);
       if (request !== productRequest) return;
-      products = results;
-      renderProducts();
-      showStatus(listMessage, products.length + (products.length === 1 ? ' product.' : ' products.'));
+      showProducts(results);
     } catch (error) {
       if (request !== productRequest) return;
       // Clear old results so a failed request does not leave misleading data visible.
@@ -237,14 +235,23 @@ export async function mountPage(root, { apiGet, user }) {
     }
   }
 
-  async function loadCategories() {
+  function showProducts(results) {
+    products = results;
+    renderProducts();
+    showStatus(listMessage, products.length + (products.length === 1 ? ' product.' : ' products.'));
+  }
+
+  async function loadWorkspace() {
     try {
-      const categories = await apiGet('inventory.php?view=categories');
-      categories.forEach(function (category) {
-        root.querySelector('#category').append(new Option(category.name, category.id));
-      });
+      // One request avoids a second database connection for the category dropdown.
+      const { categories, products: results } = await apiGet('inventory.php?view=workspace');
+      const categorySelect = root.querySelector('#category');
+      categories.forEach((category) => categorySelect.append(new Option(category.name, category.id)));
+      applySuggestedDefaults();
+      showProducts(results);
     } catch (error) {
-      showMessage(formMessage, 'Could not load categories. ' + error.message, true);
+      showMessage(listMessage, 'Could not load inventory. ' + error.message, true);
+      showMessage(formMessage, 'Could not load categories. Reload the page to try again.', true);
     }
   }
 
@@ -395,6 +402,6 @@ export async function mountPage(root, { apiGet, user }) {
   root.querySelector('#cost-field').hidden = !CAN_SEE_COST;
   root.querySelector('.cost-column').hidden = !CAN_SEE_COST;
 
-  await Promise.all([loadCategories(), loadProducts()]);
-  applySuggestedDefaults();
+  if (CAN_EDIT) await loadWorkspace();
+  else await loadProducts();
 }

@@ -15,10 +15,17 @@ $user = Auth::requireFeature('warranties', $action);
 $businessId = (int) $user['business_id'];
 
 if ($method === 'GET') {
-    if (($_GET['view'] ?? '') === 'warranties') {
-        listWarranties($db, $businessId);
+    $view = $_GET['view'] ?? '';
+    if ($view === 'warranties') {
+        Response::ok(listWarranties($db, $businessId));
     }
-    listWarrantyClaims($db, $businessId);
+    if ($view === 'workspace') {
+        Response::ok([
+            'warranties' => listWarranties($db, $businessId),
+            'claims' => listWarrantyClaims($db, $businessId),
+        ]);
+    }
+    Response::ok(listWarrantyClaims($db, $businessId));
 }
 Auth::checkCsrf();
 $input = Response::readJson();
@@ -84,7 +91,7 @@ function listWarranties($db, $businessId)
     );
     $today = date('Y-m-d');
     $stmt->execute([$today, $today, $businessId, $term, $term, $term]);
-    Response::ok($stmt->fetchAll());
+    return $stmt->fetchAll();
 }
 
 function listWarrantyClaims($db, $businessId)
@@ -112,7 +119,7 @@ function listWarrantyClaims($db, $businessId)
          WHERE ' . implode(' AND ', $where) . ' ORDER BY c.created_at DESC LIMIT 300'
     );
     $stmt->execute($params);
-    Response::ok($stmt->fetchAll());
+    return $stmt->fetchAll();
 }
 
 function createWarrantyClaim($db, $businessId, $user, $input)
