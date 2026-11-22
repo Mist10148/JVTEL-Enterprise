@@ -1,5 +1,16 @@
 # Tests
 
+## Prototype regression checks
+
+Use an isolated PostgreSQL database for checkout and settings writes. Restore the schema and seed data there and apply the migrations the prototype uses. See [Supabase operations](../docs/SUPABASE_OPERATIONS.md).
+
+- Publish a tracked product with one unit and find it on the public Products page. Test keyword, brand, category, price and availability filters. Sell the unit with split Cash and GCash payments, then check that the receipt prints, the warranty is active, and the item moves to Out of stock. A rejected checkout must leave its stock unchanged.
+- Verify a published untracked item displays Available in store. Confirm the catalog API and cards omit exact quantities and costs.
+- Add a published FAQ and confirm it can be found by question or answer. Check offline FAQ and Services fallbacks. Verify both Contact call links and confirm owner-only Settings accepts valid social links, clears blank links, and preserves links on requests that omit them.
+- With PostgreSQL on UTC, compare the Dashboard and the manager's assistant using sales immediately before, at, and after the shop's midnight boundaries. Include more than 12 stock alerts to check the totals against the capped detail list.
+- Verify all five staff roles land on permitted pages, and that the API enforces the same access. Check keyboard navigation and page width at 360 px and desktop widths in both themes. Confirm the POS and warranty tables scroll inside their own wrappers.
+
+
 ## Automated (no database needed)
 
 ```bash

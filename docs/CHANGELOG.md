@@ -2,6 +2,15 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-22 — Prototype fixes and verification
+
+- Reconnect the redesigned Products page to live published inventory. Searches, filters, sorting and pagination use the catalog API. Show tracked availability and the in-store label without publishing quantities or costs. Remove the static stock snapshot from the web root and list the confirmed payment methods, Cash and GCash.
+- Show every published FAQ and both published telephone numbers. Let owners save validated Messenger and Facebook links in Settings. The site uses its Contact page while the Messenger URL is pending.
+- Clarify the repair process and show when Services is using documented fallback prices. Fix broken punctuation and remove the unconfirmed promise of warranty coverage on every repair.
+- Use the shop's local date for dashboard and assistant sales summaries and warranty dates. Show separate low-stock and out-of-stock counts across all tracked products.
+- Keep staff theme preferences separate per account in each browser. Contain the POS and warranty tables inside their horizontal scroll areas on phones.
+- Verify role permissions for all five roles and the publish-to-checkout flow in an isolated PostgreSQL database. The shared development site was used for the public page and existing owner sign-in check.
+
 ## 2026-11-14 — Admin screen review and public contact link
 
 - Review the Dashboard, Business settings and read-only Staff directory in local sample-data preview without a database; confirm the displayed data, fields, owner-only navigation, and staff read-only scope.
@@ -24,7 +33,7 @@ JVTEL sent its company profile, warranty policy, payment types and repair price 
   - adds `products.track_stock`, so stock is counted only for gadgets (Smartphones, Tablets)
   - renames and adds categories to match JVTEL's products and services
   - turns off Maya, card and bank, leaving Cash and GCash
-  - stores the 13-item repair starting-price list in the `repair_services` setting
+  - stores the 14-item repair starting-price list in the `repair_services` setting
   - rewrites the FAQs from the client information
   - sets sample warranty days to the policy: brand-new 7, pre-owned 60, accessories 7, tempered glass 0
 - **POS and Inventory.** Untracked products can be sold without a stock limit and never show as low stock. The product form has a warranty-days field, a "Track stock" checkbox and the conditions Brand-new / Pre-owned.

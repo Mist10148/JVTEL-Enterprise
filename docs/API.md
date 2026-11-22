@@ -45,7 +45,7 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | Endpoint | Method | Notes |
 |---|---|---|
 | `site.php` | GET | Store details for customers (name, tagline, address, phone, email, Messenger/Facebook, hours), published FAQs, service categories, and `repair_services: { note, items:[{name, description, starting_price}] }` from the `repair_services` setting |
-| `products.php` | GET | Published products only. Filters: `q`, `brand`, `category_id`, `min_price`, `max_price`, `availability=in_stock\|out_of_stock`. Returns `in_stock` true/false, never quantities or cost. Products with `track_stock = false` (non-gadgets) are always `in_stock`. `?view=filters` lists brands and categories. |
+| `products.php` | GET | Published products only. Filters: `q`, `brand`, `category_id`, `min_price`, `max_price`, `availability=in_stock\|out_of_stock`. Returns the existing `in_stock` boolean plus the public `availability` label code. Untracked items keep `in_stock: true` for legacy callers and use `availability: in_store`. The response excludes stock quantities and cost. `?view=filters` lists brands and categories. |
 | `warranty.php?receipt_no=…` or `?imei=…` | GET | Warranty coverage, dates and status (`active`, `expired`, `not_started`). |
 | `testimonials.php` | GET | Approved reviews (`?limit=`) |
 | `ai/chatbot.php` | POST | `{ message }` → `{ answer, sources, handoff, handoff_url }` from public shop facts. Rate limited per session. See [How the chatbot works](AI_ARCHITECTURE.md). |
@@ -74,12 +74,12 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 
 | Endpoint | Method | Access | Notes |
 |---|---|---|---|
-| `dashboard.php` | GET | dashboard / view | Today's sales and low stock |
+| `dashboard.php` | GET | dashboard / view | Sales for the shop's local day, `low_stock_count`, `out_of_stock_count`, and up to 12 rows in `low_stock` |
 | `users.php` | GET | Owner | Read-only staff directory: name, email, role, active status, and timestamps. Account changes are deferred. |
-| `settings.php` | GET / PUT | settings | Business profile and checkout tax |
+| `settings.php` | GET / PUT | Owner | Business profile and checkout tax. Profile updates can include `messenger_url` and `facebook_url` as HTTPS links to the respective platforms. An empty value clears a link, and an omitted field preserves its stored value. |
 | `ai/assistant.php` | POST | Signed in (CSRF) | `{ message }` → `{ answer, sources, handoff }` from staff facts for the user's role. See [How the chatbot works](AI_ARCHITECTURE.md). |
 
 
 ### Public product catalog
 
-`GET /api/products.php?view=catalog` returns `{ items, total, page, page_size }` inside the normal response envelope. The page size is nine. Optional query parameters are `q`, repeated `brand[]`, `category[]` (category IDs), `condition[]` (`New` or `Pre-owned`), `min_price`, `max_price`, `in_stock=1`, `page`, and `sort` (`newest`, `name`, `price_asc`, or `price_desc`). Only published products are returned; availability is a boolean, not a stock count. The existing default product response and `view=filters` remain unchanged.
+`GET /api/products.php?view=catalog` returns `{ items, total, page, page_size }` inside the normal response envelope. The page size is nine. Optional query parameters are `q`, repeated `brand[]`, `category[]` (category IDs), `condition[]` (`New` or `Pre-owned`), `min_price`, `max_price`, `page`, `sort` (`newest`, `name`, `price_asc`, or `price_desc`), and `availability` (`in_stock`, `out_of_stock`, or `in_store`). The legacy `in_stock=1` query still selects in-stock and untracked products. Only published products are returned. Each item has the same availability fields as the default response.

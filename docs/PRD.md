@@ -154,7 +154,7 @@ A product added in the inventory appears on the public website automatically, so
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ST-01 | Business profile: name, tagline, address, phone, email, hours | H |
-| ST-02 | Appearance: light/dark mode per user | H |
+| ST-02 | Appearance: light/dark mode saved per staff account in the current browser | H |
 | ST-03 | Checkout tax: VAT on/off and rate | H |
 
 ## 7. AI requirements (Gemini)
@@ -287,7 +287,7 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 - [ ] VAT-registered or non-VAT (affects receipt tax)
 - [ ] Logo and official store photos (brand colors received: blue, green and white)
 - [ ] Confirm staff roles (owner, cashier, technician) before any future staff account-management implementation
-- [ ] The shop's Messenger link for the Contact page and chatbot handoff
+- [ ] Confirm the shop's Messenger and Facebook links so the owner can enter them in Business Settings
 - [ ] **Compliance:** BIR-compliant receipt format to be confirmed with an accountant before going live
 
 ### Known business details (from verification report)
@@ -311,13 +311,13 @@ The full client information, including the service-center list and the repair pr
 
 ### Final project acceptance
 
-- [ ] All required pages exist and work: Home, About, Products, Services, Contact.
-- [ ] Added pages: Testimonials, Warranty & Guarantee, FAQ (with AI chatbot).
-- [ ] Search and filtering work on the Products page.
+- [x] All required pages exist and work: Home, About, Products, Services, Contact.
+- [x] Added pages: Testimonials, Warranty & Guarantee, FAQ (with AI chatbot).
+- [x] Search and filtering work on the Products page.
 - [ ] Light/dark mode toggle works on every page and persists across visits.
-- [ ] The owner can sign in and view the staff directory; a cashier account provisioned for testing can complete a POS sale with split payment without receiving owner-level access.
-- [ ] A sale reduces stock immediately and the change is visible on the public Products page.
-- [ ] Dashboard shows today's sales and low-stock items.
+- [x] The owner can sign in and view the staff directory; a cashier account provisioned for testing can complete a POS sale with split payment without receiving owner-level access.
+- [x] A sale reduces stock immediately and the change is visible on the public Products page.
+- [x] Dashboard shows today's sales and low-stock and out-of-stock items.
 - [ ] Public chatbot answers shop questions via Gemini and hands off to Messenger/Contact when unsure.
 - [ ] Site is fully usable on a 360px-wide phone screen.
 - [ ] No secrets in the repository; `.env.example` documents every variable.

@@ -69,8 +69,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 ### Screen checklist
 
-- [ ] Public header/footer work on phone and desktop.
-- [ ] Admin navigation shows only permitted links.
+- [x] Public header/footer work on phone and desktop.
+- [x] Admin navigation shows only permitted links.
 - [ ] Tables, forms, and POS controls remain usable at 360px width.
 
 ## Sol — Full-stack Dev 1 — Public website, customers, and warranty
@@ -107,7 +107,8 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] **About:** shop story, team/location information, and map/contact link.
 - [x] **Services:** services and the repair starting-price list (from the `repair_services` setting).
 - [ ] **Services:** typical turnaround times (waiting for JVTEL's details).
-- [ ] **Contact:** phone, email, Messenger and hours (waiting for the Messenger link).
+- [x] **Contact:** both phone numbers, email, address and hours. Owners can configure official social links in Settings.
+- [ ] **Contact:** publish the confirmed Messenger and Facebook links once received from JVTEL.
 - [x] **FAQ:** searchable questions, answers, and chatbot entry point.
 - [x] **Testimonials:** approved reviews, loading/empty/error states.
 - [x] **Customers:** search by name/phone, customer creation, loading/no-results/error states.

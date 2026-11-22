@@ -116,6 +116,7 @@ Open `.env` and fill in your Supabase database credentials and Gemini API key (s
 1. In the Supabase dashboard, open **SQL Editor**.
 2. Paste and run the contents of [`database/schema.sql`](database/schema.sql).
 3. Paste and run [`database/seed.sql`](database/seed.sql) for sample data.
+4. Apply the migrations in the order listed in [Supabase operations](docs/SUPABASE_OPERATIONS.md). The public catalog and checkout use the stock rules from migration 009.
 
 Default seeded owner account (change the password after the first login):
 

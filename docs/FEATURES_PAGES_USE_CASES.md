@@ -8,7 +8,7 @@ This is the scope of the `school-prototype` branch. Status below reflects the co
 |---|---|
 | Home | Store introduction, featured products, service information, approved reviews, hours |
 | About | History, mission, vision, brands, products and services, location |
-| Products | Published catalog, search and filters, availability (gadgets only have a stock count) |
+| Products | Live published catalog, search and filters, sorting, pagination, and customer-facing availability |
 | Services | Services, repair starting-price list and how the repair process works |
 | Contact | Phone, email, address, map and configured social links |
 | Testimonials | Approved reviews, read-only |
@@ -22,14 +22,14 @@ Shared features: navigation, light/dark theme and the public chatbot. Both chatb
 | Page | Features |
 |---|---|
 | Login | Staff sign-in and sign-out |
-| Dashboard | Today's completed sales and low-stock items |
+| Dashboard | Today's completed sales, low-stock and out-of-stock counts, and products needing attention |
 | POS | Product search, cart, discounts, payment methods and checkout |
 | Receipt | Printable sale receipt |
 | Inventory | Product management, stock levels, adjustments and movement history |
 | Customers | Customer records, purchase and warranty history |
 | Warranty | Warranty records and claims |
 | Staff directory | Owner-only, read-only list of staff records and their assigned roles |
-| Settings | Business profile and checkout settings |
+| Settings | Owner-only business profile, contact links, and checkout settings |
 | Staff assistant | Floating chat on admin pages that answers from shop data (stock counts; today's sales for owners and managers) |
 
 Staff access is checked on the server for every request using the default role permissions. The Staff directory is read-only and owner-only. Creating accounts, changing roles or status, and resetting passwords are deferred to a future implementation. Important actions (sales, stock adjustments, price, customer and warranty changes) are recorded in the `audit_log` table.
