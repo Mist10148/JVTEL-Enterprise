@@ -162,8 +162,15 @@
 @media (max-width: 760px) { .store-visit { padding: 50px 0; } .store-visit-inner { grid-template-columns: 1fr; gap: 26px; } .store-visit-map iframe { height: 300px; } }
 .catalog-badge-out { color: #a51d2d; background: #ffebed; }
 
-/* Review star icons (built in assets/js/reviews.js).
-   Filled stars are gold; empty stars only show a light outline. */
+/* Review star icons built in reviews.js: filled stars are gold, empty ones are outlined. */
 .review-card-stars { display: flex; gap: 4px; }
 .review-star { width: 22px; height: 22px; fill: none; stroke: #e9a400; stroke-width: 1.5; stroke-linejoin: round; }
 .review-star.is-filled { fill: #f5b301; stroke: #e9a400; }
+
+/* Scroll fade-in effect used by reveal.js. */
+/* Starting state: hidden and 24px lower. */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; will-change: opacity, transform; }
+/* Added by reveal.js when the element scrolls into view. */
+.reveal.is-visible { opacity: 1; transform: none; }
+/* Skip the animation when the visitor turns off motion. */
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }

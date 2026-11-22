@@ -1,13 +1,8 @@
 import { apiGet } from './api.js';
 import { el } from './pages/common.js';
 
-// Real JVTEL Enterprise customer reviews, chosen from Facebook and Google Reviews.
-// Grammar and spelling were lightly cleaned up; the meaning is unchanged.
-// (Hiligaynon: "masaligan" = trustworthy, "bakal na" = buy now.)
-//
-// - All reviews here are shown on the Testimonials page, in this order.
-// - Reviews marked featured: true are also shown on the home page.
-// - created_at is the review month (or about when it was posted, for Google's "x days ago").
+// Real JVTEL reviews from Facebook and Google, lightly cleaned up for grammar.
+// All show on Testimonials; featured: true ones also show on the home page.
 export const JVTEL_REVIEWS = [
   { customer_name: 'Nica Ferrer', rating: 5, source: 'Google', created_at: '2026-09-22', featured: true,
     message: 'Highly recommended shop in Marymart Mall! The staff are very friendly and their phones and gadgets are super affordable. I love the freebies that came with my purchase. I will definitely buy here again!' },
@@ -60,9 +55,7 @@ export function createReviewCard(review) {
 
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
-// Returns the reviews to show: the chosen JVTEL reviews above first, then any newer
-// approved reviews that staff added in the admin panel (from the database).
-// If the database can't be reached, the chosen reviews are still shown.
+// Chosen reviews first, then approved database reviews (falls back to chosen only).
 export async function getReviews({ featuredOnly = false } = {}) {
   const chosen = featuredOnly ? JVTEL_REVIEWS.filter(review => review.featured) : JVTEL_REVIEWS;
   if (featuredOnly) return chosen;

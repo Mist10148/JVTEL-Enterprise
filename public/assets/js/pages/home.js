@@ -63,8 +63,7 @@ async function loadRepairs() {
   }
 }
 
-// Hand-picked devices for the home page, using photos from the products image folder.
-// A matching published product (same name and brand) supplies the live price and stock.
+// Hand-picked home page devices; a matching live product supplies price and stock.
 const PRODUCT_IMG = 'assets/img/ProductPage_IMG/Product_IMG/';
 const FEATURED_PRODUCTS = [
   { name: 'iPhone 13', brand: 'Apple', variant: { storage: '128GB', color: 'White' }, image_url: PRODUCT_IMG + 'Apple-iPhone13-128GB-White.png' },
@@ -109,9 +108,7 @@ function loadReviews() {
 }
 
 
-// Scroll fade-in for the images and icons that are already in index.html.
-// (Product photos and repair icons load later, so they are set up inside
-// loadFeatured() and loadRepairs() once their cards exist.)
+// Fade in images already in index.html; loaded cards are set up in their own loaders.
 revealOnScroll('.home-photo');               // hero store photos
 revealOnScroll('.home-visual .feature-card'); // small hero badges with icons
 revealOnScroll('.home-about-photo');         // "Why JVTEL" store photo

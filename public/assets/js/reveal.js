@@ -1,11 +1,5 @@
-// Scroll fade-in effect for images and icons.
-//
-// How it works:
-// 1. revealOnScroll() gives each matching element the "reveal" class.
-//    In CSS (home.css), "reveal" makes it invisible and slightly lower than normal.
-// 2. An IntersectionObserver watches those elements. When one scrolls into view,
-//    it gets the "is-visible" class, and CSS smoothly fades it in and slides it up.
-// 3. Each element only animates once. After that the observer stops watching it.
+// Scroll fade-in effect for images and icons (styles live in general.css).
+// Each element fades in once when it scrolls into view.
 
 let observer;
 
@@ -24,19 +18,17 @@ function getObserver() {
   return observer;
 }
 
-// selector: which elements to animate, e.g. '.catalog-card-image'.
-// root: where to look (defaults to the whole page). Call this again after
-// new cards are added to the page so they get the effect too.
+// Call again after adding new cards so they fade in too.
 export function revealOnScroll(selector, root = document) {
   const elements = [...root.querySelectorAll(selector)].filter(element => !element.classList.contains('reveal'));
   if (!elements.length) return;
 
-  // Older browsers without IntersectionObserver just show everything normally.
+  // Older browsers just show everything.
   if (!('IntersectionObserver' in window)) return;
 
   elements.forEach((element, index) => {
     element.classList.add('reveal');
-    // A small delay between items in the same group makes them appear one after another.
+    // Stagger items in a group so they appear one after another.
     element.style.transitionDelay = Math.min(index % 6, 5) * 80 + 'ms';
     getObserver().observe(element);
   });

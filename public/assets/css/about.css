@@ -11,6 +11,8 @@
 .about-story-inner { max-width: 1120px; display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(32px, 6vw, 75px); }
 .about-story-photo { display: grid; place-items: center; min-height: 415px; border-radius: 16px; background: linear-gradient(135deg, #c9dbef, #e6eff9 50%, #b9cde5); color: #526b8d; text-align: center; font-size: 1.4rem; font-weight: 700; }
 .about-story-photo small { font-size: .8rem; font-weight: 400; }
+.about-story-photo { overflow: hidden; }
+.about-story-photo img { width: 100%; height: 100%; min-height: inherit; object-fit: cover; display: block; }
 .about-story-eyebrow { margin: 0; color: var(--color-success); font-size: 1.1rem; font-weight: 800; text-transform: uppercase; }
 .about-story h2 { margin: 4px 0 18px; font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.12; letter-spacing: -.03em; }
 .about-story-inner > div:last-child > p:not(.about-story-eyebrow) { color: var(--color-muted); }

@@ -90,7 +90,6 @@
 .home-brands-grid img { width: 100%; height: 100%; max-width: 250px; max-height: 195px; object-fit: contain; }
 [data-theme="dark"] .home-brands { background: #182331; }
 [data-theme="dark"] .home-brands h2 { color: #c2d0e5; }
-[data-theme="dark"] .home-brands-grid li { background: #f1f5fa; border-radius: 12px; padding: 8px; }
 @media (max-width: 760px) { .home-brands-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; } }
 @media (max-width: 480px) { .home-brands { padding: 42px 0 52px; } .home-brands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; } .home-brands-grid { grid-auto-rows: 135px; } .home-brands-grid li { height: 155px; } }
 
@@ -110,12 +109,3 @@
 [data-theme="dark"] .home-reviews-status { color: #c2d0e5; }
 @media (max-width: 760px) { .home-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; } }
 @media (max-width: 520px) { .home-reviews { padding: 48px 0; } .home-reviews-grid { grid-template-columns: 1fr; } }
-
-/* Scroll fade-in effect (used by assets/js/reveal.js). */
-/* ".reveal" = the starting state: invisible and moved 24px down. */
-/* ".is-visible" is added by JavaScript when the element scrolls into view, */
-/* and the transition smoothly fades it in and slides it back into place. */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; will-change: opacity, transform; }
-.reveal.is-visible { opacity: 1; transform: none; }
-/* Visitors who turn off animations in their device settings see everything right away. */
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
