@@ -17,7 +17,28 @@ if (($_GET['view'] ?? '') === 'filters') {
     listFilterChoices($db, $businessId);
 }
 
+if (($_GET['view'] ?? '') === 'featured') {
+    listProducts($db, $businessId, featuredNames($_GET['names'] ?? []));
+}
+
 listProducts($db, $businessId);
+
+function featuredNames($names)
+{
+    if (!is_array($names) || !$names || count($names) > 12) {
+        Response::error('Provide up to 12 featured product names');
+    }
+
+    $cleanNames = [];
+    foreach ($names as $name) {
+        if (!is_string($name) || trim($name) === '' || mb_strlen($name) > 120) {
+            Response::error('Invalid featured product name');
+        }
+        $cleanNames[] = mb_strtolower(trim($name));
+    }
+
+    return array_values(array_unique($cleanNames));
+}
 
 // Opt-in catalog response; legacy product clients retain their existing array shape.
 function listCatalog($db, $businessId)
@@ -81,7 +102,7 @@ function listCatalog($db, $businessId)
 }
 
 // Public endpoint: only published products, and never cost price or exact stock quantity.
-function listProducts($db, $businessId)
+function listProducts($db, $businessId, $names = [])
 {
     $search = $_GET['q'] ?? '';
     $brand = $_GET['brand'] ?? '';
@@ -123,6 +144,12 @@ function listProducts($db, $businessId)
             WHERE p.business_id = ? AND p.is_published = true
               AND (p.name ILIKE ? OR COALESCE(p.brand, \'\') ILIKE ? OR COALESCE(p.description, \'\') ILIKE ?)';
     $values = [$businessId, $term, $term, $term];
+
+    if ($names) {
+        $placeholders = implode(', ', array_fill(0, count($names), '?'));
+        $sql .= ' AND lower(trim(p.name)) IN (' . $placeholders . ')';
+        array_push($values, ...$names);
+    }
 
     // Add only active filters, keeping user values separate from the SQL.
     if ($brand !== '') {

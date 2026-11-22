@@ -279,3 +279,17 @@ td {
   width: min(16rem, 70%);
   height: 1.6rem;
 }
+
+.skeleton-list {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: inherit;
+}
+
+.skeleton-photos .skeleton-bar:first-child {
+  height: 174px;
+}
+
+.skeleton-photos .skeleton-block {
+  min-height: 16rem;
+}

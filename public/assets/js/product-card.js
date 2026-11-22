@@ -23,6 +23,7 @@ export function createProductCard(product, demo = false, showPlaceholderPrice = 
       in_stock: 'In stock',
       out_of_stock: 'Out of stock',
       in_store: 'Available in store',
+      unknown: 'Ask about availability',
     };
     const badgeClass = availability === 'out_of_stock' ? 'catalog-badge-out' : 'catalog-badge-stock';
     badges.append(el('span', 'catalog-badge ' + badgeClass, labels[availability]));

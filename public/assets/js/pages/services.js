@@ -1,3 +1,4 @@
+import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { loadSite } from '../nav.js';
 import { el } from './common.js';
 import { repairFallback } from './repair-fallback.js';
@@ -57,10 +58,7 @@ function createCard(repair) {
 }
 
 function render() {
-  if (repairs === null) {
-    status.textContent = 'Loading repair prices…';
-    return;
-  }
+  if (repairs === null) return;
 
   const query = search.value.trim().toLocaleLowerCase();
   const matches = repairs.filter(repair => {
@@ -110,7 +108,7 @@ document.querySelector('#archive-next').addEventListener('click', () => {
 });
 showArchive();
 
-render();
+showListSkeleton(grid, status, 6, 'Loading repair prices');
 try {
   const { repair_services: data } = await loadSite();
   repairs = Array.isArray(data?.items) ? data.items : [];
@@ -120,3 +118,4 @@ try {
   usingFallback = true;
 }
 render();
+clearListSkeleton(grid, status);

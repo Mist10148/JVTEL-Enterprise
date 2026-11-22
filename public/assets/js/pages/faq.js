@@ -1,6 +1,7 @@
 import { loadSite } from '../nav.js';
 import { el } from './common.js';
 import { setChatContact } from '../chat-widget.js';
+import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { faqFallback } from './faq-fallback.js';
 
 const list = document.querySelector('#faq-list');
@@ -10,12 +11,14 @@ const empty = document.querySelector('#faq-empty');
 const filters = document.querySelectorAll('.faq-filter');
 let faqs = [];
 let category = 'all';
+let loading = true;
 
 function matchesCategory(question, selected) {
   const rules = { products: /product|sell|brand|accessor|iphone|phone/i, repair: /repair|technician|fix/i, warranty: /warrant|claim/i, payments: /pay|cash|gcash/i, store: /location|located|hours|business|store/i };
   return selected === 'all' || rules[selected].test(question);
 }
 function render() {
+  if (loading) return;
   const term = search.value.trim().toLowerCase();
   const matches = faqs.filter(faq => matchesCategory(faq.question, category) && (faq.question + ' ' + faq.answer).toLowerCase().includes(term));
   list.replaceChildren(...matches.map((faq, index) => {
@@ -38,7 +41,7 @@ filters.forEach(button => button.addEventListener('click', () => {
 }));
 
 async function loadFaqs() {
-  status.textContent = 'Loading questions…';
+  showListSkeleton(list, status, 3, 'Loading questions');
   try {
     const data = await loadSite();
     const contact = document.querySelector('#faq-chat .ai-contact');
@@ -49,7 +52,9 @@ async function loadFaqs() {
     faqs = faqFallback;
     status.textContent = 'Showing common questions while the full FAQ is unavailable.';
   }
+  loading = false;
   render();
+  clearListSkeleton(list, status);
 }
 
 loadFaqs();

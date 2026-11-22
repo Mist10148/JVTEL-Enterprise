@@ -1,3 +1,4 @@
+import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { loadSite } from '../nav.js';
 import { el, setStatus } from './common.js';
 import { setupScrollTop } from '../scroll-top.js';
@@ -17,8 +18,9 @@ function showPlaceholders(message) {
 
 // Shows the chosen JVTEL reviews (from reviews.js) plus any newer approved ones.
 async function loadReviews() {
-  setStatus(listStatus, 'Loading reviews…');
+  showListSkeleton(list, listStatus, 6, 'Loading reviews');
   const reviews = await getReviews();
+  clearListSkeleton(list, listStatus);
   if (!reviews.length) { showPlaceholders('No customer reviews are available yet.'); return; }
   list.replaceChildren(...reviews.map(createReviewCard));
   setStatus(listStatus, '');

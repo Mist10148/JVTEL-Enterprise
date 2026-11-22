@@ -21,3 +21,17 @@ export function makeSkeleton(count, layout, heading) {
   }
   return skeleton;
 }
+
+export function showListSkeleton(list, status, count, label, photos = false) {
+  status.classList.add('sr-only');
+  status.textContent = label;
+  list.setAttribute('aria-busy', 'true');
+  const skeleton = makeSkeleton(count, 'list');
+  if (photos) skeleton.classList.add('skeleton-photos');
+  list.replaceChildren(skeleton);
+}
+
+export function clearListSkeleton(list, status) {
+  list.removeAttribute('aria-busy');
+  status.classList.remove('sr-only');
+}

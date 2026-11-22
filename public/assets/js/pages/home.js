@@ -1,4 +1,5 @@
 import { apiGet } from '../api.js';
+import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { loadSite } from '../nav.js';
 import { el } from './common.js';
 import { createProductCard } from '../product-card.js';
@@ -46,6 +47,7 @@ function createRepairCard(repair, iconName) {
 async function loadRepairs() {
   const grid = document.querySelector('#service-cards');
   const status = document.querySelector('#repair-status');
+  showListSkeleton(grid, status, 6, 'Loading repair services');
   try {
     const { repair_services: repairs } = await loadSite();
     const items = Array.isArray(repairs?.items) ? repairs.items : [];
@@ -60,6 +62,8 @@ async function loadRepairs() {
     grid.replaceChildren(...FEATURED_REPAIRS.map(repair => createRepairCard(repair, repair.icon)));
     status.textContent = 'Showing our documented starting prices. Please contact us to confirm current pricing.';
     revealOnScroll('#service-cards .service-card-icon');
+  } finally {
+    clearListSkeleton(grid, status);
   }
 }
 
@@ -72,37 +76,53 @@ const FEATURED_PRODUCTS = [
   { name: 'Galaxy Tab A11', brand: 'Samsung', variant: { storage: '128GB', color: 'Grey' }, image_url: PRODUCT_IMG + 'Samsung-GalaxyTabA11-128GB-Grey.png' },
 ];
 
-const sameText = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function sameText(first, second) {
+  return String(first ?? '').trim().toLowerCase() === String(second ?? '').trim().toLowerCase();
+}
+
+function matchingVariant(product, featured) {
+  return sameText(product.name, featured.name) && sameText(product.brand, featured.brand) &&
+    Object.entries(featured.variant).every(([key, value]) => sameText(product.variant?.[key], value));
+}
 
 async function loadFeatured() {
   const grid = document.querySelector('#featured-products');
   const status = document.querySelector('#featured-status');
+  const params = new URLSearchParams({ view: 'featured' });
+  FEATURED_PRODUCTS.forEach(({ name }) => params.append('names[]', name));
+
   let live = [];
+  showListSkeleton(grid, status, FEATURED_PRODUCTS.length, 'Loading products', true);
   try {
-    const products = await apiGet('products.php');
+    const products = await apiGet('products.php?' + params);
     if (Array.isArray(products)) live = products;
-  } catch (error) {
-    // Featured cards still show without live data; price falls back to "Price on request".
+  } catch {
+    // The showcase still works when live prices are unavailable.
   }
-  const cards = FEATURED_PRODUCTS.map(featured => {
-    const match = live.find(product => sameText(product.name, featured.name) && sameText(product.brand, featured.brand));
-    const product = match
-      ? { ...match, image_url: featured.image_url, variant: { ...featured.variant, ...(match.variant || {}) } }
-      : { ...featured, availability: 'in_store' };
+
+  const cards = FEATURED_PRODUCTS.map((featured) => {
+    const matches = live.filter((product) => matchingVariant(product, featured));
+    // If both new and pre-owned stock match, the photo alone cannot tell which price to use.
+    const product = matches.length === 1
+      ? { ...matches[0], image_url: matches[0].image_url || featured.image_url }
+      : { ...featured, availability: 'unknown' };
     return createProductCard(product);
   });
   grid.replaceChildren(...cards);
   status.textContent = '';
-  revealOnScroll('#featured-products .catalog-card-image'); // fade in the product photos
+  clearListSkeleton(grid, status);
+  revealOnScroll('#featured-products .catalog-card-image');
 }
 
 // Home page shows only the reviews marked "featured" in reviews.js.
 function loadReviews() {
   const target = document.querySelector('#home-reviews');
   const status = document.querySelector('#home-reviews-status');
+  showListSkeleton(target, status, 3, 'Loading reviews');
   getReviews({ featuredOnly: true }).then(reviews => {
     target.replaceChildren(...reviews.map(createReviewCard));
     status.textContent = '';
+    clearListSkeleton(target, status);
     revealOnScroll('#home-reviews .review-card-stars'); // fade in the star icons
   });
 }

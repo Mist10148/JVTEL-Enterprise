@@ -1,4 +1,5 @@
 import { apiGet } from '../api.js';
+import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { createProductCard } from '../product-card.js';
 import { setupScrollTop } from '../scroll-top.js';
 
@@ -120,11 +121,12 @@ async function loadProducts(scrollToCatalog = false) {
   const reversedRange = min.value !== '' && max.value !== '' && Number(min.value) > Number(max.value);
   if (!min.validity.valid || !max.validity.valid || reversedRange) {
     list.replaceChildren();
+    clearListSkeleton(list, status);
     status.textContent = 'Enter a valid price range with the minimum at or below the maximum.';
     return;
   }
 
-  status.textContent = 'Loading products…';
+  showListSkeleton(list, status, 9, 'Loading products', true);
 
   try {
     const data = await apiGet('products.php?' + catalogParams());
@@ -136,11 +138,13 @@ async function loadProducts(scrollToCatalog = false) {
       ? 'Showing ' + data.items.length + ' of ' + data.total + ' listed items'
       : 'No products match your search.';
     renderPages(data.total, page, data.page_size);
+    clearListSkeleton(list, status);
     if (scrollToCatalog) scrollToProducts();
   } catch (error) {
     if (currentRequest !== requestId) return;
     list.replaceChildren();
     status.textContent = 'Products could not load right now.';
+    clearListSkeleton(list, status);
     retry.hidden = false;
   }
 }
