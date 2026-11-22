@@ -4,6 +4,8 @@ import { el } from './common.js';
 import { createProductCard } from '../product-card.js';
 import { loadVisitDetails } from '../visit.js';
 import { setupScrollTop } from '../scroll-top.js';
+import { revealOnScroll } from '../reveal.js';
+import { getReviews, createReviewCard } from '../reviews.js';
 
 // Fallback prices mirror the documented repair list; live settings take precedence.
 const FEATURED_REPAIRS = [
@@ -53,70 +55,68 @@ async function loadRepairs() {
     });
     grid.replaceChildren(...cards);
     status.textContent = cards.length ? '' : 'Repair prices are currently unavailable. Please contact us for details.';
+    revealOnScroll('#service-cards .service-card-icon'); // fade in the repair icons
   } catch (error) {
     grid.replaceChildren(...FEATURED_REPAIRS.map(repair => createRepairCard(repair, repair.icon)));
     status.textContent = 'Showing our documented starting prices. Please contact us to confirm current pricing.';
+    revealOnScroll('#service-cards .service-card-icon');
   }
 }
+
+// Hand-picked devices for the home page, using photos from the products image folder.
+// A matching published product (same name and brand) supplies the live price and stock.
+const PRODUCT_IMG = 'assets/img/ProductPage_IMG/Product_IMG/';
+const FEATURED_PRODUCTS = [
+  { name: 'iPhone 13', brand: 'Apple', variant: { storage: '128GB', color: 'White' }, image_url: PRODUCT_IMG + 'Apple-iPhone13-128GB-White.png' },
+  { name: 'Galaxy A17 5G', brand: 'Samsung', variant: { storage: '128GB', color: 'Black' }, image_url: PRODUCT_IMG + 'Samsung-GalaxyA17-5G-128GB-Black.png' },
+  { name: 'Spark 50 5G', brand: 'TECNO', variant: { storage: '128GB', color: 'Ink Black' }, image_url: PRODUCT_IMG + 'tecno-Spark50-5G-128GB-InkBlack.png' },
+  { name: 'Galaxy Tab A11', brand: 'Samsung', variant: { storage: '128GB', color: 'Grey' }, image_url: PRODUCT_IMG + 'Samsung-GalaxyTabA11-128GB-Grey.png' },
+];
+
+const sameText = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
 async function loadFeatured() {
   const grid = document.querySelector('#featured-products');
   const status = document.querySelector('#featured-status');
+  let live = [];
   try {
-    const products = await apiGet('products.php?availability=in_stock');
-    const featured = products.slice(0, 4);
-    if (featured.length === 0) {
-      status.textContent = 'New stock is on the way. Visit the store or message us.';
-      return;
-    }
-    grid.replaceChildren(...featured.map(product => createProductCard(product)));
-    status.textContent = '';
+    const products = await apiGet('products.php');
+    if (Array.isArray(products)) live = products;
   } catch (error) {
-    status.textContent = 'Sample cards shown while featured products are unavailable.';
-    const samples = Array.from({ length: 4 }, (_, index) => ({ name: 'Sample gadget ' + (index + 1), brand: 'JVTEL' }));
-    grid.replaceChildren(...samples.map(product => createProductCard(product, true)));
+    // Featured cards still show without live data; price falls back to "Price on request".
   }
+  const cards = FEATURED_PRODUCTS.map(featured => {
+    const match = live.find(product => sameText(product.name, featured.name) && sameText(product.brand, featured.brand));
+    const product = match
+      ? { ...match, image_url: featured.image_url, variant: { ...featured.variant, ...(match.variant || {}) } }
+      : { ...featured, availability: 'in_store' };
+    return createProductCard(product);
+  });
+  grid.replaceChildren(...cards);
+  status.textContent = '';
+  revealOnScroll('#featured-products .catalog-card-image'); // fade in the product photos
 }
 
-function placeholderReview() {
-  const card = el('article', 'card review-card review-card-placeholder');
-  card.append(el('strong', 'review-card-sample', 'Sample card'), el('p', 'review-card-message', 'Customer feedback will appear here when available.'), el('span', 'review-card-date', 'Awaiting an approved review'));
-  return card;
-}
-
-function createReviewCard(review) {
-  const card = el('figure', 'card review-card');
-  const rating = Math.max(0, Math.min(5, Math.round(Number(review.rating) || 0)));
-  const stars = el('div', 'review-card-stars', '\u2605'.repeat(rating) + '\u2606'.repeat(5 - rating));
-  stars.setAttribute('aria-label', rating + ' out of 5 stars');
-  const quote = el('blockquote', 'review-card-message', review.message);
-  const caption = el('figcaption', 'review-card-caption');
-  caption.append(el('strong', 'review-card-name', review.customer_name));
-  const date = new Date(review.created_at);
-  if (!Number.isNaN(date.getTime())) caption.append(el('time', 'review-card-date', new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' }).format(date)));
-  card.append(stars, quote, caption);
-  return card;
-}
-
-async function loadReviews() {
+// Home page shows only the reviews marked "featured" in reviews.js.
+function loadReviews() {
   const target = document.querySelector('#home-reviews');
   const status = document.querySelector('#home-reviews-status');
-  const showSamples = () => {
-    target.replaceChildren(...Array.from({ length: 3 }, placeholderReview));
-    status.textContent = 'Sample cards shown until customer reviews are available.';
-  };
-  try {
-    const reviews = await apiGet('testimonials.php?limit=3');
-    // The sample seeded by the project is not an actual customer review.
-    const actual = reviews.filter(review => !(review.customer_name === 'Sample Customer' && review.message.includes('(placeholder')));
-    if (!actual.length) { showSamples(); return; }
-    target.replaceChildren(...actual.map(createReviewCard));
+  getReviews({ featuredOnly: true }).then(reviews => {
+    target.replaceChildren(...reviews.map(createReviewCard));
     status.textContent = '';
-  } catch (error) {
-    showSamples();
-  }
+    revealOnScroll('#home-reviews .review-card-stars'); // fade in the star icons
+  });
 }
 
+
+// Scroll fade-in for the images and icons that are already in index.html.
+// (Product photos and repair icons load later, so they are set up inside
+// loadFeatured() and loadRepairs() once their cards exist.)
+revealOnScroll('.home-photo');               // hero store photos
+revealOnScroll('.home-visual .feature-card'); // small hero badges with icons
+revealOnScroll('.home-about-photo');         // "Why JVTEL" store photo
+revealOnScroll('.home-brands-grid li');      // brand logos
+revealOnScroll('.home-reviews-heading .feature-card'); // reviews badge icon
 
 loadVisitDetails();
 loadRepairs();

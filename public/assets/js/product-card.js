@@ -33,7 +33,7 @@ export function createProductCard(product, demo = false, showPlaceholderPrice = 
   const details = Object.entries(product.variant || {}).filter(([key]) => key !== 'condition').map(([, value]) => value).filter(value => typeof value === 'string' || typeof value === 'number');
   if (details.length) card.append(el('p', 'catalog-card-description', details.join(' | ')));
   const footer = el('div', 'catalog-card-footer');
-  const price = el('span', 'catalog-card-price', demo ? (showPlaceholderPrice ? '\u20b100,000' : 'Price on request') : formatPeso(product.selling_price));
+  const price = el('span', 'catalog-card-price', demo ? (showPlaceholderPrice ? '\u20b100,000' : 'Price on request') : (product.selling_price == null ? 'Price on request' : formatPeso(product.selling_price)));
   if (demo && showPlaceholderPrice) price.setAttribute('aria-label', 'Placeholder price, not a real price');
   footer.append(price);
   const inquiry = el('a', 'btn general-button general-button-outline catalog-card-button', 'Inquire');
