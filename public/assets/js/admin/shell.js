@@ -1,53 +1,21 @@
-// Shared admin top bar: one navigation for every admin page.
-// Add to a page with:  <script type="module" src="../assets/js/admin/shell.js"></script>
-// Links are filtered by the signed-in user's permissions (the API still checks every request).
+// The desktop sidebar and mobile menu share the same permission-filtered links.
 import {
   apiPost,
-  requireUser,
-  userPermissions,
   isAdminPreviewMode,
   exitAdminPreview,
 } from '../api.js';
 import { mountAssistantWidget } from './assistant-widget.js';
 
-// [label, page, feature, action]; a null feature means every signed-in user.
-const NAV_GROUPS = [
-  ['Daily work', [
-    ['Dashboard', 'dashboard.html', 'dashboard', 'view'],
-    ['Point of sale', 'pos.html', 'sales', 'create'],
-    ['Inventory', 'inventory.html', 'inventory', 'view'],
-  ]],
-  ['Customers & warranty', [
-    ['Customers', 'customers.html', 'customers', 'view'],
-    ['Warranty', 'warranty.html', 'warranties', 'view'],
-  ]],
-  ['Administration', [
-    ['Staff directory', 'users.html', 'user_management', 'view'],
-    ['Settings', 'settings.html', 'settings', 'view'],
-  ]],
-];
+import { allowedPage, firstAllowedPage, NAV_GROUPS } from './access.js';
+import { startWorkspace } from './workspace.js';
 
-// Printable pages do not get the floating assistant widget.
-const NO_WIDGET_PAGES = ['receipt.html'];
+let updateShell;
+startWorkspace((user, permissions, page) => {
+  if (!updateShell) updateShell = renderShell(page);
+  updateShell(user, permissions, page);
+});
 
-const user = await requireUser();
-
-if (user) {
-  renderShell(user, userPermissions());
-}
-
-function allowed(feature, action, user, permissions) {
-  if (feature === null) return true;
-  if (feature === 'owner') return user.role === 'owner';
-  if (feature === 'user_management' || feature === 'settings') {
-    return user.role === 'owner';
-  }
-  return Boolean(permissions[feature]?.[action]);
-}
-
-function renderShell(user, permissions) {
-  const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
-
+function renderShell(initialPage) {
   const header = document.createElement('header');
   header.className = 'admin-shell no-print';
 
@@ -56,7 +24,6 @@ function renderShell(user, permissions) {
 
   const brand = document.createElement('a');
   brand.className = 'admin-shell-brand';
-  brand.href = permissions.dashboard?.view ? 'dashboard.html' : (firstAllowedPage(user, permissions) || 'dashboard.html');
   brand.textContent = 'MSMease';
   const brandSub = document.createElement('small');
   brandSub.textContent = 'JVTEL Enterprise';
@@ -82,10 +49,9 @@ function renderShell(user, permissions) {
 
   const who = document.createElement('span');
   who.className = 'admin-shell-user';
-  who.textContent = user.name;
+  const name = document.createTextNode("");
   const role = document.createElement('small');
-  role.textContent = String(user.role || '').replace(/_/g, ' ');
-  who.append(role);
+  who.append(name, role);
 
   const themeButton = document.createElement('button');
   themeButton.type = 'button';
@@ -108,27 +74,6 @@ function renderShell(user, permissions) {
   nav.className = 'admin-shell-nav';
   nav.setAttribute('aria-label', 'Admin navigation');
 
-  NAV_GROUPS.forEach(function ([groupLabel, links]) {
-    const visible = links.filter(([, , feature, action]) => allowed(feature, action, user, permissions));
-    if (visible.length === 0) return;
-
-    const group = document.createElement('div');
-    group.className = 'admin-shell-group';
-    const label = document.createElement('span');
-    label.className = 'admin-shell-label';
-    label.textContent = groupLabel;
-    group.append(label);
-
-    visible.forEach(function ([text, page]) {
-      const link = document.createElement('a');
-      link.href = page;
-      link.textContent = text;
-      if (page === currentPage) link.setAttribute('aria-current', 'page');
-      group.append(link);
-    });
-    nav.append(group);
-  });
-
   menuButton.addEventListener('click', function () {
     const open = header.classList.toggle('is-open');
     menuButton.setAttribute('aria-expanded', String(open));
@@ -137,7 +82,7 @@ function renderShell(user, permissions) {
   header.append(bar, nav);
   document.body.prepend(header);
 
-  if (!NO_WIDGET_PAGES.includes(currentPage) && !isAdminPreviewMode()) {
+  if (initialPage !== 'receipt.html' && !isAdminPreviewMode()) {
     // The widget's floating styles live in ai.css; add it once if the page did not.
     if (!document.querySelector('link[href$="ai.css"]')) {
       const styles = document.createElement('link');
@@ -147,15 +92,46 @@ function renderShell(user, permissions) {
     }
     mountAssistantWidget();
   }
-}
+  let previousAccess;
+  return (user, permissions, currentPage) => {
+    const visiblePages = NAV_GROUPS.flatMap(([, links]) => links
+      .map(([, page]) => page)
+      .filter((page) => allowedPage(page, user, permissions)));
+    const access = visiblePages.join(',');
+    if (access !== previousAccess) {
+      previousAccess = access;
+      nav.replaceChildren();
+      NAV_GROUPS.forEach(function ([groupLabel, links]) {
+        const visible = links.filter(([, page]) => visiblePages.includes(page));
+        if (visible.length === 0) return;
 
-function firstAllowedPage(user, permissions) {
-  for (const [, links] of NAV_GROUPS) {
-    for (const [, page, feature, action] of links) {
-      if (feature !== null && allowed(feature, action, user, permissions)) return page;
+        const group = document.createElement('div');
+        group.className = 'admin-shell-group';
+        const label = document.createElement('span');
+        label.className = 'admin-shell-label';
+        label.textContent = groupLabel;
+        group.append(label);
+
+        visible.forEach(function ([text, page]) {
+          const link = document.createElement('a');
+          link.href = page;
+          link.textContent = text;
+          group.append(link);
+        });
+        nav.append(group);
+      });
     }
-  }
-  return null;
+
+    brand.href = firstAllowedPage(user, permissions) || 'login.html';
+    name.textContent = user.name;
+    role.textContent = String(user.role || '').replace(/_/g, ' ');
+    nav.querySelectorAll('a').forEach((link) => {
+      if (link.getAttribute('href') === currentPage) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    header.classList.remove('is-open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  };
 }
 
 async function handleSignOut(event) {
@@ -167,7 +143,7 @@ async function handleSignOut(event) {
   try {
     await apiPost('auth/logout.php', {});
   } catch (error) {
-    /* The session may already have expired; go to sign-in either way. */
+    // The session may already have expired.
   }
   window.location.href = 'login.html';
 }

@@ -7,9 +7,10 @@
     <title>Admin dashboard | MSMease</title>
     <link rel="stylesheet" href="../assets/css/base.css" />
     <link rel="stylesheet" href="../assets/css/admin.css" />
+    <link rel="stylesheet" href="../assets/css/sales-stock.css">
   </head>
-  <body>
-    <main class="admin-page">
+  <body class="admin-workspace">
+    <main hidden class="admin-page">
       <header class="admin-header">
         <div>
           <p class="admin-muted">JVTEL Enterprise · Admin</p>
@@ -35,7 +36,7 @@
       <section class="card admin-stack">
         <div class="admin-header">
           <h2 id="stock-attention-title">Stock needing attention</h2>
-          <a id="manage-inventory" href="inventory.html" hidden>Manage inventory</a>
+          <a id="manage-inventory" data-workspace-link href="inventory.html" hidden>Manage inventory</a>
         </div>
         <div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="stock-attention-title">
           <table class="admin-table">
@@ -57,8 +58,7 @@
         </p>
       </section>
 
-      <script type="module" src="../assets/js/admin/shell.js"></script>
-      <script type="module" src="../assets/js/admin/dashboard.js"></script>
     </main>
-  </body>
+    <script type="module" src="../assets/js/admin/shell.js"></script>
+</body>
 </html>

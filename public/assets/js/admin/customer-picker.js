@@ -6,7 +6,7 @@
 import { apiGet, apiPost, can } from '../api.js';
 import { debounce } from './ui-helpers.js';
 
-export function mountCustomerPicker(root) {
+export function mountCustomerPicker(root, get = apiGet) {
   const inputId = root.dataset.inputId || 'customer-id';
   const labelText = root.dataset.label || 'Customer (optional)';
   root.classList.add('customer-picker', 'admin-field');
@@ -91,7 +91,7 @@ export function mountCustomerPicker(root) {
       return;
     }
     try {
-      const customers = await apiGet('customers.php?q=' + encodeURIComponent(term));
+      const customers = await get('customers.php?q=' + encodeURIComponent(term));
       results.replaceChildren(
         ...customers.slice(0, 8).map((customer) =>
           option(customer.name + (customer.phone ? ' · ' + customer.phone : ''), () => choose(customer)),
@@ -157,6 +157,6 @@ export function mountCustomerPicker(root) {
   return root;
 }
 
-export function mountCustomerPickers(scope = document) {
-  scope.querySelectorAll('[data-customer-picker]').forEach(mountCustomerPicker);
+export function mountCustomerPickers(scope = document, get = apiGet) {
+  scope.querySelectorAll('[data-customer-picker]').forEach((root) => mountCustomerPicker(root, get));
 }

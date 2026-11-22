@@ -62,11 +62,13 @@ export function isAdminPreviewMode() {
   return previewMode;
 }
 
-async function request(method, path, body) {
+async function request(method, path, body, signal) {
+  if (signal?.aborted) throw new DOMException("Request canceled", "AbortError");
   if (previewMode) return previewRequest(method, path, body);
 
   const options = {
     method: method,
+    signal,
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
   };
@@ -97,8 +99,8 @@ async function request(method, path, body) {
   return result.data;
 }
 
-export function apiGet(path) {
-  return request("GET", path);
+export function apiGet(path, signal) {
+  return request("GET", path, undefined, signal);
 }
 
 export function apiPost(path, body) {
@@ -142,11 +144,14 @@ let userRequest = null;
 // For admin pages: returns the signed-in user or sends them to the login page.
 // The result is shared, so the admin shell and the page script make one request.
 export function requireUser() {
-  userRequest ||= loadUser();
+  userRequest ||= refreshUser().catch((error) => {
+    userRequest = null;
+    throw error;
+  });
   return userRequest;
 }
 
-async function loadUser() {
+export async function refreshUser(signal) {
   if (previewMode) {
     showPreviewNotice();
     currentPermissions = Object.fromEntries(
@@ -165,20 +170,27 @@ async function loadUser() {
   }
 
   try {
-    const data = await apiGet("auth/me.php");
+    const data = await apiGet("auth/me.php", signal);
+    if (signal?.aborted) return null;
     setCsrfToken(data.csrf_token);
     currentPermissions = data.permissions || {};
     window.useStaffTheme?.(data.user);
     return data.user;
   } catch (error) {
-    const loginUrl = new URL("../../admin/login.html", import.meta.url);
-    const pageName = window.location.pathname.split("/").pop();
-    if (isSafeAdminPage(pageName)) {
-      loginUrl.searchParams.set("next", pageName + window.location.search);
-    }
-    window.location.href = loginUrl;
+    if (signal?.aborted) return null;
+    if (error.status !== 401) throw error;
+    goToSignIn();
     return null;
   }
+}
+
+export function goToSignIn() {
+  const loginUrl = new URL("../../admin/login.html", import.meta.url);
+  const pageName = window.location.pathname.split("/").pop();
+  if (isSafeAdminPage(pageName)) {
+    loginUrl.searchParams.set("next", pageName + window.location.search);
+  }
+  window.location.replace(loginUrl);
 }
 
 // Local, session-only demo data. Normal pages still use the real authenticated API.

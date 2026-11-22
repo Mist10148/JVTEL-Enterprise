@@ -1,87 +1,85 @@
-import { apiGet, requireUser } from "../api.js";
+export async function mountPage(root, { apiGet, user }) {
+  const message = root.querySelector("#staff-message");
+  const rows = root.querySelector("#staff-rows");
+  const refreshButton = root.querySelector("#refresh-staff");
 
-const currentUser = await requireUser();
-const message = document.querySelector("#staff-message");
-const rows = document.querySelector("#staff-rows");
-const refreshButton = document.querySelector("#refresh-staff");
-
-if (currentUser?.role !== "owner") {
-  document
-    .querySelector("main")
-    .replaceChildren(makeMessage("Only the owner can view the staff directory."));
-} else {
-  refreshButton.addEventListener("click", loadStaff);
-  await loadStaff();
-}
-
-async function loadStaff() {
-  rows.replaceChildren();
-  setMessage("Loading staff…");
-
-  try {
-    const staff = await apiGet("users.php");
-    if (staff.length === 0) {
-      setMessage("No staff records were found.");
-      return;
-    }
-
-    for (const member of staff) {
-      rows.append(makeStaffRow(member));
-    }
-    setMessage(`${staff.length} staff record${staff.length === 1 ? "" : "s"}.`);
-  } catch (error) {
-    setMessage(`Could not load the staff directory: ${error.message}`, "error");
+  if (user?.role !== "owner") {
+    root
+      .replaceChildren(makeMessage("Only the owner can view the staff directory."));
+  } else {
+    refreshButton.addEventListener("click", loadStaff);
+    await loadStaff();
   }
-}
 
-function makeStaffRow(member) {
-  const row = document.createElement("tr");
-  const nameCell = makeCell(member.name || "Unnamed staff member");
-  const email = document.createElement("small");
-  email.className = "admin-muted";
-  email.textContent = member.email || "No email on record";
-  nameCell.append(document.createElement("br"), email);
+  async function loadStaff() {
+    rows.replaceChildren();
+    setMessage("Loading staff…");
 
-  row.append(
-    nameCell,
-    makeCell(formatRole(member.role)),
-    makeCell(member.is_active ? "Active" : "Inactive"),
-    makeCell(formatDate(member.last_login_at, "Never")),
-    makeCell(formatDate(member.created_at, "Unknown")),
-  );
-  return row;
-}
+    try {
+      const staff = await apiGet("users.php");
+      if (staff.length === 0) {
+        setMessage("No staff records were found.");
+        return;
+      }
 
-function makeCell(value) {
-  const cell = document.createElement("td");
-  cell.textContent = value;
-  return cell;
-}
+      for (const member of staff) {
+        rows.append(makeStaffRow(member));
+      }
+      setMessage(`${staff.length} staff record${staff.length === 1 ? "" : "s"}.`);
+    } catch (error) {
+      setMessage(`Could not load the staff directory: ${error.message}`, "error");
+    }
+  }
 
-function formatRole(role) {
-  if (!role) return "Unknown";
-  return role[0].toUpperCase() + role.slice(1).replaceAll("_", " ");
-}
+  function makeStaffRow(member) {
+    const row = document.createElement("tr");
+    const nameCell = makeCell(member.name || "Unnamed staff member");
+    const email = document.createElement("small");
+    email.className = "admin-muted";
+    email.textContent = member.email || "No email on record";
+    nameCell.append(document.createElement("br"), email);
 
-function formatDate(value, emptyLabel) {
-  if (!value) return emptyLabel;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-PH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
+    row.append(
+      nameCell,
+      makeCell(formatRole(member.role)),
+      makeCell(member.is_active ? "Active" : "Inactive"),
+      makeCell(formatDate(member.last_login_at, "Never")),
+      makeCell(formatDate(member.created_at, "Unknown")),
+    );
+    return row;
+  }
 
-function setMessage(text, kind = "") {
-  message.textContent = text;
-  if (kind) message.dataset.kind = kind;
-  else delete message.dataset.kind;
-}
+  function makeCell(value) {
+    const cell = document.createElement("td");
+    cell.textContent = value;
+    return cell;
+  }
 
-function makeMessage(text) {
-  const paragraph = document.createElement("p");
-  paragraph.className = "admin-message";
-  paragraph.textContent = text;
-  return paragraph;
+  function formatRole(role) {
+    if (!role) return "Unknown";
+    return role[0].toUpperCase() + role.slice(1).replaceAll("_", " ");
+  }
+
+  function formatDate(value, emptyLabel) {
+    if (!value) return emptyLabel;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString("en-PH", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+
+  function setMessage(text, kind = "") {
+    message.textContent = text;
+    if (kind) message.dataset.kind = kind;
+    else delete message.dataset.kind;
+  }
+
+  function makeMessage(text) {
+    const paragraph = document.createElement("p");
+    paragraph.className = "admin-message";
+    paragraph.textContent = text;
+    return paragraph;
+  }
 }

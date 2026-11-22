@@ -431,7 +431,7 @@ Tablet and phone: sticky top bar with a Menu toggle (see RESPONSIVE). */
 
 @media screen and (min-width: 1025px) {
   /* Make room for the fixed sidebar once shell.js has added it. */
-  body:has(> .admin-shell) {
+  body.admin-workspace {
     padding-left: var(--admin-sidebar-width);
   }
 
@@ -1259,4 +1259,21 @@ label:has(> input[type="radio"]) {
 
 .password-field .btn {
   white-space: nowrap;
+}
+
+.workspace-loading .skeleton-block {
+  min-height: 12rem;
+}
+
+.skeleton-summary,
+.skeleton-split {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.workspace-loading .skeleton-summary .skeleton-block {
+  min-height: 8rem;
+}
+
+.workspace-loading .skeleton-table .skeleton-block {
+  min-height: 20rem;
 }
