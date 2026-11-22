@@ -38,34 +38,7 @@
 #faq-status:empty { display: none; }
 #faq-status:not(:empty) { margin: 0 0 16px; }
 #faq-empty { margin-top: 16px; }
-.faq-main ~ .ai-launcher { display: none; }
-.faq-chat .ai-panel { position: static; display: flex; width: 100%; max-height: none; overflow: hidden; border-radius: 14px; }
-.faq-chat .ai-panel-header { padding: 18px; background: linear-gradient(105deg, #2160d4, #4bbcf5); color: #fff; }
-.faq-chat .ai-panel-header strong { display: grid; line-height: 1.25; }
-.faq-chat-subtitle { font-size: .8rem; font-weight: 400; }
-.faq-chat .ai-panel-header [hidden] { display: none; }
-.faq-chat .ai-messages { min-height: 260px; max-height: 360px; align-content: start; background: var(--color-bg); }
-.faq-chat .ai-message { width: fit-content; max-width: 90%; background: var(--color-surface); }
-.faq-chat .ai-message-user { justify-self: end; background: var(--color-primary); color: #fff; }
-.faq-chat-quick { display: flex; flex-wrap: wrap; gap: 6px; }
-.faq-chat-quick button { padding: 5px 9px; border: 1px solid var(--color-primary); border-radius: 999px; background: var(--color-surface); color: var(--color-primary); cursor: pointer; }
-.faq-chat .ai-panel-form { padding: 14px; }
-.faq-chat .ai-panel-form label { position: static; width: auto; height: auto; overflow: visible; clip: auto; flex: 1; }
-.faq-chat .ai-panel-form input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); }
-.faq-chat-handoff { display: grid; gap: 6px; padding: 0 14px 14px; color: var(--color-muted); font-size: .85rem; }
-.faq-chat-handoff a { min-height: 42px; }
 @media (max-width: 760px) { .faq-main { padding: 0; } .faq-hero-inner { min-height: 270px; padding-top: 55px; padding-bottom: 55px; } .faq-hero-squares { right: -65px; opacity: .4; } .faq-content { padding: 45px 0 55px; } .faq-columns { grid-template-columns: 1fr; gap: 28px; } }
-
-/* Inline chatbot proportions and controls. */
-.faq-chat .ai-panel-header { justify-content: flex-start; gap: 10px; min-height: 64px; }
-.faq-chat-header-icon { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 6px; background: #fff; color: #38a8ee; }
-.faq-chat-header-icon svg { width: 23px; height: 23px; }
-.faq-chat .ai-messages { min-height: 300px; max-height: 390px; }
-.faq-chat .ai-message { border: 1px solid var(--color-border); font-size: .9rem; line-height: 1.4; }
-.faq-chat .ai-message-user { border-color: var(--color-primary); }
-.faq-chat .ai-panel-form button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 8px; }
-.faq-chat .ai-panel-form button svg { width: 26px; height: 26px; }
-.faq-chat-quick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 .faq-inquiry { padding: 50px 0 64px; background: linear-gradient(180deg, var(--color-surface), #e2efff); }
 .faq-inquiry-inner { max-width: 1120px; }

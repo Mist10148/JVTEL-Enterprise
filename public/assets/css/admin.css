@@ -1076,52 +1076,6 @@ label:has(> input[type="radio"]) {
   font-family: var(--font-heading);
 }
 
-/* AI ASSISTANT */
-/* Widget structure comes from ai.css (shared with the public chatbot); these rules are scoped so only the staff widget changes. */
-.staff-ai-widget .ai-launcher {
-  min-height: 48px;
-  padding: 12px 24px;
-  border: 0;
-  border-radius: var(--admin-radius-pill);
-  background: var(--admin-gradient);
-  box-shadow: 0 10px 24px rgba(31, 95, 214, 0.35);
-}
-
-.staff-ai-widget .ai-launcher:hover {
-  box-shadow: 0 12px 28px rgba(31, 95, 214, 0.45);
-  filter: brightness(1.05);
-}
-
-.staff-ai-widget .ai-panel {
-  overflow: hidden;
-  bottom: 84px;
-  border-radius: var(--admin-radius-card);
-  box-shadow: var(--admin-shadow-lg);
-}
-
-.staff-ai-widget .ai-panel-header {
-  padding: 12px 16px;
-  font-family: var(--font-heading);
-  background: var(--admin-tint-soft);
-}
-
-.staff-ai-widget .ai-panel-header .btn {
-  min-height: 32px;
-  padding: 4px 12px;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-}
-
-.staff-ai-widget .ai-panel-form {
-  padding: 12px;
-}
-
-.staff-ai-widget .ai-message {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-}
-
 /* RESPONSIVE */
 /* Tablet and phone: the sidebar becomes a sticky top bar with a Menu toggle. */
 
