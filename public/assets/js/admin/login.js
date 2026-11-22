@@ -6,10 +6,19 @@ import {
   isSafeAdminPage,
   exitAdminPreview,
 } from "../api.js";
+import { allowedPage, firstAllowedPage } from "./access.js";
 
 const form = document.querySelector("#login-form");
 const message = document.querySelector("#login-message");
 const button = document.querySelector("#login-button");
+const password = document.querySelector("#password");
+const passwordToggle = document.querySelector("#toggle-password");
+let signingIn = false;
+
+function showPassword(visible) {
+  password.type = visible ? "text" : "password";
+  passwordToggle.textContent = visible ? "Hide password" : "Show password";
+}
 // Only a plain admin page name (plus its own query string) is accepted, so the
 // ?next= value can never send someone to another site.
 const requested = new URLSearchParams(window.location.search).get("next") || "";
@@ -35,50 +44,47 @@ if (isAdminPreviewMode()) {
   form.insertAdjacentElement("beforebegin", link);
   form.insertAdjacentElement("beforebegin", exit);
 } else {
+  passwordToggle.hidden = false;
+  passwordToggle.addEventListener("click", () => showPassword(password.type === "password"));
+
   apiGet("auth/me.php")
     .then((session) => {
       setCsrfToken(session.csrf_token);
-      openPage(session.user);
+      if (!signingIn) openPage(session);
     })
-    .catch(() => {});
+    .catch((error) => {
+      if (!signingIn && error.status !== 401) setMessage("Could not check your session. You can try signing in.", "error");
+    });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (signingIn) return;
+    signingIn = true;
     button.disabled = true;
+    showPassword(false);
     setMessage("Signing in…");
     const values = Object.fromEntries(new FormData(form));
     try {
       const result = await apiPost("auth/login.php", values);
       setCsrfToken(result.csrf_token);
-      openPage(result.user);
+      openPage(result);
     } catch (error) {
       setMessage(error.message, "error");
     } finally {
+      signingIn = false;
       button.disabled = false;
     }
   });
 }
 
-// Each role starts on the first screen it is allowed to use.
-const LANDING_PAGES = [
-  ["dashboard", "dashboard.html"],
-  ["sales", "pos.html"],
-  ["inventory", "inventory.html"],
-];
-
-async function openPage() {
-  if (nextPage) {
+function openPage({ user, permissions = {} }) {
+  if (nextPage && allowedPage(requestedPage, user, permissions)) {
     window.location.replace(nextPage);
     return;
   }
-  let permissions = {};
-  try {
-    permissions = (await apiGet("auth/me.php")).permissions || {};
-  } catch (error) {
-    /* Fall back to the dashboard, which explains any access problem. */
-  }
-  const landing = LANDING_PAGES.find(([feature]) => permissions[feature]?.view);
-  window.location.replace(landing ? landing[1] : "dashboard.html");
+  const landing = firstAllowedPage(user, permissions);
+  if (landing) window.location.replace(landing);
+  else setMessage("Your account does not have access to a staff page.", "error");
 }
 
 function setMessage(text, kind = "") {

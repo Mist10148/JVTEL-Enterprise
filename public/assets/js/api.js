@@ -16,10 +16,16 @@ const localHost = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(
 const adminPage = window.location.pathname.includes("/admin/");
 const previewAllowed = localHost && adminPage;
 const liveServerPreview = ["5500", "5501"].includes(window.location.port);
-const previewRequested =
-  previewAllowed &&
-  (new URLSearchParams(window.location.search).get("preview") === "1" ||
-    liveServerPreview);
+const REAL_SIGN_IN_KEY = "msmease-real-sign-in";
+const explicitlyPreview = new URLSearchParams(window.location.search).get("preview") === "1";
+let usePreviewPort = liveServerPreview;
+try {
+  if (explicitlyPreview && previewAllowed) sessionStorage.removeItem(REAL_SIGN_IN_KEY);
+  if (sessionStorage.getItem(REAL_SIGN_IN_KEY) === "1") usePreviewPort = false;
+} catch (error) {
+  // Explicit preview links still work when storage is unavailable.
+}
+const previewRequested = previewAllowed && (explicitlyPreview || usePreviewPort);
 if (previewRequested) {
   try {
     sessionStorage.setItem(PREVIEW_KEY, "1");
@@ -39,6 +45,7 @@ export function exitAdminPreview() {
   try {
     sessionStorage.removeItem(PREVIEW_KEY);
     sessionStorage.removeItem(PREVIEW_DATA_KEY);
+    sessionStorage.setItem(REAL_SIGN_IN_KEY, "1");
   } catch (error) {
     /* Reload normally. */
   }

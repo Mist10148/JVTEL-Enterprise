@@ -21,4 +21,5 @@ if ($user === null) {
 Response::ok([
     'user' => $user,
     'csrf_token' => Auth::csrfToken(),
+    'permissions' => Auth::permissionsFor($user),
 ]);

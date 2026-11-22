@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Staff sign in | JVTEL Enterprise</title>
+    <script src="../assets/js/theme.js"></script>
     <link rel="stylesheet" href="../assets/css/base.css" />
     <link rel="stylesheet" href="../assets/css/admin.css" />
   </head>
@@ -34,14 +35,11 @@
             />
           </div>
           <div class="admin-field">
-            <label for="password">Password</label
-            ><input
-              id="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-            />
+            <label for="password">Password</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" required />
+              <button id="toggle-password" class="btn" type="button" aria-controls="password" hidden>Show password</button>
+            </div>
           </div>
           <button id="login-button" class="btn btn-primary" type="submit">
             Sign in
