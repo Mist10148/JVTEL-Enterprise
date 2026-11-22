@@ -1231,3 +1231,8 @@ label:has(> input[type="radio"]) {
 .workspace-loading .skeleton-table .skeleton-block {
   min-height: 20rem;
 }
+
+.login-card > .login-theme {
+  width: auto;
+  margin: var(--space-3) auto 0;
+}

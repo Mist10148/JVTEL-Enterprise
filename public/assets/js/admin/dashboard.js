@@ -19,8 +19,9 @@ export async function mountPage(root, { apiGet, user }) {
     root.querySelector("#sales-total").textContent = money.format(
       Number(d.sales.sales_total),
     );
+    const transactionCount = Number(d.sales.transaction_count);
     root.querySelector("#sales-count").textContent =
-      `${d.sales.transaction_count} completed sales`;
+      transactionCount + (transactionCount === 1 ? " completed sale" : " completed sales");
     root.querySelector("#low-count").textContent = d.low_stock_count;
     root.querySelector("#out-count").textContent = d.out_of_stock_count;
     const totalNeedingAttention = Number(d.low_stock_count) + Number(d.out_of_stock_count);
