@@ -10,6 +10,11 @@ Use an isolated PostgreSQL database for checkout and settings writes. Restore th
 - With PostgreSQL on UTC, compare the Dashboard and the manager's assistant using sales immediately before, at, and after the shop's midnight boundaries. Include more than 12 stock alerts to check the totals against the capped detail list.
 - Verify all five staff roles land on permitted pages, and that the API enforces the same access. Check keyboard navigation and page width at 360 px and desktop widths in both themes. Confirm the POS and warranty tables scroll inside their own wrappers.
 
+- In POS, sell three covered units with two device identifiers. Use a leading-zero IMEI and a mixed-case serial. Verify the public checker accepts both and the receipt shows one shared coverage entry. Verify a duplicate identifier and an underpaid attempt leave stock, audit history and warranties untouched. Repeat checkout without identifiers and check receipt lookup.
+- Under throttling, navigate several times in quick succession. The same sidebar should remain visible while the main area displays wireframes. Check the title, active link, Back and Forward, reload, direct links, and a modified click. Simulate an auth server error and an expired session to check retry and sign-in.
+- Delay Inventory and customer-detail responses. Start a second search, switch customers, or close the detail panel before the first response arrives. Check that only the latest result appears and a second Save cannot submit while the first is pending.
+- Toggle the password with the keyboard and submit with Enter. Open both chat panels, verify pending and retry states, and use Escape to return focus to the launcher. Test FAQ quick questions and the Contact handoff in public chat.
+
 
 ## Automated (no database needed)
 

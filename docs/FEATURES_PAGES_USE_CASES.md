@@ -12,7 +12,7 @@ This is the scope of the `school-prototype` branch. Status below reflects the co
 | Services | Services, repair starting-price list and how the repair process works |
 | Contact | Phone, email, address, map and configured social links |
 | Testimonials | Approved reviews, read-only |
-| FAQ | Questions and public chatbot entry |
+| FAQ | Searchable questions by topic and inline public chat with suggested questions |
 | Warranty | Warranty policy by product type, brand service centers, claim requirements and lookup |
 
 Shared features: navigation, light/dark theme and the public chatbot. Both chatbots use one simple keyword RAG with Gemini; see [How the chatbot works](AI_ARCHITECTURE.md).
@@ -21,9 +21,9 @@ Shared features: navigation, light/dark theme and the public chatbot. Both chatb
 
 | Page | Features |
 |---|---|
-| Login | Staff sign-in and sign-out |
+| Login | Staff sign-in, password visibility toggle, sign-out and theme control |
 | Dashboard | Today's completed sales, low-stock and out-of-stock counts, and products needing attention |
-| POS | Product search, cart, discounts, payment methods and checkout |
+| POS | Product search, cart, discounts, payment methods, checkout and optional IMEI or serial capture for covered devices |
 | Receipt | Printable sale receipt |
 | Inventory | Product management, stock levels, adjustments and movement history |
 | Customers | Customer records, purchase and warranty history |
@@ -32,7 +32,7 @@ Shared features: navigation, light/dark theme and the public chatbot. Both chatb
 | Settings | Owner-only business profile, contact links, and checkout settings |
 | Staff assistant | Floating chat on admin pages that answers from shop data (stock counts; today's sales for owners and managers) |
 
-Staff access is checked on the server for every request using the default role permissions. The Staff directory is read-only and owner-only. Creating accounts, changing roles or status, and resetting passwords are deferred to a future implementation. Important actions (sales, stock adjustments, price, customer and warranty changes) are recorded in the `audit_log` table.
+The staff sidebar stays visible when its links load another workspace page. Wireframes mark loading content. Staff access is checked on the server for every request using the default role permissions. The Staff directory is read-only and owner-only. Creating accounts, changing roles or status, and resetting passwords are deferred to a future implementation. Important actions (sales, stock adjustments, price, customer and warranty changes) are recorded in the `audit_log` table.
 
 ## Suggested further reductions
 

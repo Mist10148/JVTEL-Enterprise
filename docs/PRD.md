@@ -110,7 +110,7 @@ A product added in the inventory appears on the public website automatically, so
 |----|-------------|----------|
 | SL-01 | POS checkout: product search, multiple items, discounts; usable on tablet/phone | H |
 | SL-02 | Split payments across cash and GCash (the methods JVTEL accepts; Maya, card and bank stay off in Settings) | H |
-| SL-03 | Auto-numbered, printable receipts (save as PDF via browser print) | H |
+| SL-03 | Auto-numbered, printable receipts (save as PDF via browser print). Staff can record optional IMEIs or serial numbers for eligible covered units. | H |
 
 ### 6.3 Inventory
 
@@ -143,7 +143,7 @@ A product added in the inventory appears on the public website automatically, so
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| US-01 | Secure login per staff member (PHP session, `password_hash`) | H |
+| US-01 | Secure login per staff member (PHP session, `password_hash`) with a password visibility toggle | H |
 | US-02 | Role-based access: Owner, Manager, Cashier, Technician, Bookkeeper | H |
 | US-03 | Important actions (price changes, stock adjustments, sales, customer and warranty changes) are recorded in the `audit_log` table | H |
 | US-04 | Owner can view a read-only staff directory with role, account status and sign-in details. Account creation, access changes, deactivation and password reset are deferred to a future implementation. | M |

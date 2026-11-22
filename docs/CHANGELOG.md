@@ -2,6 +2,17 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-22 — Staff navigation, chat, and warranty lookup
+
+- The sidebar and staff chat previously rebuilt on every admin page. Keep the shell mounted and replace the workspace content with wireframes while it loads. Combine the initial Inventory and Warranty requests. Checked sidebar visibility, page history, and retry and sign-in behavior under delayed or failed responses.
+- Replace loading text on public lists with wireframes. Compress the existing Home, About, and Services photos as WebP. The served photo sets are 96%, 96%, and 93% smaller respectively.
+- Home could show the price of a different storage or color variant and label an unverified device as available. Match a single live variant before showing its price and availability.
+- Give both chat widgets a shared composer and distinct bubbles. Keep a draft when sending fails and prevent duplicate sends. Keep the FAQ's inline chat and expose the Home launcher immediately. Checked live replies, keyboard focus, and 360 px layout.
+- Add password visibility and a sign-in theme control. Use permissions from the sign-in response to choose the landing page. Exit preview now works on the default preview ports.
+- The public IMEI checker could not find devices sold in POS because checkout did not record identifiers. Capture optional IMEIs and serial numbers on covered units. Receipt lookup still works for older sales and consolidates identical coverage. An isolated PostgreSQL test verified split payments, lookup by both kinds of identifier, receipt lookup and rollback on rejected checkout.
+- Ignore stale Inventory, customer, and warranty responses. Keep late customer details from replacing another customer's form and ignore duplicate submits while a save is pending.
+- The checklist still depends on JVTEL for confirmed social links, turnaround times, and other business details listed in the PRD.
+
 ## 2026-11-22 — Prototype fixes and verification
 
 - Reconnect the redesigned Products page to live published inventory. Searches, filters, sorting and pagination use the catalog API. Show tracked availability and the in-store label without publishing quantities or costs. Remove the static stock snapshot from the web root and list the confirmed payment methods, Cash and GCash.

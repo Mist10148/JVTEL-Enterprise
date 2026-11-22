@@ -13,7 +13,7 @@ On failure `ok` is `false`, `data` is `null` and `error` is a message that is sa
 | Topic | Rule |
 |---|---|
 | Sign-in | PHP session cookie from `auth/login.php`. Sessions end after `SESSION_LIFETIME` seconds without activity. |
-| CSRF | Every signed-in `POST`/`PUT` must send the `X-CSRF-Token` header. `api.js` does this automatically after `requireUser()`. Missing or wrong token → `419`. |
+| CSRF | Every signed-in `POST`/`PUT` must send the `X-CSRF-Token` header. `api.js` does this automatically after staff sign-in or workspace session validation. Missing or wrong token → `419`. |
 | Permissions | Staff endpoints call `Auth::requireFeature(feature, action)`. The owner has every feature. Other roles use the defaults below. |
 | Tenancy | Staff data is always scoped to the signed-in user's `business_id`. Public endpoints use `DEFAULT_BUSINESS_ID`. |
 | Money | Amounts are strings with two decimals (`"1299.00"`). Send at most two decimals; checkout works in whole centavos. |
@@ -36,7 +36,7 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 
 | Endpoint | Method | Access | Notes |
 |---|---|---|---|
-| `auth/login.php` | POST | Public | `{ email, password }` → `{ user, csrf_token }` |
+| `auth/login.php` | POST | Public | `{ email, password }` → `{ user, csrf_token, permissions }` |
 | `auth/logout.php` | POST | Signed in | Ends the session |
 | `auth/me.php` | GET | Signed in | `{ user, csrf_token, permissions }` |
 
@@ -54,13 +54,17 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 
 | Endpoint | Method | Feature / action | Notes |
 |---|---|---|---|
-| `sales.php` | GET | sales / view | POS product list (in-stock gadgets plus all untracked products, with `track_stock`), `checkout` tax settings and enabled `payment_methods`. JVTEL enables `cash` and `gcash`; `maya`, `card` and `bank` are off unless the `payment_methods` setting turns them on. |
+| `sales.php` | GET | sales / view | POS product list with stock tracking, serialization eligibility and warranty days, `checkout` tax settings and enabled `payment_methods`. JVTEL enables `cash` and `gcash`; `maya`, `card` and `bank` are off unless the `payment_methods` setting turns them on. |
 | `sales.php?view=receipt&id=` | GET | sales / view | Business, sale, items, payments (selling prices only) |
-| `sales.php` | POST | sales / create | `{ items:[{product_id, qty}], discount, customer_id?, payments:[{method, amount, reference?}] }`. Recalculates prices, checks stock under row locks (tracked products only), requires payments to equal the total, numbers the receipt from Settings (`OR-000001`), writes stock movements for tracked products, warranties for products with warranty days, and an audit record. Warranty coverage text for a brand-new item adds the 1-year manufacturer warranty at the brand's service center. |
+| `sales.php` | POST | sales / create | `{ items:[{product_id, qty, serial_or_imeis?}], discount, customer_id?, payments:[{method, amount, reference?}] }`. Recalculates prices, checks stock under row locks (tracked products only), requires payments to equal the total, numbers the receipt from Settings (`OR-000001`), writes stock movements for tracked products, warranties for products with warranty days, and an audit record. Warranty coverage text for a brand-new item adds the 1-year manufacturer warranty at the brand's service center. |
 | `inventory.php` | GET | inventory / view | Products (cost only for owner/manager) with `track_stock` and `warranty_days`; `?view=low_stock` (tracked products only), `?view=categories`, `?view=movements&id=` |
 | `inventory.php` | POST | inventory / create | Create a product. Accepts `track_stock` (default true; turn off for non-gadgets) and `warranty_days` (0–3650, the period JVTEL handles). Opening stock is recorded as a movement for tracked products. |
 | `inventory.php` | POST `action=adjust_stock` | inventory / create | `{ id, quantity_change, note }`; never below zero; rejected for untracked products |
 | `inventory.php` | PUT | inventory / edit | Edit product details. **Does not change stock**; omitted fields keep their saved values. |
+
+The optional `serial_or_imeis` field is an array of strings for tracked or serialized products with a warranty. Send at most one identifier per unit and 100 per sale. Preserve leading zeros. Identifier comparisons within a sale ignore case. Units without an identifier can still be found by receipt. The public receipt result combines identical coverage entries.
+
+`GET /api/inventory.php?view=workspace` returns `{ categories, products }` under the existing inventory view permission.
 
 ## Customers and warranty
 
@@ -69,6 +73,8 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 | `customers.php` | GET / POST / PUT | customers | List/search (`q`), profile with purchases and warranties (`?id=`), create, edit |
 | `warranty.php?view=warranties&q=` | GET | warranties / view | Staff warranty search (returns the `id` a claim needs) |
 | `warranty.php` | GET / POST / PUT | warranties | Claims list (`status`), file a claim, update status. Approve/deny: owner or manager only |
+
+`GET /api/warranty.php?view=workspace` returns `{ warranties, claims }` under the existing warranty view permission.
 
 ## Administration
 
@@ -83,3 +89,5 @@ The source of truth is `Auth::defaultFeaturePermissions()` in [`src/Auth.php`](.
 ### Public product catalog
 
 `GET /api/products.php?view=catalog` returns `{ items, total, page, page_size }` inside the normal response envelope. The page size is nine. Optional query parameters are `q`, repeated `brand[]`, `category[]` (category IDs), `condition[]` (`New` or `Pre-owned`), `min_price`, `max_price`, `page`, `sort` (`newest`, `name`, `price_asc`, or `price_desc`), and `availability` (`in_stock`, `out_of_stock`, or `in_store`). The legacy `in_stock=1` query still selects in-stock and untracked products. Only published products are returned. Each item has the same availability fields as the default response.
+
+`GET /api/products.php?view=featured` accepts one to 12 repeated `names[]` values. The response is the usual published product array, filtered by exact case-insensitive names. Home uses the returned variants to decide when it can display live prices and availability.
