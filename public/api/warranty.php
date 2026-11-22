@@ -29,20 +29,28 @@ updateWarrantyClaim($db, $businessId, $user, $input);
 
 function publicWarrantyLookup($db, $businessId)
 {
-    $imei = trim((string) ($_GET['imei'] ?? ''));
-    $receipt = trim((string) ($_GET['receipt_no'] ?? ''));
+    $imei = $_GET['imei'] ?? '';
+    $receipt = $_GET['receipt_no'] ?? '';
+    if (!is_string($imei) || !is_string($receipt)) {
+        Response::error('Enter an IMEI, serial number or receipt number');
+    }
+    $imei = trim($imei);
+    $receipt = trim($receipt);
     if (($imei === '') === ($receipt === '')) {
         Response::error('Enter either an IMEI/serial number or a receipt number');
     }
     $value = $imei !== '' ? $imei : $receipt;
     if (strlen($value) > 100) Response::error('Lookup value is too long');
     $column = $imei !== '' ? 'serial_or_imei' : 'receipt_no';
+    // Several individually numbered units on a receipt can share identical coverage.
+    $select = $receipt !== '' ? 'SELECT DISTINCT' : 'SELECT';
+    $limit = $receipt !== '' ? '100' : '10';
     $stmt = $db->prepare(
-        "SELECT source_type, coverage, starts_on, ends_on,
+        $select . " source_type, coverage, starts_on, ends_on,
                 CASE WHEN ?::date < starts_on THEN 'not_started'
                      WHEN ?::date <= ends_on THEN 'active' ELSE 'expired' END AS status
          FROM warranties WHERE business_id = ? AND upper(" . $column . ") = upper(?)
-         ORDER BY starts_on DESC LIMIT 10"
+         ORDER BY starts_on DESC, coverage LIMIT " . $limit
     );
     $today = date('Y-m-d');
     $stmt->execute([$today, $today, $businessId, $value]);

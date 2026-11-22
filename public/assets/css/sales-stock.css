@@ -248,3 +248,18 @@
     color: #000;
   }
 }
+
+.cart-identifiers {
+  margin-top: var(--space-2);
+  min-width: 10rem;
+}
+
+.cart-identifiers summary {
+  cursor: pointer;
+}
+
+.cart-identifiers label {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}

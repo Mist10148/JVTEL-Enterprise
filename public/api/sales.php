@@ -50,7 +50,7 @@ function listPosProducts($db, $businessId)
     $term = '%' . trim($_GET['q'] ?? '') . '%';
 
     $stmt = $db->prepare(
-        'SELECT id, sku, name, stock_qty, track_stock, selling_price
+        'SELECT id, sku, name, stock_qty, track_stock, selling_price, is_serialized, warranty_days
          FROM products
          WHERE business_id = ? AND (stock_qty > 0 OR NOT track_stock)
            AND (name ILIKE ? OR COALESCE(sku, \'\') ILIKE ? OR COALESCE(barcode, \'\') ILIKE ?)
@@ -305,10 +305,12 @@ function calculateTax($checkout, $taxableCents)
 function lockSaleLines($db, $businessId, $items)
 {
     $stmt = $db->prepare(
-        'SELECT id, name, stock_qty, track_stock, variant, selling_price, cost_price, warranty_days
+        'SELECT id, name, stock_qty, track_stock, is_serialized, variant, selling_price, cost_price, warranty_days
          FROM products WHERE id = ? AND business_id = ? FOR UPDATE'
     );
     $quantities = [];
+    $serialsByProduct = [];
+    $usedSerials = [];
 
     foreach ($items as $item) {
         $productId = is_array($item) ? filter_var($item['product_id'] ?? null, FILTER_VALIDATE_INT) : false;
@@ -320,6 +322,10 @@ function lockSaleLines($db, $businessId, $items)
 
         // The same product on two lines must still fit within its stock (tracked products only).
         $quantities[$productId] = ($quantities[$productId] ?? 0) + $qty;
+        $serials = readSaleSerials($item['serial_or_imeis'] ?? [], $qty, $usedSerials);
+        foreach ($serials as $serial) {
+            $serialsByProduct[$productId][] = $serial;
+        }
     }
 
     // Lock rows in ID order so two checkouts with the same products cannot deadlock.
@@ -339,14 +345,55 @@ function lockSaleLines($db, $businessId, $items)
             throw new SaleValidationException('Not enough stock for ' . $product['name']);
         }
 
+        $serials = $serialsByProduct[$productId] ?? [];
+        if ($serials && !canRecordSaleSerials($product)) {
+            throw new SaleValidationException('Device identifiers cannot be saved for ' . $product['name']);
+        }
+
         $lines[] = [
             'product' => $product,
             'qty' => $qty,
+            'serial_or_imeis' => $serials,
             'line' => moneyToCents($product['selling_price']) * $qty,
         ];
     }
 
     return $lines;
+}
+
+function canRecordSaleSerials($product)
+{
+    return (int) $product['warranty_days'] > 0
+        && (Auth::boolValue($product['track_stock']) || Auth::boolValue($product['is_serialized']));
+}
+
+function readSaleSerials($values, $qty, &$usedSerials)
+{
+    if (!is_array($values) || !array_is_list($values) || count($values) > $qty) {
+        throw new SaleValidationException('Provide at most one device identifier per unit');
+    }
+
+    $serials = [];
+    foreach ($values as $value) {
+        $serial = is_string($value) ? trim($value) : '';
+        if ($serial === '' || strlen($serial) > 100 || preg_match('/[[:cntrl:]]/', $serial)) {
+            throw new SaleValidationException('Each device identifier must be between 1 and 100 characters');
+        }
+
+        $key = mb_strtoupper($serial);
+        if (isset($usedSerials[$key])) {
+            throw new SaleValidationException('A device identifier can only be used once per sale');
+        }
+
+        if (count($usedSerials) >= 100) {
+            throw new SaleValidationException('Use up to 100 device identifiers per sale');
+        }
+
+        $usedSerials[$key] = true;
+        $serials[] = $serial;
+    }
+
+    return $serials;
 }
 
 function insertSale($db, $businessId, $cashierId, $customerId, $subtotal, $discount, $tax, $total)
@@ -447,24 +494,32 @@ function savePayments($db, $businessId, $saleId, $payments)
     }
 }
 
-// Products sold with warranty days get a warranty record the customer can look up
-// by receipt number on the public Warranty page.
+// Keep coverage for units without an identifier so receipt lookup still works.
 function saveSaleWarranties($db, $businessId, $sale, $lines)
 {
     $stmt = $db->prepare(
-        "INSERT INTO warranties (business_id, source_type, source_id, receipt_no, coverage, starts_on, ends_on)
-         VALUES (?, 'sale', ?, ?, ?, ?::date, ?::date + ?::integer)"
+        "INSERT INTO warranties (business_id, source_type, source_id, receipt_no, serial_or_imei, coverage, starts_on, ends_on)
+         VALUES (?, 'sale', ?, ?, ?, ?, ?::date, ?::date + ?::integer)"
     );
     $saleTime = new DateTimeImmutable($sale['created_at']);
     $saleDate = $saleTime->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
 
     foreach ($lines as $line) {
         $days = min((int) ($line['product']['warranty_days'] ?? 0), 3650);
+        if ($days <= 0) {
+            continue;
+        }
 
-        if ($days > 0) {
+        $identifiers = $line['serial_or_imeis'];
+        if (count($identifiers) < $line['qty']) {
+            $identifiers[] = null;
+        }
+
+        $coverage = warrantyCoverage($line['product'], $days);
+        foreach ($identifiers as $identifier) {
             $stmt->execute([
-                $businessId, $sale['id'], $sale['receipt_no'],
-                warrantyCoverage($line['product'], $days), $saleDate, $saleDate, $days,
+                $businessId, $sale['id'], $sale['receipt_no'], $identifier,
+                $coverage, $saleDate, $saleDate, $days,
             ]);
         }
     }

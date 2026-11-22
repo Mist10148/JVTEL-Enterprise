@@ -71,7 +71,7 @@ export async function mountPage(root, { apiGet }) {
     }
 
     showStatus(saleMessage, '');
-    cart.set(Number(product.id), { product, qty: currentQty + 1 });
+    cart.set(Number(product.id), { ...existing, product, qty: currentQty + 1 });
     renderSale();
   }
 
@@ -162,12 +162,56 @@ export async function mountPage(root, { apiGet }) {
       }
 
       showStatus(saleMessage, '');
-      cart.set(productId, { product, qty: newQty });
+      cart.get(productId).qty = newQty;
       renderSale();
     });
 
     cell.append(input);
     return cell;
+  }
+
+  function createCartItemCell(line) {
+    const { product } = line;
+    const cell = createCell(product.name);
+    const serialized = product.is_serialized === true || product.is_serialized === 't';
+    if (Number(product.warranty_days) <= 0 || !product.warranty_days || (!isTracked(product) && !serialized)) return cell;
+
+    const details = document.createElement('details');
+    details.className = 'cart-identifiers';
+    details.open = Boolean(line.showIdentifiers);
+    details.addEventListener('toggle', () => { line.showIdentifiers = details.open; });
+    const summary = document.createElement('summary');
+    summary.textContent = 'IMEI or serial (optional)';
+    const label = document.createElement('label');
+    label.textContent = 'One device identifier per line';
+    const input = document.createElement('textarea');
+    input.rows = 2;
+    input.value = line.identifiers || '';
+    input.addEventListener('input', () => { line.identifiers = input.value; });
+    label.append(input);
+    details.append(summary, label);
+    cell.append(details);
+    return cell;
+  }
+
+  function checkoutItems() {
+    const seen = new Set();
+    const items = [];
+    for (const [productId, line] of cart) {
+      const serials = (line.identifiers || '').split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+      if (serials.length > line.qty) throw new Error('Enter at most ' + line.qty + ' device identifiers for ' + line.product.name + '.');
+      for (const serial of serials) {
+        if (serial.length > 100) throw new Error('Device identifiers must be at most 100 characters.');
+        const key = serial.toUpperCase();
+        if (seen.has(key)) throw new Error('A device identifier can only be used once per sale.');
+        seen.add(key);
+      }
+      const item = { product_id: productId, qty: line.qty };
+      if (serials.length) item.serial_or_imeis = serials;
+      items.push(item);
+    }
+    if (seen.size > 100) throw new Error('Use up to 100 device identifiers per sale.');
+    return items;
   }
 
   function renderCart() {
@@ -178,7 +222,8 @@ export async function mountPage(root, { apiGet }) {
       return;
     }
 
-    cart.forEach(function ({ product, qty }, productId) {
+    cart.forEach(function (line, productId) {
+      const { product, qty } = line;
       const row = document.createElement('tr');
       const removeCell = document.createElement('td');
       const removeButton = createButton('Remove');
@@ -190,7 +235,7 @@ export async function mountPage(root, { apiGet }) {
       removeCell.append(removeButton);
 
       row.append(
-        createCell(product.name),
+        createCartItemCell(line),
         createQuantityCell(productId, product, qty),
         createCell(formatPeso(product.selling_price), 'numeric'),
         removeCell
@@ -314,6 +359,14 @@ export async function mountPage(root, { apiGet }) {
     const totals = calculateTotals();
 
     // Keep checkout disabled even if the form is rendered again during the request.
+    let items;
+    try {
+      items = checkoutItems();
+    } catch (error) {
+      showMessage(saleMessage, error.message, true);
+      return;
+    }
+
     isSubmitting = true;
     renderBalance();
     showStatus(saleMessage, 'Recording sale…');
@@ -323,7 +376,7 @@ export async function mountPage(root, { apiGet }) {
       const result = await apiPost('sales.php', {
         customer_id: root.querySelector('#customer-id').value || null,
         discount: (totals.discount / 100).toFixed(2),
-        items: [...cart].map(([productId, line]) => ({ product_id: productId, qty: line.qty })),
+        items,
         payments: paymentLines.map((line) => ({
           method: line.method,
           amount: Number(line.amount).toFixed(2),
