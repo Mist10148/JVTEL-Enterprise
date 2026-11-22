@@ -34,11 +34,16 @@ export async function mountPage(root, { apiGet, user }) {
     return cell;
   }
 
+  let latestSearch = 0;
+  let latestClaims = 0;
+
   async function searchWarranties() {
+    const request = ++latestSearch;
     const term = searchInput.value.trim();
     showStatus(warrantyMessage, 'Searching…');
     try {
       const warranties = await apiGet('warranty.php?view=warranties&q=' + encodeURIComponent(term));
+      if (request !== latestSearch) return;
       warrantyRows.replaceChildren();
       if (warranties.length === 0) warrantyRows.append(createEmptyRow(7, 'No warranty matches that search.'));
       warranties.forEach((w) => {
@@ -62,7 +67,7 @@ export async function mountPage(root, { apiGet, user }) {
       });
       showStatus(warrantyMessage, warranties.length + (warranties.length === 1 ? ' warranty.' : ' warranties.'));
     } catch (error) {
-      showMessage(warrantyMessage, error.message, true);
+      if (request === latestSearch) showMessage(warrantyMessage, error.message, true);
     }
   }
 
@@ -75,14 +80,17 @@ export async function mountPage(root, { apiGet, user }) {
   }
 
   async function loadClaims() {
+    const request = ++latestClaims;
     showStatus(claimsMessage, 'Loading claims…');
     try {
       const claims = await apiGet('warranty.php' + (claimStatus.value ? '?status=' + claimStatus.value : ''));
+      if (request !== latestClaims) return;
       claimRows.replaceChildren();
       if (claims.length === 0) claimRows.append(createEmptyRow(5, 'No claims yet.'));
       claims.forEach((claim) => claimRows.append(claimRow(claim)));
       showStatus(claimsMessage, claims.length + (claims.length === 1 ? ' claim.' : ' claims.'));
     } catch (error) {
+      if (request !== latestClaims) return;
       claimRows.replaceChildren();
       showMessage(claimsMessage, error.message, true);
     }

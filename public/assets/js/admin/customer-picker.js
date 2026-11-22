@@ -47,8 +47,10 @@ export function mountCustomerPicker(root, get = apiGet) {
   status.setAttribute('role', 'status');
 
   root.replaceChildren(label, hidden, search, chosen, results, status);
+  let lookupRequest = 0;
 
   function choose(customer) {
+    lookupRequest++;
     hidden.value = customer.id;
     chosenText.textContent = customer.name + (customer.phone ? ' · ' + customer.phone : '');
     chosen.hidden = false;
@@ -59,6 +61,7 @@ export function mountCustomerPicker(root, get = apiGet) {
   }
 
   function reset() {
+    lookupRequest++;
     hidden.value = '';
     chosen.hidden = true;
     search.hidden = false;
@@ -84,6 +87,7 @@ export function mountCustomerPicker(root, get = apiGet) {
   }
 
   async function lookup() {
+    const request = ++lookupRequest;
     const term = search.value.trim();
     if (term.length < 2) {
       results.hidden = true;
@@ -92,6 +96,7 @@ export function mountCustomerPicker(root, get = apiGet) {
     }
     try {
       const customers = await get('customers.php?q=' + encodeURIComponent(term));
+      if (request !== lookupRequest) return;
       results.replaceChildren(
         ...customers.slice(0, 8).map((customer) =>
           option(customer.name + (customer.phone ? ' · ' + customer.phone : ''), () => choose(customer)),
@@ -103,6 +108,7 @@ export function mountCustomerPicker(root, get = apiGet) {
       results.hidden = results.children.length === 0;
       status.textContent = customers.length ? '' : 'No saved customer matches.';
     } catch (error) {
+      if (request !== lookupRequest) return;
       results.hidden = true;
       status.textContent = 'Customer search is unavailable: ' + error.message;
     }
@@ -147,7 +153,12 @@ export function mountCustomerPicker(root, get = apiGet) {
     });
   }
 
-  search.addEventListener('input', debounce(lookup, 250));
+  const lookupAfterTyping = debounce(lookup, 250);
+  search.addEventListener('input', () => {
+    lookupRequest++;
+    results.hidden = true;
+    lookupAfterTyping();
+  });
   search.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') results.hidden = true;
   });

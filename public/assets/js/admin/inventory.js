@@ -39,6 +39,7 @@ export async function mountPage(root, { apiGet, user }) {
   const COLUMN_COUNT = 8 + (CAN_SEE_COST ? 1 : 0);
 
   let products = [];
+  let productRequest = 0;
   let stockProductId = null;
   let savingProduct = false;
   let adjustingStock = false;
@@ -211,6 +212,7 @@ export async function mountPage(root, { apiGet, user }) {
   }
 
   async function loadProducts() {
+    const request = ++productRequest;
     const query = new URLSearchParams();
     if (searchInput.value.trim() !== '') {
       query.set('q', searchInput.value.trim());
@@ -222,10 +224,13 @@ export async function mountPage(root, { apiGet, user }) {
     showStatus(listMessage, 'Loading products…');
 
     try {
-      products = await apiGet('inventory.php?' + query);
+      const results = await apiGet('inventory.php?' + query);
+      if (request !== productRequest) return;
+      products = results;
       renderProducts();
       showStatus(listMessage, products.length + (products.length === 1 ? ' product.' : ' products.'));
     } catch (error) {
+      if (request !== productRequest) return;
       // Clear old results so a failed request does not leave misleading data visible.
       rows.replaceChildren();
       showMessage(listMessage, 'Could not load products. ' + error.message, true);
@@ -342,25 +347,26 @@ export async function mountPage(root, { apiGet, user }) {
     }
 
     const saveButton = adjustForm.querySelector('button[type=submit]');
+    const adjustedProductId = stockProductId;
     adjustingStock = true;
     saveButton.disabled = true;
 
     try {
       const result = await apiPost('inventory.php', {
         action: 'adjust_stock',
-        id: stockProductId,
+        id: adjustedProductId,
         quantity_change: change,
         note,
       });
 
-      adjustForm.reset();
-      showMessage(adjustMessage, 'Stock updated. Now ' + result.stock_qty + ' on hand.');
-
-      // Reload both views to show the saved quantity and its movement record.
       await loadProducts();
-      await loadMovements(stockProductId);
+      if (adjustedProductId === stockProductId) {
+        adjustForm.reset();
+        showMessage(adjustMessage, 'Stock updated. Now ' + result.stock_qty + ' on hand.');
+        await loadMovements(adjustedProductId);
+      }
     } catch (error) {
-      showMessage(adjustMessage, error.message, true);
+      if (adjustedProductId === stockProductId) showMessage(adjustMessage, error.message, true);
     } finally {
       adjustingStock = false;
       saveButton.disabled = false;
@@ -378,7 +384,11 @@ export async function mountPage(root, { apiGet, user }) {
   lowStockOnly.addEventListener('change', loadProducts);
 
   // Wait for a typing pause to avoid sending a request for every keystroke.
-  searchInput.addEventListener('input', debounce(loadProducts));
+  const searchProducts = debounce(loadProducts);
+  searchInput.addEventListener('input', () => {
+    productRequest++;
+    searchProducts();
+  });
 
   // Staff who cannot add or edit products only see the list.
   formCard.hidden = !CAN_EDIT;
