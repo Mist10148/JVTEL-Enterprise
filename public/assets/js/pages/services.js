@@ -7,7 +7,8 @@ const search = document.querySelector('#repair-search');
 const status = document.querySelector('#repair-status');
 const filters = document.querySelectorAll('.repair-filter');
 const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 });
-let repairs = repairFallback;
+let repairs = null;
+let usingFallback = false;
 let category = 'all';
 
 // The API supplies names and prices, so classify known repairs by name and leave
@@ -56,6 +57,11 @@ function createCard(repair) {
 }
 
 function render() {
+  if (repairs === null) {
+    status.textContent = 'Loading repair prices…';
+    return;
+  }
+
   const query = search.value.trim().toLocaleLowerCase();
   const matches = repairs.filter(repair => {
     const type = types.find(([pattern]) => pattern.test(repair.name));
@@ -63,7 +69,13 @@ function render() {
       `${repair.name} ${repair.description || ''}`.toLocaleLowerCase().includes(query);
   });
   grid.replaceChildren(...matches.map(createCard));
-  status.textContent = matches.length ? '' : 'No repairs match your search. Try another search or category.';
+  if (!repairs.length) {
+    status.textContent = 'Repair prices are currently unavailable. Contact us for a quote.';
+  } else if (!matches.length) {
+    status.textContent = 'No repairs match your search. Try another search or category.';
+  } else {
+    status.textContent = usingFallback ? 'Showing documented starting prices. Contact us to confirm your quote.' : '';
+  }
 }
 
 search.addEventListener('input', render);
@@ -101,9 +113,10 @@ showArchive();
 render();
 try {
   const { repair_services: data } = await loadSite();
-  if (Array.isArray(data?.items) && data.items.length) repairs = data.items;
+  repairs = Array.isArray(data?.items) ? data.items : [];
   if (data?.note) document.querySelector('#repair-note').textContent = data.note;
-  render();
 } catch (error) {
-  // Keep the documented fallback prices when the API is unavailable.
+  repairs = repairFallback;
+  usingFallback = true;
 }
+render();

@@ -139,7 +139,7 @@ function buildFooter() {
     const description = el('p', '', isProducts ? 'Send us an inquiry. We\u2019ll help you find the right unit or fix.' : isServices ? 'Send us the model and the problem, and we\u2019ll give you an idea of the cost.' : isWarranty ? 'Please inform us as soon as possible.' : isTestimonials ? 'Browse our gadgets or check repair prices.' : 'Message us or contact our team. We will help you find the right unit or fix.');
     const messenger = footerLink('Contact JVTEL', 'contact.html', 'btn general-button footer-messenger');
     messenger.dataset.messengerCta = '';
-    actions.append(messenger, footerLink('Send an Inquiry', 'contact.html', 'btn btn-primary general-button footer-inquiry'));
+    actions.append(messenger, footerLink('Send an Inquiry', 'contact.html#inquiry-form', 'btn btn-primary general-button footer-inquiry'));
     ctaInner.append(description);
   }
   ctaInner.append(actions);

@@ -24,6 +24,10 @@ function render() {
     return item;
   }));
   empty.hidden = matches.length > 0;
+  empty.querySelector('h2').textContent = faqs.length ? 'No matching question' : 'No questions available';
+  empty.querySelector('p').textContent = faqs.length
+    ? 'Try another search or topic, or ask our assistant.'
+    : 'Ask our assistant or contact the shop.';
 }
 search.addEventListener('input', render);
 filters.forEach(button => button.addEventListener('click', () => {
@@ -75,7 +79,7 @@ async function loadFaqs() {
   status.textContent = 'Loading questions…';
   try {
     const data = await loadSite();
-    faqs = data.faqs;
+    faqs = Array.isArray(data.faqs) ? data.faqs : [];
     status.textContent = '';
   } catch (error) {
     faqs = faqFallback;
