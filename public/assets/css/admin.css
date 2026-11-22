@@ -110,7 +110,7 @@
 body {
   min-height: 100vh;
   font-size: 0.9375rem;
-  background: linear-gradient(180deg, var(--color-bg) 0%, var(--admin-bg-end) 100%) fixed;
+  background: var(--color-bg) linear-gradient(180deg, var(--color-bg) 0%, var(--admin-bg-end) 100%) fixed;
   -webkit-font-smoothing: antialiased;
 }
 
