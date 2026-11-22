@@ -1,4 +1,4 @@
-﻿import { loadSite } from '../nav.js';
+import { loadSite } from '../nav.js';
 import { el } from './common.js';
 import { faqFallback } from './faq-fallback.js';
 
@@ -7,24 +7,8 @@ const search = document.querySelector('#faq-search');
 const status = document.querySelector('#faq-status');
 const empty = document.querySelector('#faq-empty');
 const filters = document.querySelectorAll('.faq-filter');
-const featured = [
-  { question: 'What are your store hours?', match: /store hours/i },
-  { question: 'Where is JVTEL Enterprise located?', match: /located/i },
-  { question: 'Do you sell pre-owned iPhones?', match: /what brands do you sell/i, answer: 'Yes, JVTEL sells pre-owned iPhones, subject to availability. Contact us for current stock.' },
-  { question: 'How long is the warranty on gadgets?', match: /phones come with a warranty/i },
-  { question: 'How much does a screen replacement cost?', match: /how much do repairs cost/i },
-  { question: 'What payment methods do you accept?', match: /payment methods/i },
-  { question: 'Can I check if my repair is ready?', match: /status of my repair/i },
-];
-function featuredFaqs(source) {
-  return featured.map(item => {
-    const match = source.find(faq => item.match.test(faq.question)) || faqFallback.find(faq => item.match.test(faq.question));
-    return match ? { question: item.question, answer: item.answer || match.answer } : null;
-  }).filter(Boolean);
-}
-let faqs = featuredFaqs(faqFallback);
+let faqs = [];
 let category = 'all';
-let usingFallback = false;
 
 function matchesCategory(question, selected) {
   const rules = { products: /product|sell|brand|accessor|iphone|phone/i, repair: /repair|technician|fix/i, warranty: /warrant|claim/i, payments: /pay|cash|gcash/i, store: /location|located|hours|business|store/i };
@@ -40,7 +24,6 @@ function render() {
     return item;
   }));
   empty.hidden = matches.length > 0;
-  status.textContent = '';
 }
 search.addEventListener('input', render);
 filters.forEach(button => button.addEventListener('click', () => {
@@ -80,18 +63,25 @@ if (panel) {
   panel.querySelector('.ai-messages').append(quick);
   const handoff = el('div', 'faq-chat-handoff');
   handoff.append(el('span', '', 'Need a person instead?'));
-  const contact = el('a', 'btn general-button general-button-outline', 'Chat with us on Messenger');
+  const contact = el('a', 'btn general-button general-button-outline', 'Contact JVTEL');
   contact.href = 'contact.html';
   handoff.append(contact); panel.append(handoff);
   loadSite().then(({ business }) => {
     const url = new URL(business.messenger_url);
-    if (url.protocol === 'https:' && ['m.me', 'www.messenger.com', 'messenger.com'].includes(url.hostname.toLowerCase()) && url.pathname.replace(/\//g, '')) { contact.href = url.href; contact.target = '_blank'; contact.rel = 'noopener noreferrer'; }
+    if (url.protocol === 'https:' && ['m.me', 'www.messenger.com', 'messenger.com'].includes(url.hostname.toLowerCase()) && url.pathname.replace(/\//g, '')) { contact.textContent = 'Chat with us on Messenger'; contact.href = url.href; contact.target = '_blank'; contact.rel = 'noopener noreferrer'; }
   }).catch(() => {});
 }
-render();
-try {
-  const data = await loadSite();
-  if (Array.isArray(data.faqs) && data.faqs.length) faqs = featuredFaqs(data.faqs);
-  else usingFallback = true;
-} catch (error) { usingFallback = true; }
-render();
+async function loadFaqs() {
+  status.textContent = 'Loading questions…';
+  try {
+    const data = await loadSite();
+    faqs = data.faqs;
+    status.textContent = '';
+  } catch (error) {
+    faqs = faqFallback;
+    status.textContent = 'Showing common questions while the full FAQ is unavailable.';
+  }
+  render();
+}
+
+loadFaqs();

@@ -12,13 +12,17 @@ async function fillContactDetails() {
       if (node && value) node.textContent = value;
     };
     if (business.phone) {
-      const numbers = business.phone.split('/').map(number => number.trim()).filter(Boolean);
-      const phone = numbers[numbers.length - 1];
-      const phoneNumber = phone.replace(/[^\d+]/g, '');
-      if (phoneNumber) {
-        set('#channel-phone', phone);
-        document.querySelector('#channel-phone-link').href = 'tel:' + phoneNumber;
+      const numbers = business.phone.split(/[\/,;\n]+/);
+      const links = [];
+      for (const number of numbers) {
+        const phoneNumber = number.replace(/[^\d+]/g, '');
+        if (!/^\+?\d+$/.test(phoneNumber)) continue;
+        const link = document.createElement('a');
+        link.href = 'tel:' + phoneNumber;
+        link.textContent = number.trim();
+        links.push(link);
       }
+      if (links.length) document.querySelector('#channel-phones').replaceChildren(...links);
     }
     if (business.email) {
       set('#channel-email', business.email);

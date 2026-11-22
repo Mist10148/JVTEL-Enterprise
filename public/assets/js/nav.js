@@ -136,10 +136,9 @@ function buildFooter() {
       footerLink('View Services', 'services.html', 'btn btn-primary general-button footer-inquiry'),
     );
   } else {
-    const description = el('p', '', isProducts ? 'Message us on Messenger or send an inquiry. We\u2019ll help you find the right unit or fix.' : isServices ? 'Send us the model and the problem, and we\u2019ll give you an idea of the cost.' : isWarranty ? 'Please inform us as soon as possible.' : isTestimonials ? 'Browse our gadgets or check repair prices.' : 'Message us or contact our team. We will help you find the right unit or fix.');
-    const messenger = footerLink('Message on Messenger', 'contact.html', 'btn general-button footer-messenger');
+    const description = el('p', '', isProducts ? 'Send us an inquiry. We\u2019ll help you find the right unit or fix.' : isServices ? 'Send us the model and the problem, and we\u2019ll give you an idea of the cost.' : isWarranty ? 'Please inform us as soon as possible.' : isTestimonials ? 'Browse our gadgets or check repair prices.' : 'Message us or contact our team. We will help you find the right unit or fix.');
+    const messenger = footerLink('Contact JVTEL', 'contact.html', 'btn general-button footer-messenger');
     messenger.dataset.messengerCta = '';
-    messenger.append(messengerIcon);
     actions.append(messenger, footerLink('Send an Inquiry', 'contact.html', 'btn btn-primary general-button footer-inquiry'));
     ctaInner.append(description);
   }
@@ -206,7 +205,13 @@ async function fillFooter(footer) {
     }
     if (messenger) {
       const cta = footer.querySelector('[data-messenger-cta]');
-      if (cta) { cta.href = messenger; cta.target = '_blank'; cta.rel = 'noopener noreferrer'; }
+      if (cta) {
+        cta.href = messenger;
+        cta.target = '_blank';
+        cta.rel = 'noopener noreferrer';
+        cta.textContent = 'Message on Messenger';
+        cta.append(footer.querySelector('[data-social="messenger"] img').cloneNode());
+      }
     }
   } catch (error) {
     /* Keep the fallback contact details and Contact link. */

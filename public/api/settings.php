@@ -1,15 +1,24 @@
 <?php
 require_once __DIR__ . '/../../src/bootstrap.php';
 Response::allowMethods(['GET', 'PUT']);
+const MESSENGER_HOSTS = ['m.me', 'www.messenger.com', 'messenger.com'];
+const FACEBOOK_HOSTS = ['facebook.com', 'www.facebook.com', 'fb.com', 'www.fb.com'];
+
 $method=$_SERVER['REQUEST_METHOD'];
 $user=Auth::requireRole(['owner']);
 $db=Database::connect();
 $businessId=(int)$user['business_id'];
 if($method==='GET') {
-    $q=$db->prepare('SELECT id,name,tagline,phone,email,address,hours,vat_registered FROM businesses WHERE id=?');
+    $q=$db->prepare('SELECT id,name,tagline,phone,email,address,hours,messenger_url,facebook_url,vat_registered FROM businesses WHERE id=?');
     $q->execute([$businessId]);
     $business=$q->fetch();
     if(!$business)Response::error('Business was not found', 404);
+
+    // Older seed data may contain bare platform URLs.
+    $business['messenger_url'] = validSocialLink($business['messenger_url'], MESSENGER_HOSTS)
+        ? $business['messenger_url'] : null;
+    $business['facebook_url'] = validSocialLink($business['facebook_url'], FACEBOOK_HOSTS)
+        ? $business['facebook_url'] : null;
     $s=$db->prepare("SELECT value FROM settings WHERE business_id=? AND key='checkout'");
     $s->execute([$businessId]);
     $defaults=$s->fetchColumn();
@@ -28,8 +37,19 @@ try {
         $address=trim($in['address']??'');
         $hours=trim($in['hours']??'');
         if($name===''||strlen($name)>160||strlen($tagline)>250||strlen($phone)>40||strlen($email)>254||($email!==''&&!filter_var($email, FILTER_VALIDATE_EMAIL))||strlen($address)>500||strlen($hours)>1000)Response::error('Check the business profile fields and try again');
-        $q=$db->prepare('UPDATE businesses SET name=?,tagline=?,phone=?,email=?,address=?,hours=? WHERE id=?');
-        $q->execute([$name, $tagline?:null, $phone?:null, $email?:null, $address?:null, $hours?:null, $businessId]);
+        $messenger = readSocialLink($in, 'messenger_url', MESSENGER_HOSTS, 'Messenger');
+        $facebook = readSocialLink($in, 'facebook_url', FACEBOOK_HOSTS, 'Facebook');
+
+        // A blank field clears the link. Older clients may omit both fields.
+        $q = $db->prepare('UPDATE businesses SET name=?, tagline=?, phone=?, email=?, address=?, hours=?,
+            messenger_url=CASE WHEN ?::boolean THEN ? ELSE messenger_url END,
+            facebook_url=CASE WHEN ?::boolean THEN ? ELSE facebook_url END
+            WHERE id=?');
+        $q->execute([
+            $name, $tagline ?: null, $phone ?: null, $email ?: null, $address ?: null, $hours ?: null,
+            Database::bool(array_key_exists('messenger_url', $in)), $messenger,
+            Database::bool(array_key_exists('facebook_url', $in)), $facebook, $businessId,
+        ]);
         Audit::record($db, $businessId, $user['id'], 'business_profile_updated', 'businesses', $businessId, null, ['name'=>$name]);
         $db->commit();
         Response::ok(['saved'=>true]);
@@ -53,4 +73,36 @@ try {
 catch(Throwable $e) {
     if($db->inTransaction())$db->rollBack();
     throw $e;
+}
+
+
+function readSocialLink($input, $key, $hosts, $label)
+{
+    $value = $input[$key] ?? '';
+
+    if (is_string($value)) {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+        if (validSocialLink($value, $hosts)) {
+            return $value;
+        }
+    }
+
+    Response::error('Enter a valid HTTPS ' . $label . ' page link');
+}
+
+function validSocialLink($value, $hosts)
+{
+    if (!is_string($value) || strlen($value) > 500 || !filter_var($value, FILTER_VALIDATE_URL)) {
+        return false;
+    }
+
+    $parts = parse_url($value);
+    return strtolower($parts['scheme'] ?? '') === 'https'
+        && in_array(strtolower($parts['host'] ?? ''), $hosts, true)
+        && trim($parts['path'] ?? '', '/') !== ''
+        && !isset($parts['user'])
+        && !isset($parts['port']);
 }

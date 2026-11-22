@@ -22,9 +22,7 @@ function createReview(review) {
 function showPlaceholders(message) {
   list.replaceChildren(...Array.from({ length: 6 }, () => {
     const card = el('article', 'card review-card review-card-placeholder');
-    const stars = el('div', 'review-card-stars', '\u2605'.repeat(5));
-    stars.setAttribute('aria-label', 'Example five-star rating');
-    card.append(stars, el('strong', 'review-card-sample', 'Sample card'), el('p', 'review-card-message', 'Customer feedback will appear here when available.'), el('span', 'review-card-date', 'Awaiting an approved review'));
+    card.append(el('strong', 'review-card-sample', 'Sample card'), el('p', 'review-card-message', 'Customer feedback will appear here when available.'), el('span', 'review-card-date', 'Awaiting an approved review'));
     return card;
   }));
   setStatus(listStatus, message);

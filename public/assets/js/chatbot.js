@@ -68,7 +68,7 @@ export function mountPublicChatbot() {
         appendHandoff(panel, result.handoff_url);
       }
     } catch (error) {
-      loading.textContent = 'I’m unavailable right now. Please use our Contact page or Messenger.';
+      loading.textContent = 'I’m unavailable right now. Please use our Contact page.';
       appendHandoff(panel, 'contact.html');
     } finally {
       input.disabled = false;
