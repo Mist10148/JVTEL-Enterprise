@@ -1,50 +1,68 @@
 import { apiPut } from "../api.js";
 
 export async function mountPage(root, { apiGet }) {
-  const profile = root.querySelector("#business-form"),
-    defaults = root.querySelector("#defaults-form");
-  function say(id, text, error = false) {
-    const e = root.querySelector("#" + id);
-    e.textContent = text;
-    e.dataset.kind = error ? "error" : "success";
+  const profileForm = root.querySelector("#business-form");
+  const checkoutForm = root.querySelector("#defaults-form");
+
+  function showFormMessage(id, text, isError = false) {
+    const message = root.querySelector("#" + id);
+    message.textContent = text;
+    message.dataset.kind = isError ? "error" : "success";
   }
-  function assign(form, data) {
+
+  function fillForm(form, data) {
     for (const [key, value] of Object.entries(data || {})) {
       const field = form.elements.namedItem(key);
       if (field) field.value = value ?? "";
     }
   }
-  try {
-    const d = await apiGet("settings.php");
-    assign(profile, d.business);
-    assign(defaults, {
-      tax_rate: d.checkout?.tax_rate ?? 0,
-      tax_enabled: String(Boolean(d.checkout?.tax_enabled)),
-      vat_registered: String(Boolean(d.business.vat_registered)),
-    });
-  } catch (e) {
-    say("profile-message", e.message, true);
+
+  function setFormDisabled(form, disabled) {
+    for (const field of form.elements) {
+      field.disabled = disabled;
+    }
   }
-  profile.addEventListener("submit", async (e) => {
-    e.preventDefault();
+
+  // Keep both forms locked until the saved settings load. Saving an empty
+  // form would erase the tagline, phone, email, address, hours and links.
+  setFormDisabled(profileForm, true);
+  setFormDisabled(checkoutForm, true);
+
+  try {
+    const settings = await apiGet("settings.php");
+    fillForm(profileForm, settings.business);
+    fillForm(checkoutForm, {
+      tax_rate: settings.checkout?.tax_rate ?? 0,
+      tax_enabled: String(Boolean(settings.checkout?.tax_enabled)),
+      vat_registered: String(Boolean(settings.business.vat_registered)),
+    });
+    setFormDisabled(profileForm, false);
+    setFormDisabled(checkoutForm, false);
+  } catch (error) {
+    showFormMessage("profile-message", "Could not load the settings, so saving is turned off. " + error.message, true);
+  }
+
+  // Disabled fields are left out of FormData, so read the values before locking the form.
+  async function saveForm(form, messageId, action, successText) {
+    const values = Object.fromEntries(new FormData(form));
+    setFormDisabled(form, true);
     try {
-      await apiPut("settings.php", {
-        action: "profile",
-        ...Object.fromEntries(new FormData(profile)),
-      });
-      say("profile-message", "Business profile saved.");
-    } catch (err) {
-      say("profile-message", err.message, true);
+      await apiPut("settings.php", { action, ...values });
+      showFormMessage(messageId, successText);
+    } catch (error) {
+      showFormMessage(messageId, error.message, true);
+    } finally {
+      setFormDisabled(form, false);
     }
+  }
+
+  profileForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveForm(profileForm, "profile-message", "profile", "Business profile saved.");
   });
-  defaults.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      const data = Object.fromEntries(new FormData(defaults));
-      await apiPut("settings.php", { action: "checkout", ...data });
-      say("defaults-message", "Checkout defaults saved.");
-    } catch (err) {
-      say("defaults-message", err.message, true);
-    }
+
+  checkoutForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveForm(checkoutForm, "defaults-message", "checkout", "Checkout defaults saved.");
   });
 }
