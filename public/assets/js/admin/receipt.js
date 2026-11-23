@@ -68,6 +68,13 @@ export async function mountPage(root, { apiGet, user, url }) {
       render(data);
       if (params.get('new') === '1') {
         showMessage(message, 'Sale recorded. Print the receipt or start a new sale.');
+        // Drop ?new=1 so reloading an old receipt does not say "Sale recorded" again.
+        // Only while this receipt is still the open page, so another page's URL is never replaced.
+        if (window.location.href === url.href) {
+          const cleanUrl = new URL(url);
+          cleanUrl.searchParams.delete('new');
+          history.replaceState(history.state, '', cleanUrl);
+        }
       } else {
         showStatus(message, '');
       }
