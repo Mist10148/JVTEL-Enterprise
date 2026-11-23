@@ -7,6 +7,8 @@ class SaleValidationException extends RuntimeException
 {
 }
 
+const MAX_LINE_QTY = 9999;
+
 Response::allowMethods(['GET', 'POST']);
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -291,6 +293,12 @@ function lockSaleLines($db, $businessId, $items)
             throw new SaleValidationException('Each sale line needs a product and a whole-number quantity of at least 1');
         }
 
+        // Untracked products have no stock limit, so cap the quantity to catch typos
+        // and keep it within the database's number range.
+        if ($qty > MAX_LINE_QTY) {
+            throw new SaleValidationException('A sale line can have at most ' . MAX_LINE_QTY . ' units');
+        }
+
         // The same product on two lines must still fit within its stock (tracked products only).
         $quantities[$productId] = ($quantities[$productId] ?? 0) + $qty;
         $serials = readSaleSerials($item['serial_or_imeis'] ?? [], $qty, $usedSerials);
@@ -420,21 +428,11 @@ function saveSaleLines($db, $businessId, $userId, $sale, $lines, $discount, $sub
          VALUES (?, ?, ?, 'sale', ?, ?, ?)"
     );
 
-    $allocated = 0;
-    $lastIndex = array_key_last($lines);
+    $lineDiscounts = splitDiscount($lines, $discount, $subtotal);
 
     foreach ($lines as $index => $line) {
         $product = $line['product'];
-
-        // Spread the discount by line value; the last line takes the remainder so the
-        // line discounts always add up exactly. A zero subtotal cannot divide by zero.
-        if ($index === $lastIndex || $subtotal === 0) {
-            $lineDiscount = $index === $lastIndex ? $discount - $allocated : 0;
-        } else {
-            $lineDiscount = intdiv($discount * $line['line'], $subtotal);
-        }
-
-        $allocated += $lineDiscount;
+        $lineDiscount = $lineDiscounts[$index];
 
         // Save both prices at checkout so later price changes do not alter historical sale values.
         $lineStmt->execute([
@@ -450,6 +448,32 @@ function saveSaleLines($db, $businessId, $userId, $sale, $lines, $discount, $sub
             ]);
         }
     }
+}
+
+// Spreads the sale discount across the lines by line value. Rounding leaves a few
+// centavos over; they go to the most expensive line, because giving them to any line
+// (for example a free item) could push that line's total below zero.
+function splitDiscount($lines, $discount, $subtotal)
+{
+    $lineDiscounts = [];
+    $allocated = 0;
+    $biggestIndex = null;
+
+    foreach ($lines as $index => $line) {
+        $lineDiscounts[$index] = $subtotal === 0 ? 0 : intdiv($discount * $line['line'], $subtotal);
+        $allocated += $lineDiscounts[$index];
+
+        if ($biggestIndex === null || $line['line'] > $lines[$biggestIndex]['line']) {
+            $biggestIndex = $index;
+        }
+    }
+
+    // The discount can never exceed the subtotal, so the biggest line can always absorb the remainder.
+    if ($biggestIndex !== null) {
+        $lineDiscounts[$biggestIndex] += $discount - $allocated;
+    }
+
+    return $lineDiscounts;
 }
 
 function savePayments($db, $businessId, $saleId, $payments)
@@ -470,8 +494,10 @@ function saveSaleWarranties($db, $businessId, $sale, $lines)
 {
     $stmt = $db->prepare(
         "INSERT INTO warranties (business_id, source_type, source_id, receipt_no, serial_or_imei, coverage, starts_on, ends_on)
-         VALUES (?, 'sale', ?, ?, ?, ?, ?::date, ?::date + ?::integer)"
+         VALUES (?, 'sale', ?, ?, ?, ?, ?::date, ?::date + ?::integer - 1)"
     );
+    // ends_on is the last covered day, and lookups treat it as included. So a 7-day
+    // warranty bought on the 1st ends on the 7th, not the 8th.
     $saleTime = new DateTimeImmutable($sale['created_at']);
     $saleDate = $saleTime->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
 
@@ -515,4 +541,3 @@ function warrantyCoverage($product, $days)
     return $name . ' — ' . $days . '-day warranty';
 }
 
-// Auto-posts the sale to the ledger. Amounts are in centavos.
