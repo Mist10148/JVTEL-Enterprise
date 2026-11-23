@@ -87,12 +87,16 @@ class SimpleRag
 
     // Facts for signed-in staff: everything public, plus stock counts and today's sales.
     // Each extra fact matches what that role can already see on its own screens.
-    public static function staffFacts($db, $businessId, $role)
+    // $permissions comes from Auth::permissionsFor(). When the owner turns a module off
+    // or removes a role's access, the assistant stops sharing that data too.
+    public static function staffFacts($db, $businessId, $role, $permissions = null)
     {
         $facts = self::publicFacts($db, $businessId);
+        $canViewStock = $permissions === null || !empty($permissions['inventory']['view']);
+        $canViewSales = $permissions === null || !empty($permissions['dashboard']['view']);
 
         // Owners, managers and cashiers see stock counts in Inventory and POS.
-        if (in_array($role, ['owner', 'manager', 'cashier'], true)) {
+        if (in_array($role, ['owner', 'manager', 'cashier'], true) && $canViewStock) {
             $stmt = $db->prepare('SELECT sku, name, brand, variant, selling_price, warranty_days, stock_qty, reorder_point
                                   FROM products WHERE business_id = ? AND track_stock ORDER BY name');
             $stmt->execute([$businessId]);
@@ -105,7 +109,7 @@ class SimpleRag
         }
 
         // Only owners and managers see sales totals.
-        if (in_array($role, ['owner', 'manager'], true)) {
+        if (in_array($role, ['owner', 'manager'], true) && $canViewSales) {
             $summary = SalesSummary::today($db, $businessId);
             $today = $summary['sales'];
             $facts[] = self::fact("Today's sales", "Today's sales: " . $today['transaction_count'] . ' completed sales totalling PHP '

@@ -19,8 +19,9 @@ SimpleRag::rateLimit('staff');
 $db = Database::connect();
 
 try {
-    // The role comes from the server session, never from the browser.
-    $facts = SimpleRag::staffFacts($db, (int) $user['business_id'], $user['role']);
+    // The role and permissions come from the server session, never from the browser.
+    $permissions = Auth::permissionsFor($user);
+    $facts = SimpleRag::staffFacts($db, (int) $user['business_id'], $user['role'], $permissions);
     Response::ok(SimpleRag::ask($message, $facts, 'staff'));
 } catch (Throwable $error) {
     Response::ok(['answer' => 'The assistant is unavailable right now. Please use the related screen.', 'sources' => [], 'handoff' => true]);
