@@ -2,11 +2,12 @@ import { apiPost } from '../api.js';
 import { formatPeso, paymentLabel } from './format.js';
 import { showMessage, showStatus, createCell, createButton, createEmptyRow, debounce } from './ui-helpers.js';
 import { mountCustomerPickers } from './customer-picker.js';
+import { icon } from './icons.js';
 
 export async function mountPage(root, { apiGet }) {
   mountCustomerPickers(root, apiGet);
 
-  // JVTEL accepts cash and GCash. Replaced by the methods enabled in Settings once the catalog loads.
+  // JVTEL accepts cash and GCash until Settings provides the enabled methods
   let PAYMENT_METHODS = ['cash', 'gcash'];
   const MAX_PAYMENTS = 10;
 
@@ -21,7 +22,7 @@ export async function mountPage(root, { apiGet }) {
   const completeButton = root.querySelector('#complete-sale');
   const addPaymentButton = root.querySelector('#add-payment');
 
-  // Key cart entries by product ID so adding the same product increases its quantity.
+  // Key cart entries by product ID so adding the same product increases its quantity
   const cart = new Map();
   const paymentLines = [{ method: 'cash', amount: '', reference: '' }];
   let isSubmitting = false;
@@ -29,7 +30,7 @@ export async function mountPage(root, { apiGet }) {
   let catalogRequest = 0;
   let taxSettings = { tax_enabled: false, tax_rate: 0 };
 
-  // Only gadgets have their stock counted; other products have no quantity limit.
+  // Only gadgets have their stock counted; other products have no quantity limit
   function isTracked(product) {
     return product.track_stock === undefined || product.track_stock === true || product.track_stock === 't';
   }
@@ -38,7 +39,7 @@ export async function mountPage(root, { apiGet }) {
     return isTracked(product) ? Number(product.stock_qty) : Infinity;
   }
 
-  // Money is counted in centavos so adding prices never produces 0.30000000000000004.
+  // Money is counted in centavos so adding prices never produces 0.30000000000000004
   function toCentavos(amount) {
     return Math.round(Number(amount) * 100);
   }
@@ -64,7 +65,7 @@ export async function mountPage(root, { apiGet }) {
     const existing = cart.get(Number(product.id));
     const currentQty = existing ? existing.qty : 0;
 
-    // This check gives immediate feedback; the API must recheck stock at checkout.
+    // This check gives immediate feedback; the API must recheck stock at checkout
     if (currentQty >= stockLimit(product)) {
       showMessage(saleMessage, 'Only ' + product.stock_qty + ' units available for ' + product.name + '.', true);
       return;
@@ -79,25 +80,37 @@ export async function mountPage(root, { apiGet }) {
     catalogRows.replaceChildren();
 
     if (products.length === 0) {
-      catalogRows.append(createEmptyRow(5, 'No products in stock match your search.'));
+      catalogRows.append(createEmptyRow(4, 'No products in stock match your search.'));
       return;
     }
 
     products.forEach(function (product) {
       const row = document.createElement('tr');
       const actionCell = document.createElement('td');
-      const addButton = createButton('Add');
+      actionCell.className = 'num';
+      const addButton = createButton('Add', 'btn btn-outline btn-sm');
+      addButton.prepend(icon('plus'));
 
-      // Include the product name so repeated Add buttons are distinguishable to screen readers.
+      // Include the product name so repeated Add buttons are distinguishable to screen readers
       addButton.setAttribute('aria-label', 'Add ' + product.name + ' to sale');
       addButton.addEventListener('click', () => addToCart(product));
       actionCell.append(addButton);
 
+      // Name on top; SKU (and "Not tracked" for items without a stock count) underneath
+      const productCell = document.createElement('td');
+      const name = document.createElement('span');
+      name.className = 'cell-main';
+      name.textContent = product.name;
+      const sub = document.createElement('span');
+      sub.className = 'cell-sub';
+      sub.textContent = [product.sku, isTracked(product) ? '' : 'Not tracked'].filter(Boolean).join(' · ');
+      productCell.append(name);
+      if (sub.textContent) productCell.append(sub);
+
       row.append(
-        createCell(product.sku),
-        createCell(product.name),
-        createCell(isTracked(product) ? product.stock_qty : 'Not tracked', 'numeric'),
-        createCell(formatPeso(product.selling_price), 'numeric'),
+        productCell,
+        isTracked(product) ? createCell(product.stock_qty, 'num') : createCell('—', 'num muted'),
+        createCell(formatPeso(product.selling_price), 'num'),
         actionCell
       );
       catalogRows.append(row);
@@ -120,7 +133,7 @@ export async function mountPage(root, { apiGet }) {
       if (request !== catalogRequest) return;
       catalogReady = true;
 
-      // Use the business's checkout settings when displaying estimated tax.
+      // Use the business's checkout settings when displaying estimated tax
       taxSettings = data.checkout || taxSettings;
       if (Array.isArray(data.payment_methods)) {
         PAYMENT_METHODS = data.payment_methods;
@@ -136,15 +149,13 @@ export async function mountPage(root, { apiGet }) {
       if (request !== catalogRequest) return;
       catalogReady = false;
       renderBalance();
-      // Clear old catalog results so a failed request does not leave stale availability visible.
+      // Clear old catalog results so a failed request does not leave stale availability visible
       catalogRows.replaceChildren();
       showMessage(productMessage, 'Could not load products. ' + error.message, true);
     }
   }
 
-  // Cart lines keep the product as it was when it was added. After a reload, swap in the
-  // latest price and stock, otherwise a price change makes every checkout attempt fail.
-  // Products missing from a search result are left alone; they may just not match the search.
+  // After a reload, swap in the latest price and stock for products already in the cart
   function refreshCartProducts(products) {
     products.forEach(function (product) {
       const line = cart.get(Number(product.id));
@@ -154,18 +165,21 @@ export async function mountPage(root, { apiGet }) {
     });
   }
 
-  function createQuantityCell(productId, product, qty) {
-    const cell = document.createElement('td');
+  // Quantity stepper where typed and stepped values go through the same check
+  function createQuantityControl(productId, product, qty) {
+    const wrap = document.createElement('div');
+    wrap.className = 'qty';
+
     const input = document.createElement('input');
     input.type = 'number';
     input.min = '1';
     if (isTracked(product)) input.max = product.stock_qty;
     input.step = '1';
     input.value = qty;
+    input.inputMode = 'numeric';
     input.setAttribute('aria-label', 'Quantity for ' + product.name);
 
-    input.addEventListener('change', function () {
-      const newQty = Number(input.value);
+    function applyQuantity(newQty) {
       const isValid = Number.isInteger(newQty) && newQty >= 1 && newQty <= stockLimit(product);
 
       if (!isValid) {
@@ -177,34 +191,59 @@ export async function mountPage(root, { apiGet }) {
       showStatus(saleMessage, '');
       cart.get(productId).qty = newQty;
       renderSale();
+      // The cart is rebuilt, so put focus back on the same control for keyboard users
+      root.querySelector('[data-qty-focus="' + productId + '-' + focusTarget + '"]')?.focus();
+    }
+
+    let focusTarget = 'input';
+    input.dataset.qtyFocus = productId + '-input';
+    input.addEventListener('change', function () {
+      focusTarget = 'input';
+      applyQuantity(Number(input.value));
     });
 
-    cell.append(input);
-    return cell;
+    function stepButton(label, delta, text) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.setAttribute('aria-label', label + ' ' + product.name);
+      button.dataset.qtyFocus = productId + '-' + (delta > 0 ? 'up' : 'down');
+      button.addEventListener('click', function () {
+        focusTarget = delta > 0 ? 'up' : 'down';
+        applyQuantity(qty + delta);
+      });
+      return button;
+    }
+
+    wrap.append(stepButton('Decrease', -1, '−'), input, stepButton('Increase', 1, '+'));
+    return wrap;
   }
 
-  function createCartItemCell(line) {
+  // IMEI / serial entry for products that carry a JVTEL warranty
+  function createIdentifierField(line, productId) {
     const { product } = line;
-    const cell = createCell(product.name);
     const serialized = product.is_serialized === true || product.is_serialized === 't';
-    if (Number(product.warranty_days) <= 0 || !product.warranty_days || (!isTracked(product) && !serialized)) return cell;
+    if (Number(product.warranty_days) <= 0 || !product.warranty_days || (!isTracked(product) && !serialized)) return null;
 
     const details = document.createElement('details');
-    details.className = 'cart-identifiers';
+    details.className = 'cart-identifiers imei';
     details.open = Boolean(line.showIdentifiers);
     details.addEventListener('toggle', () => { line.showIdentifiers = details.open; });
     const summary = document.createElement('summary');
     summary.textContent = 'IMEI or serial (optional)';
     const label = document.createElement('label');
-    label.textContent = 'One device identifier per line';
+    label.className = 'sr-only';
+    label.htmlFor = 'imei-' + productId;
+    label.textContent = 'IMEI or serial for ' + product.name + ', one per line';
     const input = document.createElement('textarea');
+    input.id = 'imei-' + productId;
+    input.className = 'textarea';
     input.rows = 2;
+    input.placeholder = 'One device identifier per line';
     input.value = line.identifiers || '';
     input.addEventListener('input', () => { line.identifiers = input.value; });
-    label.append(input);
-    details.append(summary, label);
-    cell.append(details);
-    return cell;
+    details.append(summary, label, input);
+    return details;
   }
 
   function checkoutItems() {
@@ -230,29 +269,56 @@ export async function mountPage(root, { apiGet }) {
   function renderCart() {
     cartRows.replaceChildren();
 
+    let itemCount = 0;
+    cart.forEach(({ qty }) => { itemCount += qty; });
+    root.querySelector('#cart-count').textContent = itemCount + (itemCount === 1 ? ' item' : ' items');
+    root.querySelector('#clear-cart').hidden = cart.size === 0;
+
     if (cart.size === 0) {
-      cartRows.append(createEmptyRow(4, 'No items yet. Add a product from the list.'));
+      const empty = document.createElement('div');
+      empty.className = 'empty cart-empty';
+      empty.setAttribute('role', 'listitem');
+      const title = document.createElement('strong');
+      title.textContent = 'No items yet';
+      empty.append(icon('cart'), title, 'Search or scan a product to add it.');
+      cartRows.append(empty);
       return;
     }
 
     cart.forEach(function (line, productId) {
       const { product, qty } = line;
-      const row = document.createElement('tr');
-      const removeCell = document.createElement('td');
-      const removeButton = createButton('Remove');
+      const row = document.createElement('div');
+      row.className = 'cart-line';
+      row.setAttribute('role', 'listitem');
+
+      const info = document.createElement('div');
+      const name = document.createElement('span');
+      name.className = 'cell-main';
+      name.textContent = product.name;
+      const each = document.createElement('span');
+      each.className = 'cell-sub';
+      each.textContent = formatPeso(product.selling_price) + ' each';
+      info.append(name, each);
+
+      const priceWrap = document.createElement('div');
+      priceWrap.className = 'line-total';
+      const lineTotal = document.createElement('span');
+      lineTotal.className = 'line-price';
+      lineTotal.textContent = formatCentavos(toCentavos(product.selling_price) * qty);
+      const removeButton = createButton('', 'btn btn-sm btn-icon btn-danger-ghost');
+      removeButton.append(icon('trash'));
       removeButton.setAttribute('aria-label', 'Remove ' + product.name);
+      removeButton.title = 'Remove';
       removeButton.addEventListener('click', function () {
         cart.delete(productId);
         renderSale();
+        searchInput.focus();
       });
-      removeCell.append(removeButton);
+      priceWrap.append(lineTotal, removeButton);
 
-      row.append(
-        createCartItemCell(line),
-        createQuantityCell(productId, product, qty),
-        createCell(formatPeso(product.selling_price), 'numeric'),
-        removeCell
-      );
+      row.append(info, createQuantityControl(productId, product, qty), priceWrap);
+      const identifiers = createIdentifierField(line, productId);
+      if (identifiers) row.append(identifiers);
       cartRows.append(row);
     });
   }
@@ -262,6 +328,7 @@ export async function mountPage(root, { apiGet }) {
     row.className = 'payment-row';
 
     const methodSelect = document.createElement('select');
+    methodSelect.className = 'select';
     methodSelect.setAttribute('aria-label', 'Payment method ' + (index + 1));
     PAYMENT_METHODS.forEach((method) => methodSelect.append(new Option(paymentLabel(method), method)));
     methodSelect.value = line.method;
@@ -271,6 +338,8 @@ export async function mountPage(root, { apiGet }) {
     });
 
     const amountInput = document.createElement('input');
+    amountInput.className = 'input';
+    amountInput.inputMode = 'decimal';
     amountInput.type = 'number';
     amountInput.min = '0';
     amountInput.step = '0.01';
@@ -279,12 +348,12 @@ export async function mountPage(root, { apiGet }) {
     amountInput.addEventListener('input', function () {
       line.amount = amountInput.value;
 
-      // Update only the balance while typing so the payment input keeps focus.
+      // Update only the balance while typing so the payment input keeps focus
       renderBalance();
     });
 
     const referenceInput = document.createElement('input');
-    referenceInput.className = 'payment-reference';
+    referenceInput.className = 'input payment-reference';
     referenceInput.maxLength = 120;
     referenceInput.placeholder = 'Reference number (optional)';
     referenceInput.value = line.reference;
@@ -293,19 +362,34 @@ export async function mountPage(root, { apiGet }) {
       line.reference = referenceInput.value.trim();
     });
 
-    row.append(methodSelect, amountInput, referenceInput);
+    // ₱ prefix on the amount, as in the design
+    const amountWrap = document.createElement('div');
+    amountWrap.className = 'input-wrap';
+    const peso = document.createElement('span');
+    peso.className = 'affix';
+    peso.setAttribute('aria-hidden', 'true');
+    peso.textContent = '₱';
+    amountWrap.append(peso, amountInput);
 
-    // Keep at least one payment row available.
+    row.append(methodSelect, amountWrap);
+
+    // Keep at least one payment row available
     if (paymentLines.length > 1) {
-      const removeButton = createButton('Remove payment');
+      const removeButton = createButton('', 'btn btn-icon btn-danger-ghost');
+      removeButton.append(icon('trash'));
+      removeButton.title = 'Remove payment';
       removeButton.setAttribute('aria-label', 'Remove payment ' + (index + 1));
       removeButton.addEventListener('click', function () {
         paymentLines.splice(index, 1);
         renderSale();
+        addPaymentButton.focus();
       });
       row.append(removeButton);
+    } else {
+      row.append(document.createElement('span'));
     }
 
+    row.append(referenceInput);
     return row;
   }
 
@@ -344,7 +428,7 @@ export async function mountPage(root, { apiGet }) {
       showMessage(balanceMessage, 'Payments match the total.');
     }
 
-    // Enable checkout only when the cart, discount, and payment balance pass these checks.
+    // Enable checkout only when the cart, discount, and payment balance pass these checks
     completeButton.disabled = isSubmitting || !catalogReady || cart.size === 0 || !discountIsValid
       || totals.total <= 0 || remaining !== 0 || !paymentsAreValid;
   }
@@ -352,7 +436,7 @@ export async function mountPage(root, { apiGet }) {
   function renderSale() {
     const totals = calculateTotals();
 
-    // With one payment the amount simply follows the total.
+    // With one payment the amount simply follows the total
     if (paymentLines.length === 1) {
       paymentLines[0].amount = totals.total > 0 ? (totals.total / 100).toFixed(2) : '';
     }
@@ -360,6 +444,8 @@ export async function mountPage(root, { apiGet }) {
     root.querySelector('#subtotal').textContent = formatCentavos(totals.subtotal);
     root.querySelector('#tax-total').textContent = formatCentavos(totals.tax);
     root.querySelector('#total').textContent = formatCentavos(totals.total);
+    root.querySelector('#discount-total').textContent = '−' + formatCentavos(totals.discount > 0 ? totals.discount : 0);
+    root.querySelector('#complete-total').textContent = formatCentavos(totals.total);
 
     renderCart();
     renderPayments();
@@ -372,7 +458,7 @@ export async function mountPage(root, { apiGet }) {
 
     const totals = calculateTotals();
 
-    // Keep checkout disabled even if the form is rendered again during the request.
+    // Keep checkout disabled even if the form is rendered again during the request
     let items;
     try {
       items = checkoutItems();
@@ -386,7 +472,7 @@ export async function mountPage(root, { apiGet }) {
     showStatus(saleMessage, 'Recording sale…');
 
     try {
-      // Send product IDs and quantities; the API calculates final prices and totals.
+      // Send product IDs and quantities; the API calculates final prices and totals
       const result = await apiPost('sales.php', {
         customer_id: root.querySelector('#customer-id').value || null,
         discount: (totals.discount / 100).toFixed(2),
@@ -402,7 +488,7 @@ export async function mountPage(root, { apiGet }) {
     } catch (error) {
       showMessage(saleMessage, error.message, true);
 
-      // Stock may have changed since the list loaded, so refresh it.
+      // Stock may have changed since the list loaded, so refresh it
       await loadProducts();
       isSubmitting = false;
       renderBalance();
@@ -410,14 +496,21 @@ export async function mountPage(root, { apiGet }) {
   }
 
   addPaymentButton.addEventListener('click', function () {
-    // Start the additional payment with the unpaid balance, never a negative amount.
+    // Start the additional payment with the unpaid balance, never a negative amount
     const remaining = Math.max(0, remainingCentavos());
     const nextMethod = PAYMENT_METHODS.find((method) => method !== 'cash') || PAYMENT_METHODS[0];
     paymentLines.push({ method: nextMethod, amount: (remaining / 100).toFixed(2), reference: '' });
     renderSale();
   });
 
-  // Wait for a typing pause to avoid requesting the catalog on every keystroke.
+  root.querySelector('#clear-cart').addEventListener('click', function () {
+    cart.clear();
+    showStatus(saleMessage, '');
+    renderSale();
+    searchInput.focus();
+  });
+
+  // Wait for a typing pause to avoid requesting the catalog on every keystroke
   searchInput.addEventListener('input', debounce(loadProducts));
   discountInput.addEventListener('input', renderSale);
   completeButton.addEventListener('click', completeSale);

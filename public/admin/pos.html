@@ -4,91 +4,105 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Point of Sale | JVTEL Enterprise</title>
-  
+
   <script src="../assets/js/theme.js"></script>
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/admin.css">
   <link rel="stylesheet" href="../assets/css/sales-stock.css">
 </head>
 <body class="admin-workspace">
-  <main hidden class="admin-page">
-    <header class="admin-header">
+  <main hidden class="admin-page" aria-labelledby="h-pos">
+    <div class="page-head">
       <div>
-        <p class="admin-muted">JVTEL Enterprise · Sales</p>
-        <h1>Point of Sale</h1>
-        <p>Build a basket, confirm payment, and record the sale.</p>
+        <p class="crumbs">Admin / Point of sale</p>
+        <h1 id="h-pos">Point of sale</h1>
+        <p class="lead">Build a basket, confirm payment, and record the sale.</p>
       </div>
-    </header>
+    </div>
 
-
-    <div class="pos-layout">
-      <section class="card admin-stack">
-        <div class="admin-header">
-          <h2>Available Products</h2>
-          <div class="admin-field">
-            <label for="product-search">Search or scan</label>
-            <input id="product-search" type="search" placeholder="Name, SKU or barcode">
+    <div class="pos">
+      <section class="card" aria-labelledby="h-catalog">
+        <div class="card-head card-head-flush">
+          <div>
+            <h2 id="h-catalog">Products</h2>
+            <p>Search by name or SKU, or scan a barcode.</p>
           </div>
         </div>
-        <p id="product-message" class="admin-message" role="status"></p>
-        <div class="admin-table-wrap">
-          <table class="admin-table">
+        <div class="card-body pos-search">
+          <label class="sr-only" for="product-search">Search or scan</label>
+          <div class="input-wrap">
+            <svg class="i" aria-hidden="true"><use href="#i-scan"/></svg>
+            <input id="product-search" class="input scan" type="search" placeholder="Name, SKU or barcode" autocomplete="off">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
             <thead>
               <tr>
-                <th>SKU</th>
                 <th>Product</th>
-                <th>Available</th>
-                <th>Price</th>
-                <!-- Give the action column a heading for screen reader users. -->
+                <th class="num">Available</th>
+                <th class="num">Price</th>
+                <!-- Give the action column a heading for screen reader users -->
                 <th><span class="sr-only">Add to sale</span></th>
               </tr>
             </thead>
             <tbody id="catalog-rows"></tbody>
           </table>
         </div>
+        <div class="card-foot">
+          <p id="product-message" class="admin-message" role="status"></p>
+        </div>
       </section>
 
-      <section class="card admin-stack">
-        <h2>Current Sale</h2>
-        <div data-customer-picker data-input-id="customer-id"></div>
-
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Price</th>
-                <th><span class="sr-only">Remove</span></th>
-              </tr>
-            </thead>
-            <tbody id="cart-rows"></tbody>
-          </table>
+      <section class="card sticky-col" aria-labelledby="h-sale">
+        <div class="card-head">
+          <div>
+            <h2 id="h-sale">Current sale</h2>
+            <p id="cart-count">0 items</p>
+          </div>
+          <button id="clear-cart" class="btn btn-ghost btn-sm" type="button">Clear</button>
         </div>
+        <div class="card-body stack" style="gap:20px">
+          <div data-customer-picker data-input-id="customer-id"></div>
 
-        <div class="admin-field">
-          <label for="discount">Discount (₱)</label>
-          <input id="discount" type="number" min="0" step="0.01" value="0">
+          <div>
+            <p class="section-label" id="cart-label">Items</p>
+            <!-- Cart lines are built by pos.js -->
+            <div id="cart-rows" role="list" aria-labelledby="cart-label"></div>
+          </div>
+
+          <div class="field">
+            <label for="discount">Discount</label>
+            <div class="input-wrap">
+              <span class="affix" aria-hidden="true">₱</span>
+              <input id="discount" class="input" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+            </div>
+          </div>
+
+          <!-- Displayed totals are estimates; the API must validate and calculate the final sale amounts -->
+          <dl class="totals">
+            <div><dt>Subtotal</dt><dd id="subtotal">₱0.00</dd></div>
+            <div><dt>Discount</dt><dd id="discount-total">−₱0.00</dd></div>
+            <div><dt>Tax</dt><dd id="tax-total">₱0.00</dd></div>
+            <div class="grand"><dt>Total</dt><dd id="total">₱0.00</dd></div>
+          </dl>
+
+          <div>
+            <p class="section-label">Payment</p>
+            <!-- Payment rows are added dynamically to support multiple methods in one sale -->
+            <div id="payment-rows" class="stack" style="gap:10px"></div>
+            <button id="add-payment" class="btn btn-ghost btn-sm add-payment" type="button">
+              <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Split payment
+            </button>
+            <p id="payment-balance" class="admin-message" role="status"></p>
+          </div>
+
+          <!-- Start disabled so checkout is unavailable until the page validates the sale -->
+          <button id="complete-sale" class="btn btn-primary btn-lg btn-block" type="button" disabled>
+            Complete sale · <span id="complete-total">₱0.00</span>
+          </button>
+          <p id="sale-message" class="admin-message" role="status"></p>
         </div>
-
-        <!-- Displayed totals are estimates; the API must validate and calculate the final sale amounts. -->
-        <dl class="pos-totals">
-          <div><dt>Subtotal</dt><dd id="subtotal">₱0.00</dd></div>
-          <div><dt>Tax</dt><dd id="tax-total">₱0.00</dd></div>
-          <div class="pos-grand-total"><dt>Total</dt><dd id="total">₱0.00</dd></div>
-        </dl>
-
-        <h3>Payment</h3>
-        <!-- Payment rows are added dynamically to support multiple methods in one sale. -->
-        <div id="payment-rows" class="admin-stack"></div>
-        <div class="admin-actions">
-          <button id="add-payment" class="btn" type="button">Split payment</button>
-        </div>
-        <p id="payment-balance" class="admin-message" role="status"></p>
-
-        <!-- Start disabled so checkout is unavailable until the page validates the sale. -->
-        <button id="complete-sale" class="btn btn-primary" type="button" disabled>Complete sale</button>
-        <p id="sale-message" class="admin-message" role="status"></p>
       </section>
     </div>
   </main>

@@ -10,27 +10,49 @@
     <link rel="stylesheet" href="../assets/css/sales-stock.css">
   </head>
   <body class="admin-workspace">
-    <main hidden class="admin-page">
-      <header class="admin-header">
+    <main hidden class="admin-page" aria-labelledby="h-users">
+      <div class="page-head">
         <div>
-          <p class="admin-muted">JVTEL Enterprise · Administration</p>
-          <h1>Staff directory</h1>
-          <p>View staff records and their assigned role access.</p>
+          <p class="crumbs">Admin / Staff directory</p>
+          <h1 id="h-users">Staff directory</h1>
+          <p class="lead">View staff records and their assigned role access.</p>
         </div>
-        <button id="refresh-staff" class="btn" type="button">Refresh list</button>
-      </header>
-      <section class="card admin-stack" aria-labelledby="staff-list-title">
-        <div>
-          <h2 id="staff-list-title">Staff</h2>
-          <p class="admin-muted">
-            This page is read-only. Creating accounts or changing staff access is not part of this prototype.
-          </p>
+        <div class="page-actions">
+          <button id="refresh-staff" class="btn" type="button">
+            <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh list
+          </button>
         </div>
-        <p id="staff-message" class="admin-message" role="status" aria-live="polite">
-          Loading staff…
-        </p>
-        <div class="admin-table-wrap">
-          <table class="admin-table">
+      </div>
+
+      <!-- Counted from the staff list returned by users.php -->
+      <div class="stats" id="staff-stats" hidden>
+        <article class="card stat">
+          <span class="stat-icon" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
+          <div><p class="stat-label">Staff accounts</p><p class="stat-value" id="stat-total">—</p><p class="stat-note">Across all roles</p></div>
+        </article>
+        <article class="card stat">
+          <span class="stat-icon green" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+          <div><p class="stat-label">Active</p><p class="stat-value" id="stat-active">—</p><p class="stat-note">Can sign in</p></div>
+        </article>
+        <article class="card stat">
+          <span class="stat-icon red" aria-hidden="true"><svg class="i"><use href="#i-lock"/></svg></span>
+          <div><p class="stat-label">Disabled</p><p class="stat-value" id="stat-inactive">—</p><p class="stat-note">Access turned off</p></div>
+        </article>
+      </div>
+
+      <section class="card" aria-labelledby="staff-list-title">
+        <div class="card-head">
+          <div>
+            <h2 id="staff-list-title">Staff</h2>
+            <p id="staff-message" class="admin-message" role="status" aria-live="polite">Loading staff…</p>
+          </div>
+        </div>
+        <div class="notice notice-info staff-notice">
+          <svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+          <span>This page is read-only. Creating accounts or changing staff access is not part of this prototype.</span>
+        </div>
+        <div class="table-wrap table-top-border staff-table-wrap">
+          <table class="table">
             <thead>
               <tr>
                 <th scope="col">Staff member</th>

@@ -10,55 +10,87 @@
     <link rel="stylesheet" href="../assets/css/sales-stock.css">
   </head>
   <body class="admin-workspace">
-    <main hidden class="admin-page">
-      <header class="admin-header">
+    <main hidden class="admin-page" aria-labelledby="welcome">
+      <div class="hero">
+        <div class="pixels" aria-hidden="true"></div>
         <div>
-          <p class="admin-muted">JVTEL Enterprise · Admin</p>
-          <h1>Dashboard</h1>
-          <p id="welcome">Loading your workspace…</p>
+          <p class="crumbs">Admin / Dashboard</p>
+          <h1 id="welcome">Dashboard</h1>
+          <p id="hero-date">Loading today’s shop activity…</p>
         </div>
-      </header>
+        <div class="page-actions">
+          <a id="hero-inventory" class="btn btn-white" data-workspace-link href="inventory.html" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-box"/></svg>Manage inventory
+          </a>
+          <a id="hero-new-sale" class="btn btn-on-blue" data-workspace-link href="pos.html" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>New sale
+          </a>
+        </div>
+      </div>
+
       <p id="message" class="admin-message" role="status"></p>
-      <section class="accounting-stats">
-        <article class="card admin-stack">
-          <span>Sales today</span><strong id="sales-total">—</strong
-          ><small id="sales-count">Loading</small>
+
+      <div class="stats">
+        <article class="card stat">
+          <span class="stat-icon green" aria-hidden="true"><svg class="i"><use href="#i-peso"/></svg></span>
+          <div>
+            <p class="stat-label">Sales today</p>
+            <p class="stat-value" id="sales-total">—</p>
+            <p class="stat-note" id="sales-count">Loading</p>
+          </div>
         </article>
-        <article class="card admin-stack">
-          <span>Low stock items</span><strong id="low-count">—</strong
-          ><small>At or below reorder point, with stock remaining</small>
+        <article class="card stat">
+          <span class="stat-icon amber" aria-hidden="true"><svg class="i"><use href="#i-alert"/></svg></span>
+          <div>
+            <p class="stat-label">Low stock items</p>
+            <p class="stat-value" id="low-count">—</p>
+            <p class="stat-note">At or below reorder point, with stock remaining</p>
+          </div>
         </article>
-        <article class="card admin-stack">
-          <span>Out of stock</span><strong id="out-count">—</strong>
-          <small>Tracked items with no stock remaining</small>
+        <article class="card stat">
+          <span class="stat-icon red" aria-hidden="true"><svg class="i"><use href="#i-pkgx"/></svg></span>
+          <div>
+            <p class="stat-label">Out of stock</p>
+            <p class="stat-value" id="out-count">—</p>
+            <p class="stat-note">Tracked items with no stock remaining</p>
+          </div>
         </article>
-      </section>
-      <section class="card admin-stack">
-        <div class="admin-header">
-          <h2 id="stock-attention-title">Stock needing attention</h2>
-          <a id="manage-inventory" data-workspace-link href="inventory.html" hidden>Manage inventory</a>
+      </div>
+
+      <section class="card" aria-labelledby="stock-attention-title">
+        <div class="card-head">
+          <div>
+            <h2 id="stock-attention-title">Stock needing attention</h2>
+            <p>Reorder these before they run out.</p>
+          </div>
+          <a id="manage-inventory" class="btn btn-outline btn-sm" data-workspace-link href="inventory.html" hidden>Manage inventory</a>
         </div>
-        <div class="admin-table-wrap" tabindex="0" role="region" aria-labelledby="stock-attention-title">
-          <table class="admin-table">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="stock-attention-title">
+          <table class="table">
             <thead>
               <tr>
                 <th>SKU</th>
                 <th>Item</th>
                 <th>Category</th>
-                <th>On hand</th>
-                <th>Reorder at</th>
+                <th class="num">On hand</th>
+                <th class="num">Reorder at</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody id="low-rows"></tbody>
           </table>
         </div>
-        <p id="low-limit" class="admin-muted" hidden></p>
-        <p id="low-empty" class="admin-muted" hidden>
+        <div id="low-empty" class="empty" hidden>
+          <svg class="i" aria-hidden="true"><use href="#i-check"/></svg>
+          <strong>Stock looks healthy</strong>
           No items are currently at or below their reorder point.
-        </p>
+        </div>
+        <div id="low-foot" class="card-foot" hidden>
+          <span id="low-limit"></span>
+          <a id="low-see-all" data-workspace-link href="inventory.html" hidden>See all in Inventory</a>
+        </div>
       </section>
-
     </main>
     <script type="module" src="../assets/js/admin/shell.js"></script>
-</body>
+  </body>
 </html>

@@ -12,7 +12,7 @@ export async function mountPage(root, { apiGet, user }) {
   const claimsMessage = root.querySelector('#claims-message');
   const claimStatus = root.querySelector('#claim-status');
 
-  // Matches warranty.php: approve/deny are manager decisions; later steps need edit access.
+  // Matches warranty.php: approve/deny are manager decisions; later steps need edit access
   const NEXT_STATUSES = {
     new: ['approved', 'denied'],
     approved: ['repaired', 'closed'],
@@ -26,7 +26,8 @@ export async function mountPage(root, { apiGet, user }) {
 
   function badge(status) {
     const span = document.createElement('span');
-    const kind = { active: 'success', approved: 'success', repaired: 'success', expired: 'danger', denied: 'danger', new: 'warning' }[status];
+    // Design colors: new = amber, approved = blue, repaired/active = green, denied/expired = red, others grey
+    const kind = { active: 'success', approved: 'info', repaired: 'success', expired: 'danger', denied: 'danger', new: 'warning' }[status];
     span.className = 'badge' + (kind ? ' badge-' + kind : '');
     span.textContent = statusLabel(status);
     const cell = document.createElement('td');
@@ -34,10 +35,35 @@ export async function mountPage(root, { apiGet, user }) {
     return cell;
   }
 
-  // Technicians may only update claims linked to a repair assigned to them (warranty.php).
+  // Technicians may only update claims linked to a repair assigned to them (warranty.php)
   function canUpdateClaim(claim) {
     if (user?.role !== 'technician') return canEdit;
     return canEdit && claim.technician_id != null && Number(claim.technician_id) === Number(user.id);
+  }
+
+  // A cell with a bold main line and an optional muted line underneath
+  function stackedCell(main, sub, className = '') {
+    const cell = document.createElement('td');
+    if (className) cell.className = className;
+    const top = document.createElement('span');
+    top.className = 'cell-main';
+    top.textContent = main === null || main === undefined || main === '' ? '—' : String(main);
+    cell.append(top);
+    if (sub) {
+      const bottom = document.createElement('span');
+      bottom.className = 'cell-sub';
+      bottom.textContent = sub;
+      cell.append(bottom);
+    }
+    return cell;
+  }
+
+  function closeClaimForm() {
+    const focusWasInside = claimForm.contains(document.activeElement);
+    const opener = warrantyRows.querySelector('tr.is-selected button');
+    claimForm.hidden = true;
+    warrantyRows.querySelectorAll('tr.is-selected').forEach((row) => row.classList.remove('is-selected'));
+    if (focusWasInside) (opener || searchInput).focus();
   }
 
   let latestSearch = 0;
@@ -66,16 +92,18 @@ export async function mountPage(root, { apiGet, user }) {
     warranties.forEach((w) => {
       const row = document.createElement('tr');
       const action = document.createElement('td');
-      // The API refuses claims on expired warranties, so don't offer the button.
+      action.className = 'num';
+      // The API refuses claims on expired warranties, so don't offer the button
       if (canCreate && w.status !== 'expired') {
-        const file = createButton('File claim');
-        file.addEventListener('click', () => openClaimForm(w));
+        const file = createButton('File claim', 'btn btn-outline btn-sm');
+        file.setAttribute('aria-label', 'File claim for ' + (w.coverage || w.receipt_no || 'this warranty'));
+        file.addEventListener('click', () => openClaimForm(w, row));
         action.append(file);
       }
       row.append(
-        createCell(w.coverage || statusLabel(w.source_type)),
+        stackedCell(w.coverage || statusLabel(w.source_type), w.coverage ? statusLabel(w.source_type) : ''),
         createCell(w.receipt_no),
-        createCell(w.serial_or_imei),
+        createCell(w.serial_or_imei, 'sku'),
         createCell(w.customer_name || 'Walk-in'),
         createCell(formatDate(w.ends_on)),
         badge(w.status),
@@ -86,12 +114,19 @@ export async function mountPage(root, { apiGet, user }) {
     showStatus(warrantyMessage, warranties.length + (warranties.length === 1 ? ' warranty.' : ' warranties.'));
   }
 
-  function openClaimForm(warranty) {
+  function openClaimForm(warranty, row) {
+    warrantyRows.querySelectorAll('tr.is-selected').forEach((r) => r.classList.remove('is-selected'));
+    row?.classList.add('is-selected');
     claimForm.hidden = false;
     claimForm.elements.warranty_id.value = warranty.id;
-    root.querySelector('#claim-title').textContent =
-      'File a claim · ' + (warranty.coverage || '');
-    claimForm.elements.issue.focus();
+    root.querySelector('#claim-title').textContent = 'File a claim';
+    root.querySelector('#claim-subtitle').textContent = [
+      warranty.coverage || statusLabel(warranty.source_type),
+      warranty.serial_or_imei ? 'IMEI ' + warranty.serial_or_imei : warranty.receipt_no,
+      'ends ' + formatDate(warranty.ends_on),
+    ].filter(Boolean).join(' · ');
+    claimForm.scrollIntoView({ block: 'nearest' });
+    claimForm.elements.issue.focus({ preventScroll: true });
   }
 
   async function loadClaims() {
@@ -124,15 +159,17 @@ export async function mountPage(root, { apiGet, user }) {
     const update = document.createElement('td');
     if (options.length) {
       const wrap = document.createElement('div');
-      wrap.className = 'admin-stack claim-update';
+      wrap.className = 'claim-update';
       const select = document.createElement('select');
+      select.className = 'select input-sm';
       select.setAttribute('aria-label', 'New status for ' + claim.claim_no);
       options.forEach((status) => select.append(new Option(statusLabel(status), status)));
       const note = document.createElement('input');
+      note.className = 'input input-sm';
       note.maxLength = 2000;
       note.placeholder = 'Resolution note';
       note.setAttribute('aria-label', 'Resolution note for ' + claim.claim_no);
-      const save = createButton('Update');
+      const save = createButton('Update', 'btn btn-primary btn-sm');
       save.addEventListener('click', async () => {
         save.disabled = true;
         try {
@@ -147,13 +184,14 @@ export async function mountPage(root, { apiGet, user }) {
       wrap.append(select, note, save);
       update.append(wrap);
     } else {
+      update.className = 'claim-resolution';
       update.textContent = claim.resolution || '—';
     }
 
     row.append(
-      createCell(claim.claim_no + ' · ' + formatDateTime(claim.created_at)),
-      createCell([claim.customer_name || 'Walk-in', claim.serial_or_imei || claim.receipt_no].filter(Boolean).join(' · ')),
-      createCell(claim.issue),
+      stackedCell(claim.claim_no, formatDateTime(claim.created_at)),
+      stackedCell(claim.customer_name || 'Walk-in', claim.serial_or_imei ? 'IMEI ' + claim.serial_or_imei : claim.receipt_no),
+      createCell(claim.issue, 'claim-issue'),
       badge(claim.status),
       update,
     );
@@ -166,7 +204,7 @@ export async function mountPage(root, { apiGet, user }) {
   });
   claimForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    // A double click must not file the same claim twice.
+    // A double click must not file the same claim twice
     if (filingClaim) return;
     filingClaim = true;
     const submitButton = claimForm.querySelector('button[type="submit"]');
@@ -177,7 +215,7 @@ export async function mountPage(root, { apiGet, user }) {
         issue: claimForm.elements.issue.value.trim(),
       });
       claimForm.reset();
-      claimForm.hidden = true;
+      closeClaimForm();
       showMessage(warrantyMessage, 'Claim ' + claim.claim_no + ' filed.');
       await loadClaims();
     } catch (error) {
@@ -187,8 +225,10 @@ export async function mountPage(root, { apiGet, user }) {
       submitButton.disabled = false;
     }
   });
-  root.querySelector('#cancel-claim').addEventListener('click', () => {
-    claimForm.hidden = true;
+  root.querySelector('#cancel-claim').addEventListener('click', closeClaimForm);
+  root.querySelector('[data-cancel-claim]').addEventListener('click', closeClaimForm);
+  claimForm.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeClaimForm();
   });
   claimStatus.addEventListener('change', loadClaims);
 

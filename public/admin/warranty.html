@@ -10,27 +10,35 @@
     <link rel="stylesheet" href="../assets/css/sales-stock.css">
   </head>
   <body class="admin-workspace">
-    <main hidden class="admin-page">
-      <header class="admin-header">
+    <main hidden class="admin-page" aria-labelledby="h-war">
+      <div class="page-head">
         <div>
-          <p class="admin-muted">JVTEL Enterprise · Service</p>
-          <h1>Warranty</h1>
-          <p>Find a warranty by IMEI, receipt or job number, then file and track claims.</p>
+          <p class="crumbs">Admin / Warranty</p>
+          <h1 id="h-war">Warranty</h1>
+          <p class="lead">Find a warranty by IMEI, receipt or job number, then file and track claims.</p>
         </div>
-      </header>
+      </div>
 
-      <section class="card admin-stack" aria-labelledby="lookup-title">
-        <h2 id="lookup-title">Find a warranty</h2>
-        <form id="warranty-search-form" class="admin-toolbar">
-          <div class="admin-field">
+      <section class="card war-card" aria-labelledby="lookup-title">
+        <div class="card-head">
+          <div>
+            <h2 id="lookup-title">Find a warranty</h2>
+            <p>Brand-new: 1-week replacement · Pre-owned: 2 months · Accessories: up to 1 week.</p>
+          </div>
+        </div>
+        <form id="warranty-search-form" class="card-body lookup">
+          <div class="field">
             <label for="warranty-search">IMEI / serial, receipt or job no., or customer</label>
-            <input id="warranty-search" type="search" maxlength="100" />
+            <div class="input-wrap">
+              <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="warranty-search" class="input" type="search" maxlength="100" placeholder="e.g. 356789104512230 or OR-2026-001284" />
+            </div>
           </div>
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        <p id="warranty-message" class="admin-message" role="status"></p>
-        <div class="admin-table-wrap">
-          <table class="admin-table">
+        <p id="warranty-message" class="admin-message card-status" role="status"></p>
+        <div class="table-wrap table-top-border">
+          <table class="table">
             <thead>
               <tr>
                 <th scope="col">Coverage</th>
@@ -46,27 +54,39 @@
           </table>
         </div>
 
-        <form id="claim-form" class="admin-stack claim-form" hidden>
-          <h3 id="claim-title">File a claim</h3>
+        <form id="claim-form" class="claim-panel stack" hidden aria-labelledby="claim-title">
           <input type="hidden" name="warranty_id" />
-          <div class="admin-field">
-            <label for="claim-issue">What is wrong?</label>
-            <textarea id="claim-issue" name="issue" required maxlength="2000"></textarea>
+          <div class="claim-panel-head">
+            <div>
+              <h3 id="claim-title">File a claim</h3>
+              <p id="claim-subtitle" class="muted"></p>
+            </div>
+            <button class="btn btn-icon btn-ghost btn-sm" type="button" data-cancel-claim aria-label="Cancel claim">
+              <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
           </div>
-          <div class="admin-actions">
-            <button class="btn btn-primary" type="submit">File claim</button>
+          <div class="field">
+            <label for="claim-issue">What is wrong?<span class="req" aria-hidden="true">*</span></label>
+            <textarea id="claim-issue" class="textarea" name="issue" required maxlength="2000" aria-describedby="claim-issue-hint" placeholder="Describe the problem and when it started, e.g. Screen flickers after 10 minutes of use."></textarea>
+            <p id="claim-issue-hint" class="hint">Check the device for physical damage first. Damage or unauthorized repairs may affect eligibility.</p>
+          </div>
+          <div class="form-actions">
             <button id="cancel-claim" class="btn" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">File claim</button>
           </div>
         </form>
       </section>
 
-      <section class="card admin-stack" aria-labelledby="claims-title">
-        <div class="admin-header">
-          <h2 id="claims-title">Claims</h2>
-          <div class="admin-field">
+      <section class="card" aria-labelledby="claims-title">
+        <div class="card-head">
+          <div>
+            <h2 id="claims-title">Claims</h2>
+            <p>Owners and managers approve or deny new claims.</p>
+          </div>
+          <div class="inline-field">
             <label for="claim-status">Status</label>
-            <select id="claim-status">
-              <option value="">All</option>
+            <select id="claim-status" class="select">
+              <option value="">All claims</option>
               <option value="new">New</option>
               <option value="approved">Approved</option>
               <option value="denied">Denied</option>
@@ -75,9 +95,8 @@
             </select>
           </div>
         </div>
-        <p id="claims-message" class="admin-message" role="status">Loading claims…</p>
-        <div class="admin-table-wrap">
-          <table class="admin-table">
+        <div class="table-wrap">
+          <table class="table">
             <thead>
               <tr>
                 <th scope="col">Claim</th>
@@ -89,6 +108,9 @@
             </thead>
             <tbody id="claim-rows"></tbody>
           </table>
+        </div>
+        <div class="card-foot">
+          <p id="claims-message" class="admin-message" role="status">Loading claims…</p>
         </div>
       </section>
     </main>

@@ -11,22 +11,27 @@
 </head>
 <body class="admin-workspace">
   <main hidden class="admin-page receipt-page">
-    <nav class="receipt-actions no-print" aria-label="Receipt actions">
-      <a class="btn" href="pos.html">New Sale</a>
-      <button id="print-receipt" class="btn btn-primary" type="button" disabled>Print Receipt</button>
-    </nav>
-
     <p id="receipt-message" class="admin-message no-print" role="status">Loading receipt…</p>
 
-    <article id="receipt" class="card receipt" hidden aria-labelledby="receipt-business">
-      <header class="receipt-header">
+    <nav class="receipt-bar no-print" aria-label="Receipt actions">
+      <a class="btn" href="pos.html">
+        <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>New sale
+      </a>
+      <button id="print-receipt" class="btn btn-primary" type="button" disabled>
+        <svg class="i" aria-hidden="true"><use href="#i-print"/></svg>Print receipt
+      </button>
+    </nav>
+
+    <article id="receipt" class="receipt" hidden aria-labelledby="receipt-business">
+      <header class="receipt-head">
+        <img src="../assets/img/JVTEL-LOGO.png" alt="" width="52" height="52">
         <h1 id="receipt-business">JVTEL Enterprise</h1>
-        <p id="receipt-address" class="admin-muted"></p>
-        <p id="receipt-phone" class="admin-muted"></p>
+        <p id="receipt-address"></p>
+        <p id="receipt-phone"></p>
       </header>
 
       <dl class="receipt-meta">
-        <div><dt>Receipt No.</dt><dd id="receipt-no"></dd></div>
+        <div><dt>Receipt no.</dt><dd id="receipt-no"></dd></div>
         <div><dt>Date</dt><dd id="receipt-date"></dd></div>
         <div><dt>Cashier</dt><dd id="receipt-cashier"></dd></div>
         <div><dt>Customer</dt><dd id="receipt-customer"></dd></div>
@@ -37,9 +42,9 @@
         <thead>
           <tr>
             <th scope="col">Item</th>
-            <th scope="col" class="numeric">Qty</th>
-            <th scope="col" class="numeric">Price</th>
-            <th scope="col" class="numeric">Amount</th>
+            <th scope="col" class="num">Qty</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col" class="num">Amount</th>
           </tr>
         </thead>
         <tbody id="receipt-items"></tbody>
@@ -49,15 +54,15 @@
         <div><dt>Subtotal</dt><dd id="receipt-subtotal"></dd></div>
         <div><dt>Discount</dt><dd id="receipt-discount"></dd></div>
         <div><dt>Tax</dt><dd id="receipt-tax"></dd></div>
-        <div class="receipt-grand-total"><dt>Total</dt><dd id="receipt-total"></dd></div>
+        <div class="grand"><dt>Total</dt><dd id="receipt-total"></dd></div>
       </dl>
 
-      <section aria-labelledby="receipt-payments-title">
-        <h2 id="receipt-payments-title" class="receipt-subtitle">Payments</h2>
-        <ul id="receipt-payments" class="receipt-payments"></ul>
+      <section class="receipt-pay" aria-labelledby="receipt-payments-title">
+        <h2 id="receipt-payments-title" class="sr-only">Payments</h2>
+        <ul id="receipt-payments"></ul>
       </section>
 
-      <p class="receipt-thanks">Thank you for shopping with us!</p>
+      <p class="receipt-thanks">Thank you for shopping with us!<br>Keep this receipt for warranty claims.</p>
     </article>
   </main>
   <script type="module" src="../assets/js/admin/shell.js"></script>

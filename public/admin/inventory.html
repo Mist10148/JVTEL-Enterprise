@@ -4,188 +4,262 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inventory | JVTEL Enterprise</title>
-  
+
   <script src="../assets/js/theme.js"></script>
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/admin.css">
   <link rel="stylesheet" href="../assets/css/sales-stock.css">
 </head>
 <body class="admin-workspace">
-  <main hidden class="admin-page">
-    <header class="admin-header">
+  <main hidden class="admin-page" aria-labelledby="h-inv">
+    <div class="page-head">
       <div>
-        <p class="admin-muted">JVTEL Enterprise · Operations</p>
-        <h1>Inventory</h1>
-        <p>Keep product details, selling prices, and stock levels current.</p>
+        <p class="crumbs">Admin / Inventory</p>
+        <h1 id="h-inv">Inventory</h1>
+        <p class="lead">Keep product details, selling prices, and stock levels current.</p>
       </div>
-    </header>
-
-
-    <!-- Keep product controls hidden until permissions are checked; the API must also enforce access. -->
-    <section id="product-form-card" class="card admin-stack" hidden>
-      <h2 id="product-form-title">Add Product</h2>
-      <form id="product-form" class="admin-form">
-
-        <!-- An empty ID creates a product; a populated ID identifies the product being edited. -->
-        <input type="hidden" name="id">
-        <div class="admin-field">
-          <label for="sku">SKU</label>
-          <input id="sku" name="sku" maxlength="80">
-        </div>
-        <div class="admin-field">
-          <label for="barcode">Barcode</label>
-          <input id="barcode" name="barcode" maxlength="80">
-        </div>
-        <div class="admin-field">
-          <label for="product-name">Product name</label>
-          <input id="product-name" name="name" required maxlength="180">
-        </div>
-        <div class="admin-field">
-          <label for="brand">Brand</label>
-          <input id="brand" name="brand" maxlength="80">
-        </div>
-        <div class="admin-field">
-          <label for="category">Category</label>
-          <select id="category" name="category_id">
-            <option value="">Uncategorized</option>
-          </select>
-        </div>
-        <div class="admin-field">
-          <label for="variant-storage">Storage (variant)</label>
-          <input id="variant-storage" name="variant_storage" maxlength="60" placeholder="e.g. 128GB">
-        </div>
-        <div class="admin-field">
-          <label for="variant-color">Color (variant)</label>
-          <input id="variant-color" name="variant_color" maxlength="60" placeholder="e.g. Black">
-        </div>
-        <div class="admin-field">
-          <label for="variant-condition">Condition (variant)</label>
-          <select id="variant-condition" name="variant_condition">
-            <option value="">Not set</option>
-            <option value="New">Brand-new</option>
-            <option value="Pre-owned">Pre-owned</option>
-          </select>
-        </div>
-        <div class="admin-field">
-          <label for="warranty-days">JVTEL warranty (days)</label>
-          <input id="warranty-days" name="warranty_days" type="number" min="0" max="3650" step="1" value="7" aria-describedby="warranty-hint">
-          <small id="warranty-hint" class="admin-hint">Brand-new gadgets 7 (replacement; the 1-year brand warranty is claimed at the service center), pre-owned 60, accessories and other products 7, cases and tempered glass 0.</small>
-        </div>
-
-        <!-- Cost fields and columns stay hidden unless the user can access cost data. -->
-        <div id="cost-field" class="admin-field" hidden>
-          <label for="cost">Unit cost (₱)</label>
-          <input id="cost" name="cost_price" type="number" min="0" step="0.01" value="0">
-        </div>
-        <div class="admin-field">
-          <label for="price">Selling price (₱)</label>
-          <input id="price" name="selling_price" type="number" min="0" step="0.01" required value="0">
-        </div>
-        <div class="admin-field">
-          <label for="quantity">Quantity on hand</label>
-          <input id="quantity" name="stock_qty" type="number" min="0" step="1" required value="0" aria-describedby="quantity-hint">
-          <small id="quantity-hint" class="admin-hint" hidden>Use “Adjust stock” to change the quantity so every change is recorded.</small>
-        </div>
-        <div class="admin-field">
-          <label for="reorder">Low-stock alert at</label>
-          <input id="reorder" name="reorder_point" type="number" min="0" step="1" value="0">
-        </div>
-        <div class="admin-field">
-          <label for="image-url">Image web address</label>
-          <input id="image-url" name="image_url" type="url" maxlength="500" placeholder="https://…">
-        </div>
-        <div class="admin-field">
-          <label for="track-stock">
-            <input id="track-stock" name="track_stock" type="checkbox" checked>
-            Track stock (gadgets only)
-          </label>
-        </div>
-        <div class="admin-field">
-          <label for="is-published">
-            <input id="is-published" name="is_published" type="checkbox">
-            Show on the public Products page
-          </label>
-        </div>
-        <div class="admin-actions">
-          <button class="btn btn-primary" type="submit">Save product</button>
-          <button id="cancel-edit" class="btn" type="button" hidden>Cancel edit</button>
-        </div>
-      </form>
-      <p id="form-message" class="admin-message" role="status"></p>
-    </section>
-
-    <!-- Show stock tools for the selected product, with adjustment access checked separately. -->
-    <section id="stock-tools" class="card admin-stack" hidden>
-      <h2 id="stock-tools-title">Stock</h2>
-      <form id="adjust-form" class="admin-form" hidden>
-        <div class="admin-field">
-          <label for="adjust-change">Quantity change (use a minus to remove)</label>
-          <input id="adjust-change" type="number" step="1" required>
-        </div>
-        <div class="admin-field">
-          <label for="adjust-note">Reason</label>
-          <input id="adjust-note" required maxlength="500" placeholder="e.g. Damaged unit, recount">
-        </div>
-        <div class="admin-actions">
-          <button class="btn btn-primary" type="submit">Save adjustment</button>
-        </div>
-      </form>
-      <p id="adjust-message" class="admin-message" role="status"></p>
-      <h3>Movement History</h3>
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Change</th>
-              <th>Reason</th>
-              <th>Note</th>
-              <th>By</th>
-            </tr>
-          </thead>
-          <tbody id="movement-rows"></tbody>
-        </table>
+      <div class="page-actions">
+        <!-- Shown only to staff who can create products (inventory.js) -->
+        <button id="add-product" class="btn btn-primary" type="button" hidden>
+          <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add product
+        </button>
       </div>
-      <div class="admin-actions">
-        <button id="close-stock-tools" class="btn" type="button">Close</button>
-      </div>
-    </section>
+    </div>
 
-    <section class="card admin-stack">
-      <div class="admin-header">
-        <h2>Product List</h2>
-        <div class="admin-actions">
-          <label for="search" class="admin-muted">Search</label>
-          <input id="search" type="search" placeholder="SKU, name, brand or barcode">
-          <label>
-            <input id="low-stock-only" type="checkbox">
-            Low stock only
-          </label>
-          <button id="refresh" class="btn" type="button">Refresh</button>
+    <p id="inventory-message" class="admin-message" role="status"></p>
+
+    <section class="card" aria-labelledby="h-plist">
+      <div class="card-head">
+        <div>
+          <h2 id="h-plist">Product list</h2>
+          <p id="plist-help">Search by SKU, name, brand or barcode.</p>
         </div>
       </div>
-
-      <!-- Announce list updates without moving keyboard focus. -->
-      <p id="list-message" class="admin-message" role="status"></p>
-      <div class="admin-table-wrap">
-        <table class="admin-table">
+      <div class="toolbar">
+        <div class="grow">
+          <label class="sr-only" for="search">Search products</label>
+          <div class="input-wrap">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="search" class="input" type="search" placeholder="SKU, name, brand or barcode">
+          </div>
+        </div>
+        <label class="chip-toggle"><input id="low-stock-only" type="checkbox">Low stock only</label>
+        <button id="refresh" class="btn" type="button" style="margin-left:auto">
+          <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="table inv-table">
           <thead>
             <tr>
               <th>SKU</th>
               <th>Product</th>
               <th>Category</th>
-              <th class="cost-column" hidden>Cost</th>
-              <th>Price</th>
-              <th>On hand</th>
-              <th>Reorder at</th>
+              <th class="num cost-column" hidden>Cost</th>
+              <th class="num">Price</th>
+              <th class="num">On hand</th>
               <th>Status</th>
-              <th>Action</th>
+              <th class="num">Actions</th>
             </tr>
           </thead>
           <tbody id="product-rows"></tbody>
         </table>
       </div>
+      <div class="card-foot">
+        <!-- Announce list updates without moving keyboard focus -->
+        <p id="list-message" class="admin-message" role="status"></p>
+      </div>
     </section>
+
+    <!-- Drawer: add or edit product -->
+    <div class="scrim" id="inventory-scrim"></div>
+
+    <!-- Stays hidden for staff who cannot add or edit; the API also enforces access -->
+    <aside id="product-form-card" class="drawer" role="dialog" aria-modal="true" aria-labelledby="product-form-title" aria-hidden="true" hidden>
+      <div class="drawer-head">
+        <div>
+          <h2 id="product-form-title">Add product</h2>
+          <p>Fields marked <span class="req" aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+        </div>
+        <button class="btn btn-icon btn-ghost" type="button" data-close-drawer aria-label="Close">
+          <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <form id="product-form" class="drawer-body">
+        <!-- An empty ID creates a product; a populated ID identifies the product being edited -->
+        <input type="hidden" name="id">
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <h3>Product details</h3>
+            <p>How the item appears in POS, receipts and the public catalog.</p>
+          </div>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="product-name">Product name<span class="req" aria-hidden="true">*</span></label>
+              <input id="product-name" class="input" name="name" required maxlength="180" placeholder="e.g. Galaxy A17 5G">
+            </div>
+            <div class="field">
+              <label for="brand">Brand</label>
+              <input id="brand" class="input" name="brand" maxlength="80" placeholder="e.g. Samsung">
+            </div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" class="select" name="category_id">
+                <option value="">Uncategorized</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sku">SKU</label>
+              <input id="sku" class="input" name="sku" maxlength="80" placeholder="e.g. SAM-A17-128-BK">
+            </div>
+            <div class="field">
+              <label for="barcode">Barcode</label>
+              <input id="barcode" class="input" name="barcode" maxlength="80" placeholder="Scan or type">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <h3>Variant</h3>
+            <p>Optional. Use one product per storage, color and condition.</p>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="variant-storage">Storage</label>
+              <input id="variant-storage" class="input" name="variant_storage" maxlength="60" placeholder="128GB">
+            </div>
+            <div class="field">
+              <label for="variant-color">Color</label>
+              <input id="variant-color" class="input" name="variant_color" maxlength="60" placeholder="Black">
+            </div>
+            <div class="field">
+              <label for="variant-condition">Condition</label>
+              <select id="variant-condition" class="select" name="variant_condition">
+                <option value="">Not set</option>
+                <option value="New">Brand-new</option>
+                <option value="Pre-owned">Pre-owned</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <h3>Pricing &amp; stock</h3>
+            <p>Unit cost is shown only to staff with cost access.</p>
+          </div>
+          <div class="form-grid">
+            <!-- Cost stays hidden unless the user can access cost data -->
+            <div id="cost-field" class="field" hidden>
+              <label for="cost">Unit cost</label>
+              <div class="input-wrap">
+                <span class="affix" aria-hidden="true">₱</span>
+                <input id="cost" class="input" name="cost_price" type="number" min="0" step="0.01" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="price">Selling price<span class="req" aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="affix" aria-hidden="true">₱</span>
+                <input id="price" class="input" name="selling_price" type="number" min="0" step="0.01" required value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="quantity">Quantity on hand<span class="req" aria-hidden="true">*</span></label>
+              <input id="quantity" class="input" name="stock_qty" type="number" min="0" step="1" required value="0" aria-describedby="quantity-hint">
+              <p id="quantity-hint" class="hint" hidden>Use “Adjust stock” to change the quantity so every change is recorded.</p>
+            </div>
+            <div class="field">
+              <label for="reorder">Low-stock alert at</label>
+              <input id="reorder" class="input" name="reorder_point" type="number" min="0" step="1" value="0" aria-describedby="reorder-hint">
+              <p id="reorder-hint" class="hint">Shows on the Dashboard when stock reaches this number.</p>
+            </div>
+            <div class="field span-2">
+              <label for="warranty-days">JVTEL warranty (days)</label>
+              <input id="warranty-days" class="input" name="warranty_days" type="number" min="0" max="3650" step="1" value="7" aria-describedby="warranty-hint" style="max-width:200px">
+              <p id="warranty-hint" class="hint">Brand-new 7 (replacement; the 1-year brand warranty is claimed at the service center) · Pre-owned 60 · Accessories and other products 7 · Cases and tempered glass 0.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head"><h3>Display</h3></div>
+          <div class="stack" style="gap:12px">
+            <div class="field">
+              <label for="image-url">Image web address</label>
+              <input id="image-url" class="input" name="image_url" type="url" maxlength="500" placeholder="https://…">
+            </div>
+            <label class="check" for="track-stock">
+              <span class="switch"><input id="track-stock" name="track_stock" type="checkbox" checked><span></span></span>
+              <span><strong>Track stock</strong><small>For gadgets. Turn off for items like tempered glass.</small></span>
+            </label>
+            <label class="check" for="is-published">
+              <span class="switch"><input id="is-published" name="is_published" type="checkbox"><span></span></span>
+              <span><strong>Show on the public Products page</strong><small>Customers can see it and ask about availability.</small></span>
+            </label>
+          </div>
+        </div>
+      </form>
+      <div class="drawer-foot">
+        <p id="form-message" class="admin-message" role="status"></p>
+        <button id="cancel-edit" class="btn" type="button">Cancel</button>
+        <button id="save-product" class="btn btn-primary" type="submit" form="product-form">Save product</button>
+      </div>
+    </aside>
+
+    <!-- Drawer: stock adjustments and history -->
+    <aside id="stock-tools" class="drawer" role="dialog" aria-modal="true" aria-labelledby="stock-tools-title" aria-hidden="true">
+      <div class="drawer-head">
+        <div>
+          <h2 id="stock-tools-title">Stock</h2>
+          <p id="stock-tools-meta"></p>
+        </div>
+        <button class="btn btn-icon btn-ghost" type="button" data-close-drawer aria-label="Close">
+          <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body stack">
+        <form id="adjust-form" class="card card-pad stack adjust-card" hidden>
+          <h3>Adjust stock</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="adjust-change">Quantity change<span class="req" aria-hidden="true">*</span></label>
+              <input id="adjust-change" class="input" type="number" step="1" required placeholder="e.g. 5 or -1" aria-describedby="adjust-change-hint">
+              <p id="adjust-change-hint" class="hint">Use a minus sign to remove units.</p>
+            </div>
+            <div class="field">
+              <label for="adjust-note">Reason<span class="req" aria-hidden="true">*</span></label>
+              <input id="adjust-note" class="input" required maxlength="500" placeholder="e.g. New delivery, damaged unit">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="save-adjustment" class="btn btn-primary" type="submit">Save adjustment</button>
+          </div>
+        </form>
+        <p id="adjust-message" class="admin-message" role="status"></p>
+        <div>
+          <h3 id="movement-title" style="margin-bottom:12px">Movement history</h3>
+          <div class="table-wrap movement-wrap" tabindex="0" role="region" aria-labelledby="movement-title">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="num">Change</th>
+                  <th>Reason</th>
+                  <th>By</th>
+                </tr>
+              </thead>
+              <tbody id="movement-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button id="close-stock-tools" class="btn" type="button">Close</button>
+      </div>
+    </aside>
   </main>
 
   <script type="module" src="../assets/js/admin/shell.js"></script>

@@ -1,11 +1,11 @@
 import { apiPost, apiPut, can } from '../api.js';
 import { formatPeso, formatDateTime } from './format.js';
-import { showMessage, showStatus, createCell, createButton, createEmptyRow, debounce } from './ui-helpers.js';
+import { showMessage, showStatus, createCell, createEmptyRow, debounce } from './ui-helpers.js';
+import { icon } from './icons.js';
+import { createDrawers } from './drawer.js';
 
 export async function mountPage(root, { apiGet, user }) {
-  // These mirror the API rules. The API still rejects anyone who is not allowed.
-  // inventory.php checks "create" for new products and stock adjustments (POST)
-  // and "edit" for product changes (PUT), so the screen checks the same permissions.
+  // These mirror the inventory.php permissions, which the API still enforces
   const CAN_CREATE = can('inventory', 'create');
   const CAN_EDIT = can('inventory', 'edit');
   const CAN_USE_FORM = CAN_CREATE || CAN_EDIT;
@@ -13,11 +13,10 @@ export async function mountPage(root, { apiGet, user }) {
 
   const VARIANT_FIELDS = { storage: 'variant_storage', color: 'variant_color', condition: 'variant_condition' };
 
-  // JVTEL counts stock only for gadgets. Other products are sold without a stock count.
+  // JVTEL counts stock only for gadgets
   const GADGET_CATEGORIES = ['Smartphones', 'Tablets'];
 
-  // JVTEL's own warranty period: brand-new gadgets 7 days (replacement), pre-owned 60,
-  // other products 7. Staff set 0 for cases and tempered glass.
+  // JVTEL warranty days: brand-new 7, pre-owned 60, others 7 (staff set 0 for cases and glass)
   function suggestedWarrantyDays(isGadget, condition) {
     if (isGadget && condition === 'Pre-owned') return 60;
     return 7;
@@ -38,18 +37,29 @@ export async function mountPage(root, { apiGet, user }) {
   const adjustForm = root.querySelector('#adjust-form');
   const adjustMessage = root.querySelector('#adjust-message');
   const stockHint = root.querySelector('#quantity-hint');
+  const pageMessage = root.querySelector('#inventory-message');
+  const addButton = root.querySelector('#add-product');
 
-  // Empty-state rows must span only the columns visible to this user.
-  const COLUMN_COUNT = 8 + (CAN_SEE_COST ? 1 : 0);
+  // The product form and stock tools open as slide-out drawers
+  const drawers = createDrawers(root.querySelector('#inventory-scrim'));
+  drawers.register(formCard);
+  drawers.register(stockTools);
+
+  // Empty-state rows must span only the columns visible to this user
+  const COLUMN_COUNT = 7 + (CAN_SEE_COST ? 1 : 0);
+  const MOVEMENT_COLUMNS = 4;
+  const CONDITION_LABELS = { New: 'Brand-new' };
 
   let products = [];
   let productRequest = 0;
   let stockProductId = null;
   let stockProductName = '';
+  let stockProductSku = '';
+  let stockProductReorder = null;
   let savingProduct = false;
   let adjustingStock = false;
 
-  // Accept variants returned as either JSON text or an already parsed object.
+  // Accept variants returned as either JSON text or an already parsed object
   function parseVariant(variant) {
     if (typeof variant === 'string') {
       return JSON.parse(variant || '{}');
@@ -68,12 +78,11 @@ export async function mountPage(root, { apiGet, user }) {
   function resetForm() {
     form.reset();
 
-    // Clear the ID so the next submission creates a product instead of updating one.
+    // Clear the ID so the next submission creates a product instead of updating one
     form.elements.id.value = '';
     root.querySelector('#product-form-title').textContent = 'Add product';
-    root.querySelector('#cancel-edit').hidden = true;
 
-    // Quantity is only typed in as opening stock for a new product.
+    // Quantity is only typed in as opening stock for a new product
     form.elements.stock_qty.disabled = false;
     stockHint.hidden = true;
     applySuggestedDefaults();
@@ -85,8 +94,7 @@ export async function mountPage(root, { apiGet, user }) {
     return Boolean(option && GADGET_CATEGORIES.includes(option.textContent));
   }
 
-  // For a new product, follow the category and condition with sensible defaults.
-  // Editing an existing product never changes saved values on its own.
+  // For a new product, follow the category and condition with sensible defaults
   function applySuggestedDefaults() {
     if (form.elements.id.value) return;
     const isGadget = selectedCategoryIsGadget();
@@ -95,13 +103,13 @@ export async function mountPage(root, { apiGet, user }) {
     syncStockField();
   }
 
-  // Untracked products have no opening stock to enter.
+  // Untracked products have no opening stock to enter
   function syncStockField() {
     if (form.elements.id.value) return;
     form.elements.stock_qty.disabled = !form.elements.track_stock.checked;
   }
 
-  // Older products may use condition labels that are no longer offered; keep them selectable.
+  // Older products may use condition labels that are no longer offered; keep them selectable
   function ensureConditionOption(value) {
     const select = form.elements.variant_condition;
     if (value && ![...select.options].some((option) => option.value === value)) {
@@ -109,7 +117,7 @@ export async function mountPage(root, { apiGet, user }) {
     }
   }
 
-  function fillFormForEdit(product) {
+  function fillFormForEdit(product, trigger) {
     const variant = parseVariant(product.variant);
 
     form.elements.id.value = product.id;
@@ -122,14 +130,14 @@ export async function mountPage(root, { apiGet, user }) {
     form.elements.selling_price.value = product.selling_price;
     form.elements.stock_qty.value = product.stock_qty;
 
-    // Disabled fields are left out of the request, so saving cannot overwrite stock.
+    // Disabled fields are left out of the request, so saving cannot overwrite stock
     form.elements.stock_qty.disabled = true;
     stockHint.hidden = false;
     form.elements.reorder_point.value = product.reorder_point;
     form.elements.image_url.value = product.image_url || '';
     form.elements.warranty_days.value = product.warranty_days ?? 0;
 
-    // Handle both JavaScript booleans and PostgreSQL's text representation.
+    // Handle both JavaScript booleans and PostgreSQL's text representation
     form.elements.is_published.checked = isTrue(product.is_published);
     form.elements.track_stock.checked = isTrue(product.track_stock);
 
@@ -139,8 +147,16 @@ export async function mountPage(root, { apiGet, user }) {
     });
 
     root.querySelector('#product-form-title').textContent = 'Edit ' + product.name;
-    root.querySelector('#cancel-edit').hidden = false;
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showStatus(formMessage, '');
+    showStatus(pageMessage, '');
+    drawers.open(formCard, { returnTo: trigger });
+  }
+
+  function openAddProduct() {
+    resetForm();
+    showStatus(formMessage, '');
+    showStatus(pageMessage, '');
+    drawers.open(formCard, { returnTo: addButton });
   }
 
   function createStatusCell(product) {
@@ -148,7 +164,7 @@ export async function mountPage(root, { apiGet, user }) {
     const badge = document.createElement('span');
     const stock = Number(product.stock_qty);
 
-    // Out-of-stock status takes priority because zero stock can also count as low stock.
+    // Out-of-stock status takes priority because zero stock can also count as low stock
     if (!isTrue(product.track_stock)) {
       badge.className = 'badge';
       badge.textContent = 'Not tracked';
@@ -167,48 +183,95 @@ export async function mountPage(root, { apiGet, user }) {
     return cell;
   }
 
+  function iconButton(name, label, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-icon btn-ghost';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.append(icon(name));
+    button.addEventListener('click', () => onClick(button));
+    return button;
+  }
+
   function createActionCell(product) {
     const cell = document.createElement('td');
-    const historyButton = createButton('History');
-    historyButton.addEventListener('click', () => openStockTools(product, false));
-    cell.append(historyButton);
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+
+    // Stock can only be adjusted for products whose stock is counted
+    if (CAN_CREATE && isTrue(product.track_stock)) {
+      actions.append(iconButton('sliders', 'Adjust stock for ' + product.name, (trigger) => openStockTools(product, true, trigger)));
+    }
+
+    actions.append(iconButton('history', 'Stock history for ' + product.name, (trigger) => openStockTools(product, false, trigger)));
 
     if (CAN_EDIT) {
-      const editButton = createButton('Edit');
-      editButton.addEventListener('click', () => fillFormForEdit(product));
-      cell.append(editButton);
+      actions.append(iconButton('edit', 'Edit ' + product.name, (trigger) => fillFormForEdit(product, trigger)));
     }
 
-    // Stock can only be adjusted for products whose stock is counted.
-    if (CAN_CREATE && isTrue(product.track_stock)) {
-      const adjustButton = createButton('Adjust stock');
-      adjustButton.addEventListener('click', () => openStockTools(product, true));
-      cell.append(adjustButton);
-    }
-
+    cell.append(actions);
     return cell;
+  }
+
+  // Brand · storage · color · condition, skipping anything not set
+  function productDetails(product) {
+    let variant = {};
+    try {
+      variant = parseVariant(product.variant);
+    } catch (error) {
+      variant = {};
+    }
+    const condition = CONDITION_LABELS[variant.condition] || variant.condition;
+    return [product.brand, variant.storage, variant.color, condition]
+      .filter((part) => part && String(part).trim() !== '')
+      .join(' · ');
+  }
+
+  function createStackedCell(main, sub, className = '') {
+    const cell = document.createElement('td');
+    if (className) cell.className = className;
+    const mainText = document.createElement('span');
+    mainText.className = 'cell-main';
+    mainText.textContent = main === null || main === undefined || main === '' ? '—' : String(main);
+    cell.append(mainText);
+    if (sub) {
+      const subText = document.createElement('span');
+      subText.className = 'cell-sub';
+      subText.textContent = sub;
+      cell.append(subText);
+    }
+    return cell;
+  }
+
+  function createStockCell(product) {
+    if (!isTrue(product.track_stock)) return createCell('—', 'num muted');
+    return createStackedCell(product.stock_qty, 'alert at ' + product.reorder_point, 'num');
   }
 
   function renderProducts() {
     rows.replaceChildren();
 
     if (products.length === 0) {
-      rows.append(createEmptyRow(COLUMN_COUNT, 'No products match your search.'));
+      rows.append(createEmptyRow(COLUMN_COUNT, 'No products match. Try a different SKU, name or brand, or clear “Low stock only”.'));
       return;
     }
 
     products.forEach(function (product) {
       const row = document.createElement('tr');
-      row.append(createCell(product.sku), createCell(product.name), createCell(product.category_name));
+      row.append(
+        createCell(product.sku, 'sku'),
+        createStackedCell(product.name, productDetails(product), 'product-cell'),
+        createCell(product.category_name)
+      );
 
       if (CAN_SEE_COST) {
-        row.append(createCell(formatPeso(product.cost_price), 'numeric'));
+        row.append(createCell(formatPeso(product.cost_price), 'num'));
       }
 
       row.append(
-        createCell(formatPeso(product.selling_price), 'numeric'),
-        createCell(isTrue(product.track_stock) ? product.stock_qty : '—', 'numeric'),
-        createCell(isTrue(product.track_stock) ? product.reorder_point : '—', 'numeric'),
+        createCell(formatPeso(product.selling_price), 'num'),
+        createStockCell(product),
         createStatusCell(product),
         createActionCell(product)
       );
@@ -234,7 +297,7 @@ export async function mountPage(root, { apiGet, user }) {
       showProducts(results);
     } catch (error) {
       if (request !== productRequest) return;
-      // Clear old results so a failed request does not leave misleading data visible.
+      // Clear old results so a failed request does not leave misleading data visible
       rows.replaceChildren();
       showMessage(listMessage, 'Could not load products. ' + error.message, true);
     }
@@ -248,7 +311,7 @@ export async function mountPage(root, { apiGet, user }) {
 
   async function loadWorkspace() {
     try {
-      // One request avoids a second database connection for the category dropdown.
+      // One request avoids a second database connection for the category dropdown
       const { categories, products: results } = await apiGet('inventory.php?view=workspace');
       const categorySelect = root.querySelector('#category');
       categories.forEach((category) => categorySelect.append(new Option(category.name, category.id)));
@@ -262,7 +325,7 @@ export async function mountPage(root, { apiGet, user }) {
 
   async function loadMovements(productId) {
     const body = root.querySelector('#movement-rows');
-    body.replaceChildren(createEmptyRow(5, 'Loading stock movements…'));
+    body.replaceChildren(createEmptyRow(MOVEMENT_COLUMNS, 'Loading stock movements…'));
 
     try {
       const movements = await apiGet('inventory.php?view=movements&id=' + encodeURIComponent(productId));
@@ -271,18 +334,18 @@ export async function mountPage(root, { apiGet, user }) {
       body.replaceChildren();
 
       if (movements.length === 0) {
-        body.append(createEmptyRow(5, 'No stock movements yet.'));
+        body.append(createEmptyRow(MOVEMENT_COLUMNS, 'No stock movements yet.'));
         return;
       }
 
       movements.forEach(function (movement) {
         const row = document.createElement('tr');
         const change = Number(movement.qty_change);
+        const changeClass = change > 0 ? 'num qty-up' : change < 0 ? 'num qty-down' : 'num';
         row.append(
           createCell(formatDateTime(movement.created_at)),
-          createCell((change > 0 ? '+' : '') + change, 'numeric'),
-          createCell(movement.reason),
-          createCell(movement.note),
+          createCell((change > 0 ? '+' : change < 0 ? '−' : '') + Math.abs(change), changeClass),
+          createStackedCell(movement.reason, movement.note),
           createCell(movement.user_name)
         );
         body.append(row);
@@ -294,24 +357,34 @@ export async function mountPage(root, { apiGet, user }) {
     }
   }
 
-  // Untracked products have no stock count, so don't claim "0 on hand" for them.
+  // Untracked products have no stock count, so don't claim "0 on hand" for them
   function setStockTitle(name, stockQty) {
-    const stockText = stockQty === null ? 'Stock not tracked' : stockQty + ' on hand';
-    root.querySelector('#stock-tools-title').textContent = name + ' · ' + stockText;
+    root.querySelector('#stock-tools-title').textContent = name;
+    const meta = root.querySelector('#stock-tools-meta');
+    meta.replaceChildren();
+    if (stockProductSku) meta.append(stockProductSku + ' · ');
+    const onHand = document.createElement('strong');
+    onHand.textContent = stockQty === null ? 'Stock not tracked' : stockQty + ' on hand';
+    meta.append(onHand);
+    if (stockQty !== null && stockProductReorder !== null) meta.append(' · alert at ' + stockProductReorder);
   }
 
-  function openStockTools(product, allowAdjust) {
+  function openStockTools(product, allowAdjust, trigger) {
     if (adjustingStock) return;
-    // Remember which product subsequent stock adjustments should affect.
+    // Remember which product subsequent stock adjustments should affect
     stockProductId = product.id;
     stockProductName = product.name;
+    stockProductSku = product.sku || '';
+    stockProductReorder = product.reorder_point ?? null;
     setStockTitle(product.name, isTrue(product.track_stock) ? product.stock_qty : null);
     adjustForm.hidden = !allowAdjust;
     adjustForm.reset();
     showStatus(adjustMessage, '');
-    stockTools.hidden = false;
+    drawers.open(stockTools, {
+      returnTo: trigger,
+      focus: allowAdjust ? root.querySelector('#adjust-change') : root.querySelector('#close-stock-tools'),
+    });
     loadMovements(product.id);
-    stockTools.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   form.addEventListener('submit', async function (event) {
@@ -322,19 +395,21 @@ export async function mountPage(root, { apiGet, user }) {
     if (savingProduct || (id ? !CAN_EDIT : !CAN_CREATE)) return;
     delete data.id;
 
-    // Replace the separate variant inputs with the nested object expected by the API.
+    // Replace the separate variant inputs with the nested object expected by the API
     Object.values(VARIANT_FIELDS).forEach(function (fieldName) {
       delete data[fieldName];
     });
     data.variant = readVariantFromForm();
 
-    // FormData omits unchecked checkboxes, so send both checkbox states explicitly.
+    // FormData omits unchecked checkboxes, so send both checkbox states explicitly
     data.is_published = form.elements.is_published.checked;
     data.track_stock = form.elements.track_stock.checked;
 
-    const saveButton = form.querySelector('button[type=submit]');
+    // The Save button sits in the drawer footer, outside the <form>, linked by form="product-form"
+    const saveButton = root.querySelector('#save-product');
     savingProduct = true;
     saveButton.disabled = true;
+    showStatus(formMessage, '');
 
     try {
       if (id) {
@@ -343,8 +418,9 @@ export async function mountPage(root, { apiGet, user }) {
         await apiPost('inventory.php', data);
       }
 
+      drawers.close();
       resetForm();
-      showMessage(formMessage, id ? 'Product updated.' : 'Product added.');
+      showMessage(pageMessage, id ? 'Product updated.' : 'Product added.');
       await loadProducts();
     } catch (error) {
       showMessage(formMessage, error.message, true);
@@ -393,25 +469,25 @@ export async function mountPage(root, { apiGet, user }) {
     }
   });
 
-  root.querySelector('#cancel-edit').addEventListener('click', resetForm);
+  root.querySelector('#cancel-edit').addEventListener('click', () => drawers.close());
+  addButton.addEventListener('click', openAddProduct);
   form.elements.category_id.addEventListener('change', applySuggestedDefaults);
   form.elements.variant_condition.addEventListener('change', applySuggestedDefaults);
   form.elements.track_stock.addEventListener('change', syncStockField);
   root.querySelector('#refresh').addEventListener('click', loadProducts);
-  root.querySelector('#close-stock-tools').addEventListener('click', function () {
-    stockTools.hidden = true;
-  });
+  root.querySelector('#close-stock-tools').addEventListener('click', () => drawers.close());
   lowStockOnly.addEventListener('change', loadProducts);
 
-  // Wait for a typing pause to avoid sending a request for every keystroke.
+  // Wait for a typing pause to avoid sending a request for every keystroke
   const searchProducts = debounce(loadProducts);
   searchInput.addEventListener('input', () => {
     productRequest++;
     searchProducts();
   });
 
-  // Staff who cannot add or edit products only see the list.
+  // Staff who cannot add or edit products only see the list
   formCard.hidden = !CAN_USE_FORM;
+  addButton.hidden = !CAN_CREATE;
   root.querySelector('#cost-field').hidden = !CAN_SEE_COST;
   root.querySelector('.cost-column').hidden = !CAN_SEE_COST;
 

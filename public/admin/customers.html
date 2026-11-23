@@ -10,33 +10,44 @@
     <link rel="stylesheet" href="../assets/css/sales-stock.css">
   </head>
   <body class="admin-workspace">
-    <main hidden class="admin-page">
-      <header class="admin-header">
+    <main hidden class="admin-page" aria-labelledby="h-cust">
+      <div class="page-head">
         <div>
-          <p class="admin-muted">JVTEL Enterprise · Service</p>
-          <h1>Customers</h1>
-          <p>Look up a customer's purchases and warranties.</p>
+          <p class="crumbs">Admin / Customers</p>
+          <h1 id="h-cust">Customers</h1>
+          <p class="lead">Look up a customer’s purchases and warranties.</p>
         </div>
-      </header>
+        <div class="page-actions">
+          <button id="new-customer" class="btn btn-primary" type="button" hidden>
+            <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add customer
+          </button>
+        </div>
+      </div>
 
-      <div class="split-layout">
-        <section class="card admin-stack" aria-labelledby="list-title">
-          <div class="admin-header">
-            <h2 id="list-title">Customer list</h2>
-            <button id="new-customer" class="btn btn-primary" type="button" hidden>Add customer</button>
+      <div class="split">
+        <section class="card" aria-labelledby="list-title">
+          <div class="card-head">
+            <div>
+              <h2 id="list-title">Customer list</h2>
+              <p id="list-message" class="admin-message" role="status">Loading customers…</p>
+            </div>
           </div>
-          <div class="admin-field">
-            <label for="customer-search">Search</label>
-            <input id="customer-search" type="search" placeholder="Name, phone or email" />
+          <div class="toolbar">
+            <div class="grow" style="max-width:none">
+              <label class="sr-only" for="customer-search">Search customers</label>
+              <div class="input-wrap">
+                <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="customer-search" class="input" type="search" placeholder="Name, phone or email" />
+              </div>
+            </div>
           </div>
-          <p id="list-message" class="admin-message" role="status">Loading customers…</p>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
+          <div class="table-wrap">
+            <table class="table" id="cust-table">
               <thead>
                 <tr>
                   <th scope="col">Name</th>
                   <th scope="col">Phone</th>
-                  <th scope="col" class="numeric">Sales</th>
+                  <th scope="col" class="num">Sales</th>
                 </tr>
               </thead>
               <tbody id="customer-rows"></tbody>
@@ -44,42 +55,77 @@
           </div>
         </section>
 
-        <section id="customer-panel" class="card admin-stack" aria-labelledby="panel-title" hidden>
-          <h2 id="panel-title">Customer</h2>
-          <form id="customer-form" class="admin-stack">
-            <input type="hidden" name="id" />
-            <div class="admin-field">
-              <label for="c-name">Name</label>
-              <input id="c-name" name="name" required maxlength="160" />
+        <section id="customer-panel" class="card sticky-col" aria-labelledby="panel-title" hidden>
+          <div class="card-head">
+            <div class="profile-head">
+              <span id="panel-avatar" class="avatar lg" aria-hidden="true">+</span>
+              <div>
+                <h2 id="panel-title">Customer</h2>
+                <p id="panel-meta"></p>
+              </div>
             </div>
-            <div class="admin-field">
-              <label for="c-phone">Phone</label>
-              <input id="c-phone" name="phone" type="tel" maxlength="40" />
-            </div>
-            <div class="admin-field">
-              <label for="c-email">Email</label>
-              <input id="c-email" name="email" type="email" maxlength="254" />
-            </div>
-            <div class="admin-field">
-              <label for="c-tags">Tags</label>
-              <input id="c-tags" name="tags" maxlength="400" placeholder="e.g. VIP, reseller (comma separated)" />
-            </div>
-            <div class="admin-field">
-              <label for="c-notes">Notes</label>
-              <textarea id="c-notes" name="notes" maxlength="3000"></textarea>
-            </div>
-          </form>
-          <div class="admin-actions">
-            <button id="save-customer" class="btn btn-primary" type="submit" form="customer-form">Save</button>
-            <button id="close-panel" class="btn" type="button">Close</button>
+            <button id="close-panel" class="btn btn-icon btn-ghost" type="button" aria-label="Close customer">
+              <svg class="i" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
           </div>
-          <p id="form-message" class="admin-message" role="status"></p>
+          <div class="card-body">
+            <div id="customer-tabs" class="tabs" role="tablist" aria-label="Customer sections" hidden>
+              <button id="tab-details" type="button" role="tab" aria-selected="true" aria-controls="customer-form">Details</button>
+              <button id="tab-history" type="button" role="tab" aria-selected="false" aria-controls="customer-history" tabindex="-1">Purchases &amp; warranties</button>
+            </div>
 
-          <div id="customer-history" class="admin-stack" hidden>
-            <h3>Purchases</h3>
-            <ul id="history-sales" class="history-list"></ul>
-            <h3>Warranties</h3>
-            <ul id="history-warranties" class="history-list"></ul>
+            <p id="form-message" class="admin-message" role="status"></p>
+
+            <form id="customer-form" class="stack" style="gap:20px" role="tabpanel" aria-labelledby="tab-details">
+              <input type="hidden" name="id" />
+              <div class="form-grid">
+                <div class="field span-2">
+                  <label for="c-name">Name<span class="req" aria-hidden="true">*</span></label>
+                  <input id="c-name" class="input" name="name" required maxlength="160" />
+                </div>
+                <div class="field">
+                  <label for="c-phone">Phone</label>
+                  <input id="c-phone" class="input" name="phone" type="tel" maxlength="40" placeholder="09XX XXX XXXX" />
+                </div>
+                <div class="field">
+                  <label for="c-email">Email</label>
+                  <input id="c-email" class="input" name="email" type="email" maxlength="254" placeholder="name@example.com" />
+                </div>
+                <div class="field span-2">
+                  <label for="c-tags">Tags</label>
+                  <input id="c-tags" class="input" name="tags" maxlength="400" placeholder="e.g. VIP, reseller" aria-describedby="c-tags-hint" />
+                  <p id="c-tags-hint" class="hint">Separate tags with commas.</p>
+                </div>
+                <div class="field span-2">
+                  <label for="c-notes">Notes</label>
+                  <textarea id="c-notes" class="textarea" name="notes" maxlength="3000" placeholder="Anything staff should know"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button id="cancel-customer" class="btn" type="button">Cancel</button>
+                <button id="save-customer" class="btn btn-primary" type="submit" form="customer-form">Save customer</button>
+              </div>
+            </form>
+
+            <div id="customer-history" class="stack" style="gap:20px" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
+              <div>
+                <p class="section-label" id="history-sales-title">Purchases</p>
+                <ul id="history-sales" class="history" aria-labelledby="history-sales-title"></ul>
+              </div>
+              <div>
+                <p class="section-label" id="history-warranties-title">Warranties</p>
+                <ul id="history-warranties" class="history" aria-labelledby="history-warranties-title"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Shown in the right column while no customer is open -->
+        <section class="card customer-placeholder">
+          <div class="empty">
+            <svg class="i" aria-hidden="true"><use href="#i-users"/></svg>
+            <strong>No customer selected</strong>
+            Pick a customer from the list to see their details, purchases and warranties.
           </div>
         </section>
       </div>

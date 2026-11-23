@@ -32,9 +32,9 @@ export async function mountPage(root, { apiGet, user, url }) {
       const row = document.createElement('tr');
       row.append(
         createCell(item.name),
-        createCell(item.qty, 'numeric'),
-        createCell(formatPeso(item.unit_price), 'numeric'),
-        createCell(formatPeso(item.line_total), 'numeric')
+        createCell(item.qty, 'num'),
+        createCell(formatPeso(item.unit_price), 'num'),
+        createCell(formatPeso(item.line_total), 'num')
       );
       return row;
     }));
@@ -46,9 +46,14 @@ export async function mountPage(root, { apiGet, user, url }) {
 
     const list = root.querySelector('#receipt-payments');
     list.replaceChildren(...payments.map(function (payment) {
+      // "GCash · ref 7012…" on the left, amount on the right
       const entry = document.createElement('li');
-      const reference = payment.reference ? ' · Ref ' + payment.reference : '';
-      entry.textContent = paymentLabel(payment.method) + ': ' + formatPeso(payment.amount) + reference;
+      const method = document.createElement('span');
+      const reference = payment.reference ? ' · ref ' + payment.reference : '';
+      method.textContent = paymentLabel(payment.method) + reference;
+      const amount = document.createElement('span');
+      amount.textContent = formatPeso(payment.amount);
+      entry.append(method, amount);
       return entry;
     }));
 
@@ -68,8 +73,7 @@ export async function mountPage(root, { apiGet, user, url }) {
       render(data);
       if (params.get('new') === '1') {
         showMessage(message, 'Sale recorded. Print the receipt or start a new sale.');
-        // Drop ?new=1 so reloading an old receipt does not say "Sale recorded" again.
-        // Only while this receipt is still the open page, so another page's URL is never replaced.
+        // Drop ?new=1 so a reload doesn't repeat "Sale recorded", only while this receipt is open
         if (window.location.href === url.href) {
           const cleanUrl = new URL(url);
           cleanUrl.searchParams.delete('new');
