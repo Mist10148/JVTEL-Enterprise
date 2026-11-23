@@ -6,7 +6,28 @@ const status = document.querySelector('#warranty-status');
 const results = document.querySelector('#warranty-results');
 const typeSelect = form.elements.lookup_type;
 const input = form.elements.lookup_value;
+const lookupLabel = document.querySelector('#lookup-label');
 const STATUS_TEXT = { active: 'Covered', expired: 'Expired', not_started: 'Not started yet' };
+
+// Match the input's label and hint to the chosen kind of number.
+const LOOKUP_HINTS = {
+  imei: { label: 'IMEI or serial number', placeholder: '15-digit IMEI (dial *#06# to see it) or serial number' },
+  receipt_no: { label: 'Receipt number', placeholder: 'Printed at the top of your receipt, e.g. OR-000123' },
+};
+
+typeSelect.addEventListener('change', () => {
+  const hint = LOOKUP_HINTS[typeSelect.value];
+  lookupLabel.textContent = hint.label;
+  input.placeholder = hint.placeholder;
+});
+
+// Only show the server's own wording for problems the customer can fix (a bad number or
+// too many tries). Network and server failures get a plain message instead.
+function lookupErrorMessage(error) {
+  if (error.status === 404) return 'No warranty record found. Please check the number and try again.';
+  if (error.status === 400 || error.status === 429) return error.message;
+  return 'We could not check your warranty right now. Please try again, or contact us.';
+}
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -34,7 +55,7 @@ form.addEventListener('submit', async (event) => {
       return card;
     }));
   } catch (error) {
-    setStatus(status, error.status === 404 ? 'No warranty record found. Please check the number and try again.' : error.message, error.status === 404 ? 'not-found' : 'error');
+    setStatus(status, lookupErrorMessage(error), error.status === 404 ? 'not-found' : 'error');
   } finally {
     button.disabled = false;
   }

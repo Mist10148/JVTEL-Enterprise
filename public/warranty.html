@@ -28,11 +28,17 @@
         <div class="warranty-checker-intro">
           <p class="warranty-eyebrow">Warranty checker</p>
           <h2 id="checker-title">Check your warranty</h2>
-          <p>Enter your IMEI / serial number to see if your gadget is still covered.</p>
+          <p>Enter your IMEI / serial number, or the receipt number from your purchase, to see if your gadget is still covered.</p>
         </div>
         <div class="card warranty-checker-card">
           <form id="warranty-form" class="lookup-form" novalidate>
-            <input type="hidden" name="lookup_type" value="imei">
+            <div class="field">
+              <label for="lookup-type">Look up by</label>
+              <select id="lookup-type" name="lookup_type">
+                <option value="imei">IMEI or serial number</option>
+                <option value="receipt_no">Receipt number</option>
+              </select>
+            </div>
             <div class="field">
               <label for="lookup-value" id="lookup-label">IMEI or serial number</label>
               <input id="lookup-value" name="lookup_value" maxlength="100" autocomplete="off" placeholder="15-digit IMEI (dial *#06# to see it) or serial number" required>
