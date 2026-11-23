@@ -36,6 +36,7 @@ updateWarrantyClaim($db, $businessId, $user, $input);
 
 function publicWarrantyLookup($db, $businessId)
 {
+    limitPublicLookups();
     $imei = $_GET['imei'] ?? '';
     $receipt = $_GET['receipt_no'] ?? '';
     if (!is_string($imei) || !is_string($receipt)) {
@@ -64,6 +65,27 @@ function publicWarrantyLookup($db, $businessId)
     $warranties = $stmt->fetchAll();
     if (!$warranties) Response::error('No warranty was found for that number', 404);
     Response::ok(['warranties' => $warranties]);
+}
+
+// Receipt numbers count up (OR-000001, OR-000002...), so limit how many lookups one
+// browser can make. This is per session, which is enough for the prototype.
+function limitPublicLookups()
+{
+    $maxLookups = 20;
+    $windowSeconds = 600;
+    $now = time();
+    $window = $_SESSION['warranty_lookups'] ?? ['started_at' => $now, 'count' => 0];
+
+    if ($now - $window['started_at'] >= $windowSeconds) {
+        $window = ['started_at' => $now, 'count' => 0];
+    }
+
+    if ($window['count'] >= $maxLookups) {
+        Response::error('Too many warranty checks. Please wait a few minutes and try again.', 429);
+    }
+
+    $window['count']++;
+    $_SESSION['warranty_lookups'] = $window;
 }
 
 // Staff search for warranty records, so a claim can be filed against the right one.
@@ -107,7 +129,7 @@ function listWarrantyClaims($db, $businessId)
     }
     $stmt = $db->prepare(
         'SELECT c.id, c.claim_no, c.warranty_id, c.customer_id, customer.name AS customer_name,
-                c.repair_job_id, r.job_no, c.issue, c.status, c.resolution,
+                c.repair_job_id, r.job_no, r.technician_id, c.issue, c.status, c.resolution,
                 c.created_at, c.updated_at, w.serial_or_imei, w.receipt_no, w.starts_on, w.ends_on,
                 creator.name AS created_by_name, updater.name AS updated_by_name
          FROM warranty_claims c
@@ -132,12 +154,17 @@ function createWarrantyClaim($db, $businessId, $user, $input)
     }
     $db->beginTransaction();
     try {
-        $warrantyStmt = $db->prepare('SELECT id, source_type, source_id, serial_or_imei FROM warranties WHERE id = ? AND business_id = ? FOR SHARE');
+        $warrantyStmt = $db->prepare('SELECT id, source_type, source_id, serial_or_imei, ends_on FROM warranties WHERE id = ? AND business_id = ? FOR SHARE');
         $warrantyStmt->execute([$warrantyId, $businessId]);
         $warranty = $warrantyStmt->fetch();
         if (!$warranty) {
             $db->rollBack();
             Response::error('Warranty record was not found', 404);
+        }
+        // ends_on is the last covered day, so a claim on that day is still allowed.
+        if (date('Y-m-d') > $warranty['ends_on']) {
+            $db->rollBack();
+            Response::error('This warranty has expired, so a claim cannot be filed');
         }
         $customerId = null;
         if ($warranty['source_type'] === 'sale') {
