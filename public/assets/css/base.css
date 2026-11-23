@@ -293,3 +293,50 @@ td {
 .skeleton-photos .skeleton-block {
   min-height: 16rem;
 }
+
+/* Light/dark toggle */
+/* Rounded-square icon button. inline-flex centres the icon even where .btn is inline-block (public site). */
+.btn.theme-toggle[data-theme-toggle] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 0;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.btn.theme-toggle[data-theme-toggle] svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+}
+
+.btn.theme-toggle[data-theme-toggle]:hover svg {
+  transform: rotate(20deg);
+}
+
+.btn.theme-toggle[data-theme-toggle]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .btn.theme-toggle[data-theme-toggle] {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.theme-toggle[data-theme-toggle] svg {
+    transition: none;
+  }
+}

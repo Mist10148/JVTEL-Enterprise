@@ -430,11 +430,6 @@ main {
     display: flex;
   }
 
-  .site-theme-button {
-    padding: 6px 10px;
-    font-size: 0.85rem;
-  }
-
   .hero,
   .contact-layout {
     grid-template-columns: 1fr;

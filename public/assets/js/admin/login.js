@@ -15,9 +15,27 @@ const password = document.querySelector("#password");
 const passwordToggle = document.querySelector("#toggle-password");
 let signingIn = false;
 
+const capsWarning = document.querySelector("#caps-warning");
+const buttonLabel = button.querySelector(".login-submit-label");
+
 function showPassword(visible) {
   password.type = visible ? "text" : "password";
-  passwordToggle.textContent = visible ? "Hide password" : "Show password";
+  const label = visible ? "Hide password" : "Show password";
+  passwordToggle.setAttribute("aria-label", label);
+  passwordToggle.setAttribute("aria-pressed", String(visible));
+  passwordToggle.title = label;
+}
+
+function setBusy(busy) {
+  button.disabled = busy;
+  button.setAttribute("aria-busy", String(busy));
+  buttonLabel.textContent = busy ? "Signing in…" : "Sign in";
+}
+
+// Warn when Caps Lock is on while typing the password.
+function checkCaps(event) {
+  if (typeof event.getModifierState !== "function") return;
+  capsWarning.hidden = !event.getModifierState("CapsLock");
 }
 // Only a plain admin page name (plus its own query string) is accepted, so the
 // ?next= value can never send someone to another site.
@@ -45,7 +63,13 @@ if (isAdminPreviewMode()) {
   form.insertAdjacentElement("beforebegin", exit);
 } else {
   passwordToggle.hidden = false;
-  passwordToggle.addEventListener("click", () => showPassword(password.type === "password"));
+  passwordToggle.addEventListener("click", () => {
+    showPassword(password.type === "password");
+    password.focus();
+  });
+  password.addEventListener("keydown", checkCaps);
+  password.addEventListener("keyup", checkCaps);
+  password.addEventListener("blur", () => { capsWarning.hidden = true; });
 
   apiGet("auth/me.php")
     .then((session) => {
@@ -60,9 +84,9 @@ if (isAdminPreviewMode()) {
     event.preventDefault();
     if (signingIn) return;
     signingIn = true;
-    button.disabled = true;
+    setBusy(true);
     showPassword(false);
-    setMessage("Signing in…");
+    setMessage("");
     const values = Object.fromEntries(new FormData(form));
     try {
       const result = await apiPost("auth/login.php", values);
@@ -72,7 +96,7 @@ if (isAdminPreviewMode()) {
       setMessage(error.message, "error");
     } finally {
       signingIn = false;
-      button.disabled = false;
+      setBusy(false);
     }
   });
 }

@@ -8,51 +8,92 @@
     <link rel="stylesheet" href="../assets/css/base.css" />
     <link rel="stylesheet" href="../assets/css/admin.css" />
   </head>
-  <body class="accounting-screen">
+  <body class="login-screen">
+    <header class="login-topbar">
+      <a class="login-back" href="../index.html">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to website
+      </a>
+      <button class="btn login-theme" type="button" data-theme-toggle aria-label="Dark mode"></button>
+    </header>
+
     <main class="login-shell">
-      <section class="login-card card">
-        <img
-          class="admin-logo login-logo"
-          src="../assets/img/JVTEL-LOGO.png"
-          alt="JVTEL Enterprise logo"
-          width="76"
-          height="76"
-        />
-        <p class="accounting-eyebrow">JVTEL ENTERPRISE · STAFF</p>
-        <h1>Sign in</h1>
-        <p class="admin-muted">
-          Use your staff account to open the admin workspace.
-        </p>
-        <form id="login-form" class="admin-stack">
+      <section class="login-card card" aria-labelledby="login-title">
+        <div class="login-brand">
+          <img
+            class="admin-logo login-logo"
+            src="../assets/img/JVTEL-LOGO.png"
+            alt=""
+            width="56"
+            height="56"
+          />
+          <div>
+            <strong>MSMease</strong>
+            <small>JVTEL Enterprise</small>
+          </div>
+        </div>
+
+        <h1 id="login-title">Log in to your account</h1>
+        <p class="admin-muted">Welcome back. Enter your staff details to continue.</p>
+
+        <form id="login-form" class="login-form">
           <div class="admin-field">
-            <label for="email">Email</label
-            ><input
+            <label for="email">Email</label>
+            <input
               id="email"
               name="email"
               type="email"
               autocomplete="username"
+              placeholder="name@example.com"
               required
+              autofocus
             />
           </div>
           <div class="admin-field">
             <label for="password">Password</label>
             <div class="password-field">
-              <input id="password" name="password" type="password" autocomplete="current-password" required />
-              <button id="toggle-password" class="btn" type="button" aria-controls="password" hidden>Show password</button>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                id="toggle-password"
+                class="password-toggle"
+                type="button"
+                aria-controls="password"
+                aria-label="Show password"
+                aria-pressed="false"
+                title="Show password"
+                hidden
+              >
+                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
             </div>
+            <p id="caps-warning" class="login-hint" role="status" hidden>Caps Lock is on.</p>
           </div>
-          <button id="login-button" class="btn btn-primary" type="submit">
-            Sign in
+          <button id="login-button" class="btn btn-primary login-submit" type="submit">
+            <span class="login-spinner" aria-hidden="true"></span>
+            <span class="login-submit-label">Sign in</span>
           </button>
         </form>
+
         <p
           id="login-message"
           class="admin-message"
           role="status"
           aria-live="polite"
         ></p>
-        <button class="btn login-theme" type="button" data-theme-toggle>Dark mode</button>
+
+        <p class="login-footnote">
+          Forgot your password or need an account? Ask your store owner or admin.
+        </p>
       </section>
+      <p class="login-legal">© JVTEL Enterprise · Staff access only</p>
     </main>
     <script type="module" src="../assets/js/admin/login.js"></script>
   </body>

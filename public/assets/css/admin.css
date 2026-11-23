@@ -906,53 +906,213 @@ label:has(> input[type="radio"]) {
 }
 
 /* LOGIN */
+.login-screen {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, color-mix(in srgb, var(--admin-sky) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-bg) 0%, var(--admin-bg-end) 100%) fixed;
+  background-color: var(--color-bg);
+}
+
+.login-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100% - 32px, 1100px);
+  margin: 0 auto;
+  padding: 16px 0 0;
+}
+
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-back:hover {
+  color: var(--admin-link);
+}
+
 .login-shell {
   display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 16px;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px 16px 32px;
 }
 
 .login-card {
-  width: min(100%, 440px);
-  padding: 36px 32px;
+  width: min(100%, 420px);
+  padding: 32px;
+  border: 1px solid var(--color-border);
   border-radius: 20px;
+  background: var(--color-surface);
   box-shadow: var(--admin-shadow-lg);
 }
 
-/* Centred logo above the heading, as in the public call-to-action band. */
+/* Logo + brand name, matching the sidebar brand in the admin shell. */
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
 .login-logo {
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 16px;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
   border: 1px solid var(--color-border);
-  border-radius: 20px;
   box-shadow: var(--shadow);
 }
 
-.login-card > .accounting-eyebrow,
-.login-card > h1,
-.login-card > h1 + p {
-  text-align: center;
+.login-brand strong {
+  display: block;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.login-brand small {
+  display: block;
+  margin-top: 2px;
+  color: var(--admin-green);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .login-card h1 {
-  margin-bottom: 8px;
+  margin: 0 0 6px;
+  font-size: 1.5rem;
 }
 
-.login-card > h1 + p {
-  margin-bottom: 24px;
+.login-card h1 + p {
+  margin: 0 0 24px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
 }
 
-.login-card .btn {
+.login-form {
+  display: grid;
+  gap: 18px;
+}
+
+.login-form input {
+  width: 100%;
+  min-height: 44px;
+  background: var(--admin-tint-soft);
+}
+
+.login-form input:focus {
+  background: var(--color-surface);
+}
+
+/* Password input with a compact eye icon inside its right edge. */
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-muted);
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.password-toggle:hover {
+  color: var(--admin-link);
+  background: var(--admin-tint);
+}
+
+.password-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--admin-focus-ring);
+}
+
+.password-toggle .icon-eye-off,
+.password-toggle[aria-pressed="true"] .icon-eye {
+  display: none;
+}
+
+.password-toggle[aria-pressed="true"] .icon-eye-off {
+  display: block;
+}
+
+.login-hint {
+  margin: 2px 0 0;
+  color: var(--color-warning);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.login-submit {
   width: 100%;
   min-height: 46px;
+  margin-top: 4px;
+  border-radius: var(--admin-radius-pill);
   font-size: 1rem;
+}
+
+.login-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: login-spin 0.7s linear infinite;
+}
+
+.login-submit[aria-busy="true"] {
+  cursor: progress;
+}
+
+.login-submit[aria-busy="true"] .login-spinner {
+  display: inline-block;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spinner {
+    animation-duration: 2s;
+  }
 }
 
 /* Preview mode shows two stacked buttons in place of the form (login.js). */
 .login-card > .btn {
   display: flex;
+  width: 100%;
+  min-height: 46px;
 }
 
 .login-card > .btn + .btn {
@@ -960,7 +1120,7 @@ label:has(> input[type="radio"]) {
 }
 
 .login-card .admin-message {
-  margin-top: 20px;
+  margin-top: 16px;
   text-align: center;
 }
 
@@ -968,6 +1128,27 @@ label:has(> input[type="radio"]) {
 .login-card .admin-message:empty {
   min-height: 0;
   margin-top: 0;
+}
+
+.login-footnote {
+  margin: 24px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.login-legal {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 24px 20px;
+  }
 }
 
 /* Green section eyebrow, as above every public section title. */
@@ -1205,16 +1386,6 @@ label:has(> input[type="radio"]) {
   }
 }
 
-.password-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
-}
-
-.password-field .btn {
-  white-space: nowrap;
-}
-
 .workspace-loading .skeleton-block {
   min-height: 12rem;
 }
@@ -1230,9 +1401,4 @@ label:has(> input[type="radio"]) {
 
 .workspace-loading .skeleton-table .skeleton-block {
   min-height: 20rem;
-}
-
-.login-card > .login-theme {
-  width: auto;
-  margin: var(--space-3) auto 0;
 }

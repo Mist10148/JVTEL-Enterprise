@@ -63,9 +63,7 @@ function buildHeader() {
   const theme = el('button', 'btn site-theme-button');
   theme.type = 'button';
   theme.dataset.themeToggle = '';
-  const dark = document.documentElement.dataset.theme === 'dark';
-  theme.setAttribute('aria-pressed', String(dark));
-  theme.textContent = dark ? 'Light mode' : 'Dark mode';
+  window.paintThemeButton?.(theme);
 
   menu.addEventListener('click', () => {
     const open = header.classList.toggle('is-open');

@@ -57,8 +57,7 @@ function renderShell(initialPage) {
   themeButton.type = 'button';
   themeButton.className = 'btn';
   themeButton.dataset.themeToggle = '';
-  themeButton.setAttribute('aria-pressed', document.documentElement.dataset.theme === 'dark' ? 'true' : 'false');
-  themeButton.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+  window.paintThemeButton?.(themeButton);
 
   const signOut = document.createElement('button');
   signOut.type = 'button';

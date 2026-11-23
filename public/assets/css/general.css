@@ -30,7 +30,7 @@
 .site-nav { align-items: center; justify-content: center; flex-wrap: nowrap; gap: 4px; }
 .site-nav a { padding: 8px 10px; border-radius: 999px; color: var(--color-muted); white-space: nowrap; }
 .site-nav a[aria-current="page"] { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-primary); text-decoration: none; }
-.site-theme-button { flex: 0 0 auto; border-radius: 999px; white-space: nowrap; }
+.site-theme-button { flex: 0 0 auto; }
 .site-message { flex: 0 0 auto; white-space: nowrap; }
 @media (max-width: 1100px) {
   .site-header-inner { flex-wrap: wrap; min-height: 76px; }
@@ -44,7 +44,7 @@
   .site-brand img { width: 42px; height: 42px; }
   .site-brand-text strong { font-size: 1rem; }
   .site-brand-text span { font-size: .5rem; }
-  .site-theme-button, .site-menu-button { font-size: .78rem; padding: 7px; }
+  .site-menu-button { font-size: .78rem; padding: 7px; }
   .site-message { min-height: 38px; padding: 7px 9px; font-size: .78rem; }
 }
 
