@@ -4,7 +4,24 @@
 //   <script src="assets/js/theme.js"></script>
 
 const THEME_KEY = 'msmease-theme';
+const LAST_STAFF_KEY = THEME_KEY + ':last-staff';
 let themeStorageKey = THEME_KEY;
+
+// Staff pages only learn who is signed in after auth/me.php answers. Until then, use
+// the key of the last staff member on this browser so the page does not flash the
+// public theme first. The sign-in page keeps the public key.
+function isStaffWorkspacePage() {
+  const path = window.location.pathname;
+  return path.includes('/admin/') && !path.endsWith('/login.html');
+}
+
+if (isStaffWorkspacePage()) {
+  try {
+    themeStorageKey = localStorage.getItem(LAST_STAFF_KEY) || THEME_KEY;
+  } catch (error) {
+    themeStorageKey = THEME_KEY;
+  }
+}
 
 function getSavedTheme() {
   try {
@@ -73,6 +90,11 @@ function toggleTheme() {
 // Sign-in identifies which preference to apply. Public pages keep their own key.
 function useStaffTheme(user) {
   themeStorageKey = THEME_KEY + ':staff:' + user.business_id + ':' + user.id;
+  try {
+    localStorage.setItem(LAST_STAFF_KEY, themeStorageKey);
+  } catch (error) {
+    // Without storage the theme still switches once the user is known.
+  }
   applyTheme(getStartingTheme());
 }
 
