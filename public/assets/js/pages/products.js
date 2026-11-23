@@ -25,6 +25,8 @@ let requestId = 0;
 
 function addChoices(containerId, name, choices) {
   const container = document.getElementById(containerId);
+  // Clear old choices first, so pressing Retry does not list every brand twice.
+  container.replaceChildren();
   choices.forEach(choice => {
     const label = document.createElement('label');
     const input = document.createElement('input');

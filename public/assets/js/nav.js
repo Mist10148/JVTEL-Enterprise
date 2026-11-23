@@ -2,6 +2,7 @@
 // Add to a page with:  <script type="module" src="assets/js/nav.js"></script>
 import { apiGet } from './api.js';
 import './chatbot.js';
+import { setChatContact } from './chat-widget.js';
 
 const LINKS = [
   ['Home', 'index.html'],
@@ -28,7 +29,10 @@ function el(tag, className, text) {
 }
 
 function currentPage() {
-  return window.location.pathname.split('/').pop() || 'index.html';
+  const pageName = window.location.pathname.split('/').pop() || 'index.html';
+  // Some hosts serve pages without ".html" (for example /products), so add it back
+  // before comparing with the menu links.
+  return pageName.endsWith('.html') ? pageName : pageName + '.html';
 }
 
 function buildHeader() {
@@ -201,6 +205,9 @@ async function fillFooter(footer) {
       const link = footer.querySelector(`[data-social="${kind}"]`);
       if (url) { link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.hidden = false; }
     }
+    // The chat panel's "Contact JVTEL" link should also open Messenger once it is configured.
+    const chatContact = document.querySelector('.ai-panel .ai-contact');
+    if (chatContact) setChatContact(chatContact, business.messenger_url);
     if (messenger) {
       const cta = footer.querySelector('[data-messenger-cta]');
       if (cta) {

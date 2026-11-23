@@ -26,7 +26,8 @@ export function createProductCard(product, demo = false, showPlaceholderPrice = 
       unknown: 'Ask about availability',
     };
     const badgeClass = availability === 'out_of_stock' ? 'catalog-badge-out' : 'catalog-badge-stock';
-    badges.append(el('span', 'catalog-badge ' + badgeClass, labels[availability]));
+    // An availability value this page does not know yet falls back to "Ask about availability".
+    badges.append(el('span', 'catalog-badge ' + badgeClass, labels[availability] || labels.unknown));
   }
   card.append(imageArea, badges);
   if (product.brand) card.append(el('p', 'catalog-card-brand', product.brand));
