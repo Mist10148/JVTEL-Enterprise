@@ -129,6 +129,7 @@ export async function mountPage(root, { apiGet }) {
         });
       }
       renderCatalog(data.products);
+      refreshCartProducts(data.products);
       showStatus(productMessage, data.products.length + (data.products.length === 1 ? ' available product.' : ' available products.'));
       renderSale();
     } catch (error) {
@@ -139,6 +140,18 @@ export async function mountPage(root, { apiGet }) {
       catalogRows.replaceChildren();
       showMessage(productMessage, 'Could not load products. ' + error.message, true);
     }
+  }
+
+  // Cart lines keep the product as it was when it was added. After a reload, swap in the
+  // latest price and stock, otherwise a price change makes every checkout attempt fail.
+  // Products missing from a search result are left alone; they may just not match the search.
+  function refreshCartProducts(products) {
+    products.forEach(function (product) {
+      const line = cart.get(Number(product.id));
+      if (line) {
+        line.product = product;
+      }
+    });
   }
 
   function createQuantityCell(productId, product, qty) {
@@ -285,6 +298,7 @@ export async function mountPage(root, { apiGet }) {
     // Keep at least one payment row available.
     if (paymentLines.length > 1) {
       const removeButton = createButton('Remove payment');
+      removeButton.setAttribute('aria-label', 'Remove payment ' + (index + 1));
       removeButton.addEventListener('click', function () {
         paymentLines.splice(index, 1);
         renderSale();
