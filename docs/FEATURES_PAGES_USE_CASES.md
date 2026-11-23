@@ -6,14 +6,14 @@ This is the scope of the `school-prototype` branch. Status below reflects the co
 
 | Page | Features |
 |---|---|
-| Home | Store introduction, featured products, service information, approved reviews, hours |
+| Home | Store introduction, featured products, service information, featured approved reviews, hours |
 | About | History, mission, vision, brands, products and services, location |
-| Products | Live published catalog, search and filters, sorting, pagination, and customer-facing availability |
+| Products | Live published catalog, search, filters (brand, category, condition, price, availability), sorting, pagination, and customer-facing availability |
 | Services | Services, repair starting-price list and how the repair process works |
-| Contact | Phone, email, address, map and configured social links |
-| Testimonials | Approved reviews, read-only |
+| Contact | Phone, email, address, map and configured social links. The inquiry form opens the visitor's email app; nothing is stored on the server. |
+| Testimonials | Reviews approved in the database (with Facebook/Google source), read-only |
 | FAQ | Searchable questions by topic and inline public chat with suggested questions |
-| Warranty | Warranty policy by product type, brand service centers, claim requirements and lookup |
+| Warranty | Warranty policy by product type, brand service centers, claim requirements, and lookup by IMEI/serial or receipt number |
 
 Shared features: navigation, light/dark theme and the public chatbot. Both chatbots use one simple keyword RAG with Gemini; see [How the chatbot works](AI_ARCHITECTURE.md).
 
@@ -21,13 +21,13 @@ Shared features: navigation, light/dark theme and the public chatbot. Both chatb
 
 | Page | Features |
 |---|---|
-| Login | Staff sign-in, password visibility toggle, sign-out and theme control |
+| Login | Staff sign-in, password visibility toggle, Caps Lock warning, sign-out, automatic sign-out after inactivity, and theme control |
 | Dashboard | Today's completed sales, low-stock and out-of-stock counts, and products needing attention |
 | POS | Product search, cart, discounts, payment methods, checkout and optional IMEI or serial capture for covered devices |
 | Receipt | Printable sale receipt |
 | Inventory | Product management, stock levels, adjustments and movement history |
 | Customers | Customer records, purchase and warranty history |
-| Warranty | Warranty records and claims |
+| Warranty | Warranty records and claims (no claims on expired warranties; technicians update only their own repairs' claims) |
 | Staff directory | Owner-only, read-only list of staff records and their assigned roles |
 | Settings | Owner-only business profile, contact links, and checkout settings |
 | Staff assistant | Floating chat on admin pages that answers from shop data (stock counts; today's sales for owners and managers) |

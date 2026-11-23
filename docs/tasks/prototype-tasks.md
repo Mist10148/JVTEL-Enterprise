@@ -4,6 +4,8 @@
 
 Use this document as a checklist. Tick an item only after it works with real or safe sample data. Every protected action must be checked in the API as well as hidden in the screen.
 
+**Update (2026-11-23):** A bug sweep fixed checkout, warranty, inventory, settings and access issues and added receipt lookup on the warranty checker, the Condition filter and automatic sign-out. Every public and staff page (staff in preview mode) loaded in headless Chrome without script errors, and the public APIs were checked read-only against the development database. See the [CHANGELOG](../CHANGELOG.md).
+
 **Verification (2026-11-05, updated 2026-11-12):** A live API smoke test against the development database (temporary role accounts and products, all removed afterwards) covered sign-in/out, role gates, stock adjustments, split-payment checkout with receipt and warranty, rejection of bad sales, customers, warranty claims, and settings. Every public and admin page loaded in headless Chrome without script errors (admin pages in local preview mode). The chatbots were checked live on 2026-11-12. Items ticked below passed these checks; see [CHANGELOG.md](../CHANGELOG.md).
 
 ## CJ — Lead / AI / Database
@@ -113,7 +115,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] **Testimonials:** approved reviews, loading/empty/error states.
 - [x] **Customers:** search by name/phone, customer creation, loading/no-results/error states.
 - [x] **Customer Profile:** contact data, purchase history, warranty list, and allowed edit actions.
-- [x] **Warranty Checker/Claims:** IMEI/receipt lookup, coverage result, claim form/status for staff, and no-result state.
+- [x] **Warranty Checker/Claims:** IMEI/receipt lookup (customers choose which kind of number), coverage result, claim form/status for staff, and no-result state.
 
 ## Julia — Full-stack Dev 2 — Products, inventory, and sales
 
@@ -122,7 +124,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 ### Module and feature checklist
 
 - [x] Build product create/edit/list behavior with category, price, variant, publish, reorder, and image data.
-- [x] Build public product search and filters for keyword, brand, category, price, and availability.
+- [x] Build public product search and filters for keyword, brand, category, condition, price, and availability.
 - [x] Build inventory list, low-stock view, stock adjustment, and movement history.
 - [x] Build POS cart, quantity checks, discount calculation, payment selection, split payment, and completed sale flow.
 - [x] Create receipt data after a completed sale.
@@ -171,6 +173,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 ### Screen checklist
 
 - [x] **Login:** email/password validation, wrong-credential message, loading state, and redirect after success.
+- [x] **Auto sign-out (PRD US-05):** staff pages sign out after `SESSION_LIFETIME` with no activity and send any expired session to the sign-in page.
 - [x] **Admin navigation:** shows only allowed modules and has logout action.
 - [x] **Dashboard:** summary cards/widgets, no-data state, error state, and readable mobile layout.
 - [x] **Settings:** grouped fields, save confirmation, validation feedback, and owner-only controls.

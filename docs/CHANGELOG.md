@@ -2,6 +2,50 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-23 — Bug sweep, missing PRD features, and docs
+
+A review of the backend, the staff screens and the public site against the PRD and the coding guide. No database migration is needed.
+
+### Fixed — checkout and inventory
+
+- A sale discount could give a free item a negative line total. Rounding leftovers now go to the most expensive line.
+- A warranty of N days ended on day N + 1. `ends_on` is now the last covered day for new sales; older rows were not rewritten.
+- Untracked products had no quantity limit, so a huge quantity caused a server error. Each line now allows up to 9,999 units.
+- The product form accepted prices like `1e3`, `12.345` or one billion, which checkout could not read, so the item sold for ₱0. Both now share `src/Money.php`.
+- POS kept old prices for items already in the cart after a price change, so every checkout retry failed. Reloading the product list now updates the cart.
+- Inventory controls used a fixed owner/manager list instead of the permission settings. The stock panel also kept the old count after an adjustment and said "0 on hand" for untracked products.
+
+### Fixed — warranty, customers, settings and access
+
+- Claims could be filed on expired warranties, and a double click filed the same claim twice.
+- Technicians saw Repaired/Closed on every claim but can only update claims for their own repairs.
+- Technicians' purchase links in Customers led to an access-denied receipt page.
+- If Settings failed to load, saving the empty form erased the business profile and social links. The forms now stay locked until the data loads.
+- The staff assistant ignored module switches and permission overrides; it now needs inventory view for stock and dashboard view for sales.
+- Sign-in answered faster for unknown emails. Session cookies are HTTPS-only in production, unknown session IDs are refused, and PHP no longer deletes sessions before `SESSION_LIFETIME`.
+- The audit log now keeps cost, category and barcode changes on products, and the old values of profile and tax changes.
+- The public warranty checker could list every sale by counting receipt numbers. It now allows 20 lookups per browser session every 10 minutes.
+
+### Fixed — screens
+
+- Staff pages flashed the public theme before the signed-in user's theme loaded.
+- A reloaded receipt said "Sale recorded" again.
+- Home and Testimonials showed the built-in reviews even when staff un-approved them; reviews now come from the database.
+- Warranty results, the repair notice and mint cards kept light backgrounds in dark mode.
+- Products' Retry listed every brand twice; unknown availability values showed an empty badge; the menu missed the current page on hosts without `.html`; the chat's contact link ignored the saved Messenger link outside the FAQ.
+- The dashboard and settings pages loaded `theme.js` before the charset tag.
+
+### Added
+
+- **PW-11:** the public warranty checker can look up a receipt number as well as an IMEI or serial number.
+- **IN-03:** a Condition filter (Brand-new, Pre-owned) on the Products page.
+- **US-05:** staff pages sign out after `SESSION_LIFETIME` with no activity, and a `401` on any staff request opens the sign-in page. `auth/me.php` returns `session_lifetime`.
+
+### Docs
+
+- Rewrote the README (project description, features, team, roles, security, structure) and the PRD (v1.2 with statuses, business rules, flows, permissions matrix and glossary).
+- Updated the API reference, the Supabase migration list (migration 010), the feature inventory, the task checklist and the regression checks.
+
 ## 2026-11-22 — Staff navigation, chat, and warranty lookup
 
 - The sidebar and staff chat previously rebuilt on every admin page. Keep the shell mounted and replace the workspace content with wireframes while it loads. Combine the initial Inventory and Warranty requests. Checked sidebar visibility, page history, and retry and sign-in behavior under delayed or failed responses.
