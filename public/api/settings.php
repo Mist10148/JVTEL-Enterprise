@@ -40,6 +40,11 @@ try {
         $messenger = readSocialLink($in, 'messenger_url', MESSENGER_HOSTS, 'Messenger');
         $facebook = readSocialLink($in, 'facebook_url', FACEBOOK_HOSTS, 'Facebook');
 
+        // Keep the old values for the audit log (PRD US-03).
+        $oldProfile = $db->prepare('SELECT name, tagline, phone, email, address, hours, messenger_url, facebook_url FROM businesses WHERE id=?');
+        $oldProfile->execute([$businessId]);
+        $oldProfile = $oldProfile->fetch() ?: null;
+
         // A blank field clears the link. Older clients may omit both fields.
         $q = $db->prepare('UPDATE businesses SET name=?, tagline=?, phone=?, email=?, address=?, hours=?,
             messenger_url=CASE WHEN ?::boolean THEN ? ELSE messenger_url END,
@@ -50,7 +55,10 @@ try {
             Database::bool(array_key_exists('messenger_url', $in)), $messenger,
             Database::bool(array_key_exists('facebook_url', $in)), $facebook, $businessId,
         ]);
-        Audit::record($db, $businessId, $user['id'], 'business_profile_updated', 'businesses', $businessId, null, ['name'=>$name]);
+        Audit::record($db, $businessId, $user['id'], 'business_profile_updated', 'businesses', $businessId, $oldProfile, [
+            'name'=>$name, 'tagline'=>$tagline ?: null, 'phone'=>$phone ?: null, 'email'=>$email ?: null,
+            'address'=>$address ?: null, 'hours'=>$hours ?: null,
+        ]);
         $db->commit();
         Response::ok(['saved'=>true]);
     }
@@ -60,10 +68,19 @@ try {
         $vat=filter_var($in['vat_registered']??false, FILTER_VALIDATE_BOOLEAN);
         if(!is_numeric($rate)||(float)$rate<0||(float)$rate>100)Response::error('Tax rate must be between 0 and 100');
         $value=json_encode(['tax_rate'=>(float)$rate, 'tax_enabled'=>$taxEnabled]);
+        // Keep the old values for the audit log (PRD US-03).
+        $oldCheckout = $db->prepare("SELECT s.value, b.vat_registered FROM businesses b
+            LEFT JOIN settings s ON s.business_id=b.id AND s.key='checkout' WHERE b.id=?");
+        $oldCheckout->execute([$businessId]);
+        $oldRow = $oldCheckout->fetch();
+        $oldCheckout = $oldRow ? [
+            'checkout'=>$oldRow['value'] ? json_decode($oldRow['value'], true) : null,
+            'vat_registered'=>Auth::boolValue($oldRow['vat_registered']),
+        ] : null;
         $q=$db->prepare("INSERT INTO settings(business_id,key,value) VALUES(?,'checkout',?::jsonb) ON CONFLICT(business_id,key) DO UPDATE SET value=excluded.value,updated_at=now()");
         $q->execute([$businessId, $value]);
         $db->prepare('UPDATE businesses SET vat_registered=? WHERE id=?')->execute([Database::bool($vat), $businessId]);
-        Audit::record($db, $businessId, $user['id'], 'checkout_defaults_updated', 'settings', null, null, ['tax_rate'=>(float)$rate, 'tax_enabled'=>$taxEnabled, 'vat_registered'=>$vat]);
+        Audit::record($db, $businessId, $user['id'], 'checkout_defaults_updated', 'settings', null, $oldCheckout, ['tax_rate'=>(float)$rate, 'tax_enabled'=>$taxEnabled, 'vat_registered'=>$vat]);
         $db->commit();
         Response::ok(['saved'=>true]);
     }
