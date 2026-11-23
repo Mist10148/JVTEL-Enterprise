@@ -13,6 +13,14 @@ Use an isolated PostgreSQL database for checkout and settings writes. Restore th
 - In POS, sell three covered units with two device identifiers. Use a leading-zero IMEI and a mixed-case serial. Verify the public checker accepts both and the receipt shows one shared coverage entry. Verify a duplicate identifier and an underpaid attempt leave stock, audit history and warranties untouched. Repeat checkout without identifiers and check receipt lookup.
 - Under throttling, navigate several times in quick succession. The same sidebar should remain visible while the main area displays wireframes. Check the title, active link, Back and Forward, reload, direct links, and a modified click. Simulate an auth server error and an expired session to check retry and sign-in.
 - Delay Inventory and customer-detail responses. Start a second search, switch customers, or close the detail panel before the first response arrives. Check that only the latest result appears and a second Save cannot submit while the first is pending.
+- **Checkout rules (2026-11-23):** sell ₱100 + ₱100 + a ₱0 freebie with a ₱1.01 discount and check no `sale_items.line_total` is negative. Try a quantity of 10,000 on an untracked item (rejected). Sell a 7-day item and check `ends_on` is six days after `starts_on`.
+- **Prices:** in Inventory, save `1e3`, `12.345` and `1000000000` as a price (all rejected), then `15999.50` (saved and sellable in POS).
+- **Stale cart:** add an item in POS, change its price in Inventory in another tab, then press Complete sale. After the first rejection the cart shows the new price and the second attempt succeeds.
+- **Warranty:** filing a claim on an expired warranty is refused and the File claim button is hidden. Double-clicking File claim creates one claim. As a technician, Update appears only on claims for repairs assigned to you. On the public checker, look up a receipt number with "Receipt number" selected; the 21st lookup within 10 minutes shows the "Too many warranty checks" message.
+- **Settings:** block `settings.php` in DevTools and reload Settings; both forms stay disabled and nothing can be saved.
+- **Auto sign-out:** set `SESSION_LIFETIME=60`, sign in, leave a staff page untouched for a minute and check it opens the sign-in page; signing back in returns to the same page.
+- **Reviews:** set one testimonial's `is_approved` to false in a test database; it disappears from Home and Testimonials.
+- **Dark mode:** check the warranty results, the Services repair notice, the mint feature cards and the Testimonials highlight in dark mode.
 - Toggle the password with the keyboard and submit with Enter. Open both chat panels, verify pending and retry states, and use Escape to return focus to the launcher. Test FAQ quick questions and the Contact handoff in public chat.
 
 
