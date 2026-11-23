@@ -153,8 +153,15 @@ function readProductInput($db, $businessId, $input)
         Response::error('SKU, barcode and brand must be 80 characters or fewer');
     }
 
-    if (!is_numeric($cost) || !is_numeric($price) || (float) $cost < 0 || (float) $price < 0) {
-        Response::error('Prices must be numbers of zero or more');
+    // Use checkout's money rule so every saved price can also be sold in POS.
+    $costCents = moneyToCents($cost);
+    $priceCents = moneyToCents($price);
+
+    // ₱999,999,999.99 (in centavos) is the largest price checkout can read.
+    $largestCents = 99999999999;
+    if ($costCents === null || $priceCents === null || $costCents < 0 || $priceCents < 0
+        || $costCents > $largestCents || $priceCents > $largestCents) {
+        Response::error('Prices must be zero or more, below 1,000,000,000, with at most two decimal places');
     }
 
     if ($qty === false || $qty < 0 || $reorder === false || $reorder < 0) {
@@ -191,8 +198,8 @@ function readProductInput($db, $businessId, $input)
         'brand' => $brand === '' ? null : $brand,
         'image_url' => $imageUrl === '' ? null : $imageUrl,
         'variant' => json_encode(readVariant($input['variant'] ?? [])),
-        'cost_price' => $cost,
-        'selling_price' => $price,
+        'cost_price' => centsToMoney($costCents),
+        'selling_price' => centsToMoney($priceCents),
         'stock_qty' => $qty,
         'reorder_point' => $reorder,
         'category_id' => $categoryId,
@@ -336,6 +343,9 @@ function updateProduct($db, $businessId, $user, $input)
         Audit::record($db, $businessId, $user['id'], 'product_updated', 'products', $productId, $old, [
             'name' => $product['name'],
             'sku' => $product['sku'],
+            'barcode' => $product['barcode'],
+            'category_id' => $product['category_id'],
+            'cost_price' => $cost,
             'selling_price' => $product['selling_price'],
             'reorder_point' => $product['reorder_point'],
             'is_published' => $product['is_published'],
