@@ -35,6 +35,13 @@
               <button id="clear-filters" class="products-clear" type="button">Clear all</button>
               <fieldset><legend>Brand</legend><div id="brand-filters" class="filter-options"></div></fieldset>
               <fieldset><legend>Category</legend><div id="category-filters" class="filter-options"></div></fieldset>
+              <fieldset>
+                <legend>Condition</legend>
+                <div class="filter-options">
+                  <label><input type="checkbox" name="condition" value="New"> Brand-new</label>
+                  <label><input type="checkbox" name="condition" value="Pre-owned"> Pre-owned</label>
+                </div>
+              </fieldset>
 
               <fieldset><legend>Price range (&#8369;)</legend><div class="products-price-range"><label><span class="sr-only">Minimum price</span><input id="min-price" type="number" min="0" step="any" placeholder="Min"></label><label><span class="sr-only">Maximum price</span><input id="max-price" type="number" min="0" step="any" placeholder="Max"></label></div></fieldset>
 
