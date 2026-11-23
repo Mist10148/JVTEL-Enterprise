@@ -88,9 +88,12 @@ export async function mountPage(root, { apiGet, url }) {
       form.hidden = false;
 
       listItems(root.querySelector('#history-sales'), customer.sales, (sale) => {
+        const text = sale.receipt_no + ' · ' + formatPeso(sale.total) + ' · ' + formatDateTime(sale.created_at);
+        // Technicians can view customers but not receipts, so only link when the receipt will open.
+        if (!can('sales', 'view')) return text;
         const link = document.createElement('a');
         link.href = 'receipt.html?id=' + encodeURIComponent(sale.id);
-        link.textContent = sale.receipt_no + ' · ' + formatPeso(sale.total) + ' · ' + formatDateTime(sale.created_at);
+        link.textContent = text;
         return link;
       }, 'No purchases yet.');
       listItems(root.querySelector('#history-warranties'), customer.warranties,
@@ -133,7 +136,7 @@ export async function mountPage(root, { apiGet, url }) {
       if (request !== listRequest) return;
       rows.replaceChildren();
       if (customers.length === 0) {
-        rows.append(createEmptyRow(4, term ? 'No customers match your search.' : 'No customers saved yet.'));
+        rows.append(createEmptyRow(3, term ? 'No customers match your search.' : 'No customers saved yet.'));
       }
       customers.forEach((customer) => {
         const row = document.createElement('tr');
