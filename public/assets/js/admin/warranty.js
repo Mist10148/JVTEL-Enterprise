@@ -34,12 +34,21 @@ export async function mountPage(root, { apiGet, user }) {
     return cell;
   }
 
+  // Technicians may only update claims linked to a repair assigned to them (warranty.php).
+  function canUpdateClaim(claim) {
+    if (user?.role !== 'technician') return canEdit;
+    return canEdit && claim.technician_id != null && Number(claim.technician_id) === Number(user.id);
+  }
+
   let latestSearch = 0;
   let latestClaims = 0;
+  let filingClaim = false;
+  let hasSearched = false;
 
   async function searchWarranties() {
     const request = ++latestSearch;
     const term = searchInput.value.trim();
+    hasSearched = true;
     showStatus(warrantyMessage, 'Searching…');
     try {
       const warranties = await apiGet('warranty.php?view=warranties&q=' + encodeURIComponent(term));
@@ -52,11 +61,13 @@ export async function mountPage(root, { apiGet, user }) {
 
   function showWarranties(warranties) {
     warrantyRows.replaceChildren();
-    if (warranties.length === 0) warrantyRows.append(createEmptyRow(7, 'No warranty matches that search.'));
+    const emptyText = hasSearched ? 'No warranty matches that search.' : 'No warranty records yet.';
+    if (warranties.length === 0) warrantyRows.append(createEmptyRow(7, emptyText));
     warranties.forEach((w) => {
       const row = document.createElement('tr');
       const action = document.createElement('td');
-      if (canCreate) {
+      // The API refuses claims on expired warranties, so don't offer the button.
+      if (canCreate && w.status !== 'expired') {
         const file = createButton('File claim');
         file.addEventListener('click', () => openClaimForm(w));
         action.append(file);
@@ -79,7 +90,7 @@ export async function mountPage(root, { apiGet, user }) {
     claimForm.hidden = false;
     claimForm.elements.warranty_id.value = warranty.id;
     root.querySelector('#claim-title').textContent =
-      'File a claim · ' + (warranty.coverage || '') + (warranty.status === 'expired' ? ' (expired)' : '');
+      'File a claim · ' + (warranty.coverage || '');
     claimForm.elements.issue.focus();
   }
 
@@ -107,7 +118,7 @@ export async function mountPage(root, { apiGet, user }) {
   function claimRow(claim) {
     const row = document.createElement('tr');
     const options = (NEXT_STATUSES[claim.status] || []).filter((status) =>
-      ['approved', 'denied'].includes(status) ? isManager : canEdit,
+      ['approved', 'denied'].includes(status) ? isManager : canUpdateClaim(claim),
     );
 
     const update = document.createElement('td');
@@ -155,6 +166,11 @@ export async function mountPage(root, { apiGet, user }) {
   });
   claimForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    // A double click must not file the same claim twice.
+    if (filingClaim) return;
+    filingClaim = true;
+    const submitButton = claimForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
     try {
       const claim = await apiPost('warranty.php', {
         warranty_id: Number(claimForm.elements.warranty_id.value),
@@ -166,6 +182,9 @@ export async function mountPage(root, { apiGet, user }) {
       await loadClaims();
     } catch (error) {
       showMessage(warrantyMessage, error.message, true);
+    } finally {
+      filingClaim = false;
+      submitButton.disabled = false;
     }
   });
   root.querySelector('#cancel-claim').addEventListener('click', () => {
