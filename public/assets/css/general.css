@@ -174,3 +174,9 @@
 .reveal.is-visible { opacity: 1; transform: none; }
 /* Skip the animation when the visitor turns off motion. */
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* Dark mode: the mint card and its icon tile use light colors, so tint the dark surface instead. */
+[data-theme="dark"] .feature-card-mint { background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface)); border-color: var(--color-border); box-shadow: none; }
+[data-theme="dark"] .feature-card-mint .feature-title { color: var(--color-success); }
+[data-theme="dark"] .feature-card-mint .feature-description { color: var(--color-muted); }
+[data-theme="dark"] .feature-icon-mint { background: var(--color-surface); color: var(--color-success); }

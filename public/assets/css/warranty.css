@@ -117,3 +117,17 @@
 @media (max-width: 760px) { .warranty-claims { padding: 48px 0; } .warranty-claims-grid { grid-template-columns: 1fr; gap: 20px; } .warranty-claim-card { padding: 30px 24px; } }
 
 .footer-cta-warranty .footer-inquiry::after { content: '\2192'; margin-left: 10px; font-size: 1.2em; line-height: 1; }
+
+/* Dark mode: the status boxes above use light backgrounds, so tint the dark surface instead. */
+[data-theme="dark"] .warranty-status[data-kind="error"],
+[data-theme="dark"] .warranty-message.is-error { background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface)); color: var(--color-danger); }
+[data-theme="dark"] .warranty-status[data-kind="not-found"],
+[data-theme="dark"] .warranty-result,
+[data-theme="dark"] .warranty-message.is-not-found { background: color-mix(in srgb, var(--color-muted) 14%, var(--color-surface)); color: var(--color-text); }
+[data-theme="dark"] .warranty-result.is-active,
+[data-theme="dark"] .warranty-message.is-active { background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface)); color: var(--color-success); }
+[data-theme="dark"] .warranty-result.is-expired,
+[data-theme="dark"] .warranty-message.is-expired { background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface)); color: var(--color-warning); }
+[data-theme="dark"] .warranty-claim-checklist li::before { background: color-mix(in srgb, var(--color-success) 18%, var(--color-surface)); color: var(--color-success); }
+[data-theme="dark"] .warranty-reminders { background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface)); border-color: transparent; color: var(--color-text); }
+[data-theme="dark"] .warranty-reminders h2 { color: var(--color-text); }

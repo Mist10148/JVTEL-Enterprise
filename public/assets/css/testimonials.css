@@ -44,3 +44,6 @@
 @media (max-width: 760px) { .testimonials-invitation { padding-bottom: 40px; } }
 
 .footer-cta-testimonials .footer-inquiry::after { content: '\2192'; margin-left: 10px; font-size: 1.2em; line-height: 1; }
+
+/* Dark mode: tint the icon tile instead of using a light mint background. */
+[data-theme="dark"] .testimonials-highlight-icon { background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface)); color: var(--color-success); }

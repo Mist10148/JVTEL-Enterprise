@@ -113,3 +113,7 @@
 .footer-cta-services .footer-inquiry::after { content: '\2192'; margin-left: 10px; font-size: 1.2em; line-height: 1; }
 @media (max-width: 480px) { .services-main { padding: 0; } }
 
+
+/* Dark mode: replace the light yellow notice with a tint of the dark surface. */
+[data-theme="dark"] .repair-notice { background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface)); color: var(--color-text); }
+[data-theme="dark"] .repair-notice-icon { background: var(--color-surface); color: var(--color-warning); }
