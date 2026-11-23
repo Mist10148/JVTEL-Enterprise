@@ -2,7 +2,9 @@ import { apiGet } from './api.js';
 import { el } from './pages/common.js';
 
 // Real JVTEL reviews from Facebook and Google, lightly cleaned up for grammar.
-// All show on Testimonials; featured: true ones also show on the home page.
+// Migration 010 saves the same reviews in the testimonials table, where staff approve them.
+// This list adds the source (Facebook/Google) and the featured flag for the home page,
+// and is shown on its own only when the database cannot be reached.
 export const JVTEL_REVIEWS = [
   { customer_name: 'Nica Ferrer', rating: 5, source: 'Google', created_at: '2026-09-22', featured: true,
     message: 'Highly recommended shop in Marymart Mall! The staff are very friendly and their phones and gadgets are super affordable. I love the freebies that came with my purchase. I will definitely buy here again!' },
@@ -55,18 +57,30 @@ export function createReviewCard(review) {
 
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
-// Chosen reviews first, then approved database reviews (falls back to chosen only).
+function isOldPlaceholder(review) {
+  return review.customer_name === 'Sample Customer' && String(review.message).includes('(placeholder');
+}
+
+// Adds the source and featured flag from the list above to a database review.
+function addKnownDetails(review) {
+  const known = JVTEL_REVIEWS.find(item => sameName(item.customer_name, review.customer_name));
+  return known ? { ...review, source: known.source, featured: known.featured } : review;
+}
+
+// Approved reviews from the database, so a review staff un-approve disappears from the site.
+// The built-in list is used only if the database cannot be reached or has no reviews yet
+// (for example before migration 010 is applied).
 export async function getReviews({ featuredOnly = false } = {}) {
-  const chosen = featuredOnly ? JVTEL_REVIEWS.filter(review => review.featured) : JVTEL_REVIEWS;
-  if (featuredOnly) return chosen;
-  let extra = [];
+  let reviews = [];
   try {
     const fromDatabase = await apiGet('testimonials.php');
-    extra = (Array.isArray(fromDatabase) ? fromDatabase : []).filter(review =>
-      !(review.customer_name === 'Sample Customer' && review.message.includes('(placeholder')) && // skip the old sample
-      !JVTEL_REVIEWS.some(known => sameName(known.customer_name, review.customer_name)));      // skip duplicates
+    reviews = (Array.isArray(fromDatabase) ? fromDatabase : [])
+      .filter(review => !isOldPlaceholder(review))
+      .map(addKnownDetails);
   } catch (error) {
-    // Database unavailable: show only the chosen reviews.
+    reviews = [];
   }
-  return [...chosen, ...extra];
+  if (reviews.length === 0) reviews = JVTEL_REVIEWS;
+
+  return featuredOnly ? reviews.filter(review => review.featured) : reviews;
 }

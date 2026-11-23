@@ -16,7 +16,7 @@ function showPlaceholders(message) {
   setStatus(listStatus, message);
 }
 
-// Shows the chosen JVTEL reviews (from reviews.js) plus any newer approved ones.
+// Shows the approved reviews from the database (see getReviews in reviews.js).
 async function loadReviews() {
   showListSkeleton(list, listStatus, 6, 'Loading reviews');
   const reviews = await getReviews();
