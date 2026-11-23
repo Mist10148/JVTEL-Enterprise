@@ -15,6 +15,7 @@ Run `database/schema.sql` once for a new project, then run `database/seed.sql`. 
 | `007_business_timestamps.sql` | Business timestamps and update triggers |
 | `008_public_chat_reviews.sql` | Nothing |
 | `009_jvtel_business_update.sql` | `products.track_stock` (gadget-only stock), JVTEL categories, Cash/GCash only, the `repair_services` price list, FAQs and sample-product warranty days |
+| `010_real_customer_reviews.sql` | JVTEL's real customer reviews as approved testimonials; hides the old sample review. The Home and Testimonials pages read these. |
 | `20261108_bank_reconciliation.sql` | Nothing |
 
 Apply every migration anyway, in filename order, so the database matches `database/verify_schema.sql` and later migrations. The tables the prototype does not use can stay empty.
