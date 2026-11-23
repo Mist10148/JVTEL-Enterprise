@@ -1,10 +1,14 @@
-import { apiPost, apiPut } from '../api.js';
+import { apiPost, apiPut, can } from '../api.js';
 import { formatPeso, formatDateTime } from './format.js';
 import { showMessage, showStatus, createCell, createButton, createEmptyRow, debounce } from './ui-helpers.js';
 
 export async function mountPage(root, { apiGet, user }) {
   // These mirror the API rules. The API still rejects anyone who is not allowed.
-  const CAN_EDIT = ['owner', 'manager'].includes(user.role);
+  // inventory.php checks "create" for new products and stock adjustments (POST)
+  // and "edit" for product changes (PUT), so the screen checks the same permissions.
+  const CAN_CREATE = can('inventory', 'create');
+  const CAN_EDIT = can('inventory', 'edit');
+  const CAN_USE_FORM = CAN_CREATE || CAN_EDIT;
   const CAN_SEE_COST = ['owner', 'manager', 'bookkeeper'].includes(user.role);
 
   const VARIANT_FIELDS = { storage: 'variant_storage', color: 'variant_color', condition: 'variant_condition' };
@@ -41,6 +45,7 @@ export async function mountPage(root, { apiGet, user }) {
   let products = [];
   let productRequest = 0;
   let stockProductId = null;
+  let stockProductName = '';
   let savingProduct = false;
   let adjustingStock = false;
 
@@ -172,13 +177,13 @@ export async function mountPage(root, { apiGet, user }) {
       const editButton = createButton('Edit');
       editButton.addEventListener('click', () => fillFormForEdit(product));
       cell.append(editButton);
+    }
 
-      // Stock can only be adjusted for products whose stock is counted.
-      if (isTrue(product.track_stock)) {
-        const adjustButton = createButton('Adjust stock');
-        adjustButton.addEventListener('click', () => openStockTools(product, true));
-        cell.append(adjustButton);
-      }
+    // Stock can only be adjusted for products whose stock is counted.
+    if (CAN_CREATE && isTrue(product.track_stock)) {
+      const adjustButton = createButton('Adjust stock');
+      adjustButton.addEventListener('click', () => openStockTools(product, true));
+      cell.append(adjustButton);
     }
 
     return cell;
@@ -289,11 +294,18 @@ export async function mountPage(root, { apiGet, user }) {
     }
   }
 
+  // Untracked products have no stock count, so don't claim "0 on hand" for them.
+  function setStockTitle(name, stockQty) {
+    const stockText = stockQty === null ? 'Stock not tracked' : stockQty + ' on hand';
+    root.querySelector('#stock-tools-title').textContent = name + ' · ' + stockText;
+  }
+
   function openStockTools(product, allowAdjust) {
     if (adjustingStock) return;
     // Remember which product subsequent stock adjustments should affect.
     stockProductId = product.id;
-    root.querySelector('#stock-tools-title').textContent = product.name + ' · ' + product.stock_qty + ' on hand';
+    stockProductName = product.name;
+    setStockTitle(product.name, isTrue(product.track_stock) ? product.stock_qty : null);
     adjustForm.hidden = !allowAdjust;
     adjustForm.reset();
     showStatus(adjustMessage, '');
@@ -305,9 +317,9 @@ export async function mountPage(root, { apiGet, user }) {
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
 
-    if (savingProduct || !CAN_EDIT) return;
     const data = Object.fromEntries(new FormData(form));
     const id = data.id;
+    if (savingProduct || (id ? !CAN_EDIT : !CAN_CREATE)) return;
     delete data.id;
 
     // Replace the separate variant inputs with the nested object expected by the API.
@@ -344,7 +356,7 @@ export async function mountPage(root, { apiGet, user }) {
 
   adjustForm.addEventListener('submit', async function (event) {
     event.preventDefault();
-    if (adjustingStock || !CAN_EDIT || !stockProductId) return;
+    if (adjustingStock || !CAN_CREATE || !stockProductId) return;
     const change = Number(root.querySelector('#adjust-change').value);
     const note = root.querySelector('#adjust-note').value.trim();
 
@@ -370,6 +382,7 @@ export async function mountPage(root, { apiGet, user }) {
       if (adjustedProductId === stockProductId) {
         adjustForm.reset();
         showMessage(adjustMessage, 'Stock updated. Now ' + result.stock_qty + ' on hand.');
+        setStockTitle(stockProductName, result.stock_qty);
         await loadMovements(adjustedProductId);
       }
     } catch (error) {
@@ -398,10 +411,10 @@ export async function mountPage(root, { apiGet, user }) {
   });
 
   // Staff who cannot add or edit products only see the list.
-  formCard.hidden = !CAN_EDIT;
+  formCard.hidden = !CAN_USE_FORM;
   root.querySelector('#cost-field').hidden = !CAN_SEE_COST;
   root.querySelector('.cost-column').hidden = !CAN_SEE_COST;
 
-  if (CAN_EDIT) await loadWorkspace();
+  if (CAN_USE_FORM) await loadWorkspace();
   else await loadProducts();
 }
