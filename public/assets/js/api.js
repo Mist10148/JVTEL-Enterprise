@@ -93,6 +93,11 @@ async function request(method, path, body, signal) {
   if (!result.ok) {
     const apiError = new Error(result.error || "Request failed");
     apiError.status = response.status;
+    // The session ended (for example after inactivity). Send staff to sign in instead of
+    // showing "Please sign in first" on a save button. Sign-in requests handle 401 themselves.
+    if (response.status === 401 && adminPage && !path.startsWith("auth/")) {
+      goToSignIn();
+    }
     throw apiError;
   }
 
@@ -125,6 +130,12 @@ export function isSafeAdminPage(pageName) {
 }
 
 let currentPermissions = null;
+// Seconds of inactivity before the server signs staff out. me.php sends the real value.
+let sessionLifetimeSeconds = 1800;
+
+export function sessionLifetime() {
+  return sessionLifetimeSeconds;
+}
 
 // Feature permissions for the signed-in user ({ feature: { view, create, edit, delete } }).
 export function userPermissions() {
@@ -174,6 +185,7 @@ export async function refreshUser(signal) {
     if (signal?.aborted) return null;
     setCsrfToken(data.csrf_token);
     currentPermissions = data.permissions || {};
+    if (Number(data.session_lifetime) > 0) sessionLifetimeSeconds = Number(data.session_lifetime);
     window.useStaffTheme?.(data.user);
     return data.user;
   } catch (error) {

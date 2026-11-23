@@ -1,4 +1,4 @@
-import { apiGet, goToSignIn, refreshUser, userPermissions } from '../api.js';
+import { apiGet, apiPost, goToSignIn, isAdminPreviewMode, refreshUser, sessionLifetime, userPermissions } from '../api.js';
 import { makeSkeleton } from '../loading.js';
 import { allowedPage } from './access.js';
 
@@ -67,6 +67,7 @@ export function startWorkspace(updateShell) {
   }
 
   openPage(new URL(initialUrl), false);
+  startIdleSignOut();
   if (new URL(initialUrl).pathname.endsWith('/receipt.html')) return;
 
   document.addEventListener('click', (event) => {
@@ -91,6 +92,33 @@ export function startWorkspace(updateShell) {
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) openPage(new URL(window.location.href), false);
   });
+}
+
+// PRD US-05: sign staff out after a period with no clicks, typing or scrolling, so
+// customer details are not left on an unattended screen. The server has the same
+// limit; this timer just makes the screen react without waiting for the next request.
+function startIdleSignOut() {
+  if (isAdminPreviewMode()) return;
+  let idleTimer;
+
+  async function signOutForInactivity() {
+    try {
+      await apiPost('auth/logout.php', {});
+    } catch (error) {
+      // The server may have ended the session already; sign-in still works.
+    }
+    goToSignIn();
+  }
+
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(signOutForInactivity, sessionLifetime() * 1000);
+  }
+
+  ['pointerdown', 'keydown', 'scroll'].forEach((eventName) => {
+    window.addEventListener(eventName, resetIdleTimer, { passive: true });
+  });
+  resetIdleTimer();
 }
 
 async function loadTemplate(url, signal) {
