@@ -35,10 +35,18 @@ set_exception_handler(function ($e) {
     Response::error($message, 500);
 });
 
+// PHP deletes idle session files after gc_maxlifetime (24 minutes by default).
+// Match it to SESSION_LIFETIME so staff are not signed out earlier than configured.
+ini_set('session.gc_maxlifetime', (string) env('SESSION_LIFETIME', 1800));
+// Refuse session ids the server never created.
+ini_set('session.use_strict_mode', '1');
+
 session_name(env('SESSION_NAME', 'msmease_session'));
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
+    // Only send the cookie over HTTPS on the live site; local XAMPP uses plain http.
+    'secure' => env('APP_ENV', 'development') === 'production',
 ]);
 session_start();
 

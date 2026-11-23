@@ -2,6 +2,9 @@
 
 class Auth
 {
+    // A hash of a throwaway password, used to keep sign-in timing the same for unknown emails.
+    private const DUMMY_HASH = '$2y$10$NDFRvXGHTVDaZIK8QZuoWewPaP1bMybKDjzb9Ik49ZzxkFTOvo87e';
+
     // Checks email + password. Returns the user (without password) or null.
     public static function login($email, $password)
     {
@@ -15,11 +18,12 @@ class Auth
         $stmt->execute([env('DEFAULT_BUSINESS_ID', 1), $email]);
         $user = $stmt->fetch();
 
-        if (!$user || !self::boolValue($user['is_active'])) {
-            return null;
-        }
+        // Always check a password, even for an unknown email. Otherwise unknown emails
+        // answer faster, and the timing would tell an attacker which emails exist.
+        $hash = $user ? $user['password_hash'] : self::DUMMY_HASH;
+        $passwordMatches = password_verify($password, $hash);
 
-        if (!password_verify($password, $user['password_hash'])) {
+        if (!$user || !self::boolValue($user['is_active']) || !$passwordMatches) {
             return null;
         }
 
