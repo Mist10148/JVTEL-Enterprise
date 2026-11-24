@@ -1,8 +1,10 @@
 import { apiPut } from "../api.js";
+import { attachPhoneValidation } from "../phone-validation.js";
 
 export async function mountPage(root, { apiGet }) {
   const profileForm = root.querySelector("#business-form");
   const checkoutForm = root.querySelector("#defaults-form");
+  attachPhoneValidation(profileForm.elements.phone, { allowMultiple: true });
 
   // Last loaded or saved values per form, used by "Discard changes" since form.reset() would blank them
   const savedValues = new Map();
@@ -59,6 +61,10 @@ export async function mountPage(root, { apiGet }) {
 
   // Disabled fields are left out of FormData, so read the values before locking the form
   async function saveForm(form, messageId, action, successText) {
+    if (form === profileForm && !form.elements.phone.checkValidity()) {
+      form.elements.phone.reportValidity();
+      return;
+    }
     const values = readForm(form);
     setFormDisabled(form, true);
     try {

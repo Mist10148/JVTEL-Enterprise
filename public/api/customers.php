@@ -137,7 +137,7 @@ function customerValues($input)
     $notes = trim((string) ($input['notes'] ?? ''));
     $tags = $input['tags'] ?? [];
     if ($name === '' || strlen($name) > 160) Response::error('Customer name is required and must be under 160 characters');
-    if ($phone !== '' && (strlen($phone) > 40 || !preg_match('/^[0-9+().\-\s]+$/', $phone))) Response::error('Enter a valid phone number');
+    if ($phone !== '' && !isValidPhoneNumber($phone)) Response::error('Enter a Philippine mobile number as 09XXXXXXXXX or +639XXXXXXXXX');
     if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254)) Response::error('Enter a valid email address');
     if (strlen($notes) > 3000) Response::error('Customer notes must be under 3000 characters');
     if (!is_array($tags) || count($tags) > 20) Response::error('Provide up to 20 customer tags');

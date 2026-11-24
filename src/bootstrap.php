@@ -9,6 +9,7 @@ require_once __DIR__ . '/Response.php';
 require_once __DIR__ . '/Auth.php';
 require_once __DIR__ . '/Audit.php';
 require_once __DIR__ . '/Money.php';
+require_once __DIR__ . '/Validation.php';
 require_once __DIR__ . '/Gemini.php';
 require_once __DIR__ . '/SalesSummary.php';
 require_once __DIR__ . '/SimpleRag.php';

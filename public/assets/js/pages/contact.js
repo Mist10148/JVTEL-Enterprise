@@ -1,8 +1,10 @@
 import { loadSite } from '../nav.js';
 import { mapLink } from './common.js';
+import { attachPhoneValidation } from '../phone-validation.js';
 
 const form = document.querySelector('#inquiry-form');
 const status = document.querySelector('#inquiry-status');
+attachPhoneValidation(form.elements.phone);
 
 async function fillContactDetails() {
   try {

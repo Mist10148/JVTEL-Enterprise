@@ -2,6 +2,7 @@ import { apiPost, apiPut, can } from '../api.js';
 import { makeSkeleton } from '../loading.js';
 import { formatPeso, formatDate, formatDateTime, statusLabel } from './format.js';
 import { showMessage, showStatus, createCell, createEmptyRow, debounce } from './ui-helpers.js';
+import { attachPhoneValidation } from '../phone-validation.js';
 
 export async function mountPage(root, { apiGet, url }) {
   const search = root.querySelector('#customer-search');
@@ -9,6 +10,7 @@ export async function mountPage(root, { apiGet, url }) {
   const listMessage = root.querySelector('#list-message');
   const panel = root.querySelector('#customer-panel');
   const form = root.querySelector('#customer-form');
+  attachPhoneValidation(form.elements.phone);
   const formMessage = root.querySelector('#form-message');
   const save = root.querySelector('#save-customer');
   const panelTitle = root.querySelector('#panel-title');
@@ -290,6 +292,10 @@ export async function mountPage(root, { apiGet, url }) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!form.elements.phone.checkValidity()) {
+      form.elements.phone.reportValidity();
+      return;
+    }
     if (saving || !canSave || panel.hidden) return;
     const request = detailRequest;
     const values = Object.fromEntries(new FormData(form));

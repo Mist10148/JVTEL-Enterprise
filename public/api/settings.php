@@ -36,7 +36,7 @@ try {
         $email=trim($in['email']??'');
         $address=trim($in['address']??'');
         $hours=trim($in['hours']??'');
-        if($name===''||strlen($name)>160||strlen($tagline)>250||strlen($phone)>40||strlen($email)>254||($email!==''&&!filter_var($email, FILTER_VALIDATE_EMAIL))||strlen($address)>500||strlen($hours)>1000)Response::error('Check the business profile fields and try again');
+        if($name===''||strlen($name)>160||strlen($tagline)>250||($phone!==''&&!isValidPhoneNumber($phone, true))||strlen($email)>254||($email!==''&&!filter_var($email, FILTER_VALIDATE_EMAIL))||strlen($address)>500||strlen($hours)>1000)Response::error('Check the business profile fields and try again');
         $messenger = readSocialLink($in, 'messenger_url', MESSENGER_HOSTS, 'Messenger');
         $facebook = readSocialLink($in, 'facebook_url', FACEBOOK_HOSTS, 'Facebook');
 
