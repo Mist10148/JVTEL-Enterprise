@@ -1,19 +1,9 @@
-// Shared public header, footer, theme toggle and chat button for every public page.
+// Shared public footer, site data and chat button for every public page.
 // Add to a page with:  <script type="module" src="assets/js/nav.js"></script>
 import { apiGet } from './api.js';
 import './chatbot.js';
 import { setChatContact } from './chat-widget.js';
 
-const LINKS = [
-  ['Home', 'index.html'],
-  ['About', 'about.html'],
-  ['Products', 'products.html'],
-  ['Services', 'services.html'],
-  ['Warranty', 'warranty.html'],
-  ['Testimonials', 'testimonials.html'],
-  ['FAQ', 'faq.html'],
-  ['Contact', 'contact.html'],
-];
 // Fetched once and shared with page scripts (Home, About, Contact, FAQ).
 let siteRequest = null;
 export function loadSite() {
@@ -33,53 +23,6 @@ function currentPage() {
   // Some hosts serve pages without ".html" (for example /products), so add it back
   // before comparing with the menu links.
   return pageName.endsWith('.html') ? pageName : pageName + '.html';
-}
-
-function buildHeader() {
-  const header = el('header', 'site-header');
-  const inner = el('div', 'container site-header-inner');
-
-  const brand = el('a', 'site-brand');
-  brand.href = 'index.html';
-  const logo = document.createElement('img');
-  logo.src = 'assets/img/JVTEL-LOGO.png';
-  logo.alt = '';
-  const brandText = el('span', 'site-brand-text');
-  brandText.append(el('strong', '', 'JVTEL'), el('span', '', 'ENTERPRISE'));
-  brand.append(logo, brandText);
-
-  const menu = el('button', 'btn site-menu-button', 'Menu');
-  menu.type = 'button';
-  menu.setAttribute('aria-expanded', 'false');
-  menu.setAttribute('aria-controls', 'site-nav');
-
-  const nav = el('nav', 'site-nav');
-  nav.id = 'site-nav';
-  nav.setAttribute('aria-label', 'Main');
-  const page = currentPage();
-  LINKS.forEach(([label, href]) => {
-    const link = el('a', '', label);
-    link.href = href;
-    if (href === page) link.setAttribute('aria-current', 'page');
-    nav.append(link);
-  });
-
-  const theme = el('button', 'btn site-theme-button');
-  theme.type = 'button';
-  theme.dataset.themeToggle = '';
-  window.paintThemeButton?.(theme);
-
-  menu.addEventListener('click', () => {
-    const open = header.classList.toggle('is-open');
-    menu.setAttribute('aria-expanded', String(open));
-  });
-
-  const message = el('a', 'btn btn-primary general-button site-message', 'Message Us');
-  message.href = 'contact.html';
-
-  inner.append(brand, menu, nav, theme, message);
-  header.append(inner);
-  return header;
 }
 
 function footerLink(label, href, className = '') {
@@ -228,8 +171,7 @@ skip.href = '#main';
 const main = document.querySelector('main');
 if (main && !main.id) main.id = 'main';
 
-const header = buildHeader();
 const footer = buildFooter();
-document.body.prepend(skip, header);
+document.body.prepend(skip);
 document.body.append(footer);
 fillFooter(footer);

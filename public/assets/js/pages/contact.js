@@ -1,6 +1,9 @@
 import { loadSite } from '../nav.js';
 import { mapLink } from './common.js';
 import { attachPhoneValidation } from '../phone-validation.js';
+import { revealOnScroll } from '../reveal.js';
+
+revealOnScroll('.contact-channel .service-card-icon');
 
 const form = document.querySelector('#inquiry-form');
 const status = document.querySelector('#inquiry-status');

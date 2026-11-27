@@ -8,7 +8,7 @@
 .about-hero h1 { max-width: 720px; color: #fff; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1.1; }
 .about-hero p { max-width: 570px; margin: 0; color: #fff; font-size: 1.1rem; }
 .about-story { padding: 70px 0; background: var(--color-surface); }
-.about-story-inner { max-width: 1120px; display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(32px, 6vw, 75px); }
+.about-story-inner { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 30px; }
 .about-story-photo { display: grid; place-items: center; min-height: 415px; border-radius: 16px; background: linear-gradient(135deg, #c9dbef, #e6eff9 50%, #b9cde5); color: #526b8d; text-align: center; font-size: 1.4rem; font-weight: 700; }
 .about-story-photo small { font-size: .8rem; font-weight: 400; }
 .about-story-photo { overflow: hidden; }
@@ -20,7 +20,9 @@
 .about-milestones .badge { padding: 7px 14px; background: #eaf2ff; color: #205bb8; font-weight: 700; }
 .about-milestones .about-milestone-green { background: #e7f7ed; color: #137b3c; }
 .about-details { max-width: 1120px; padding-top: 10px; }
-@media (max-width: 760px) { .about-hero-inner { padding-top: 50px; padding-bottom: 60px; } .about-hero::after { opacity: .4; } .about-story { padding: 48px 0; } .about-story-inner { grid-template-columns: 1fr; gap: 30px; } .about-story-photo { min-height: 270px; } }
+@media (max-width: 760px) { .about-hero-inner { padding-top: 50px; padding-bottom: 60px; } .about-hero::after { opacity: .4; } }
+@media (max-width: 900px) { .about-story { padding-block: var(--public-section-space); } .about-story-photo { min-height: clamp(220px, 46vw, 400px); } }
+@media (min-width: 901px) { .about-story-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 75px); } }
 
 /* About page statistics and purpose. */
 .about-stats { padding: 55px 0; background: linear-gradient(105deg, #2159c8, #32afe9); color: #fff; }
@@ -49,21 +51,26 @@
 .about-advantages-eyebrow { margin: 0; color: var(--color-success); font-weight: 800; text-transform: uppercase; }
 .about-advantages h2 { margin: 3px 0 36px; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
 .about-advantages h2 span { color: var(--color-primary); }
-.about-advantages-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-@media (max-width: 850px) { .about-advantages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .about-advantages { padding: 48px 0; } .about-advantages-grid { grid-template-columns: 1fr; } }
+.about-advantages-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (width < 520px) { .about-advantages { padding: 48px 0; } }
 
 /* About page offerings use the shared service-card component. */
 .about-offerings { padding: 70px 0 90px; background: linear-gradient(180deg, #f8fafc, #dbeafd); text-align: center; }
 .about-offerings-inner { max-width: 1080px; }
 .about-offerings-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
 .about-offerings h2 { margin: 3px 0 32px; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
-.about-offerings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+.about-offerings-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 [data-theme="dark"] .about-offerings { background: linear-gradient(180deg, #182331, #1b304d); }
 [data-theme="dark"] .about-offerings-eyebrow { color: #6cdb94; }
 [data-theme="dark"] .about-offerings h2 { color: #edf4ff; }
-@media (max-width: 760px) { .about-offerings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
-@media (max-width: 480px) { .about-offerings { padding: 48px 0; } .about-offerings-grid { grid-template-columns: 1fr; } }
+@media (width < 520px) { .about-offerings { padding: 48px 0; } }
+@media (min-width: 520px) {
+  .about-advantages-grid, .about-offerings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .about-advantages-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .about-offerings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+}
 
 /* About page team cards reuse the shared image-card component. */
 .about-team { padding: 70px 0 90px; background: #dbeafd; text-align: center; }

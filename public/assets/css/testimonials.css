@@ -25,15 +25,17 @@
 .testimonials-highlight p { margin: 0; color: var(--color-muted); }
 .testimonials-highlight-card > a { min-width: 240px; }
 .testimonials-reviews { padding: 48px 0 76px; background: linear-gradient(180deg, var(--color-surface), #e2efff); }
-.testimonials-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.testimonials-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .testimonials-grid .review-card { min-height: 220px; border: 1px solid var(--color-border); box-shadow: none; }
 .testimonials-grid .review-card-stars { color: #e9a400; }
 #review-status:empty { display: none; }
 #review-status:not(:empty) { margin-bottom: 20px; }
 [data-theme="dark"] .testimonials-reviews { background: linear-gradient(180deg, var(--color-surface), #1b304d); }
 [data-theme="dark"] .testimonials-highlight h2 { color: #6cdb94; }
-@media (max-width: 760px) { .testimonials-hero-inner { min-height: 270px; padding-top: 55px; padding-bottom: 55px; } .testimonials-hero-squares { right: -65px; opacity: .4; } .testimonials-highlight, .testimonials-reviews { padding: 40px 0; } .testimonials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
-@media (max-width: 480px) { .testimonials-main { padding: 0; } .testimonials-highlight-card { padding: 24px; } .testimonials-highlight-copy { gap: 14px; } .testimonials-highlight-card > a { width: 100%; min-width: 0; } .testimonials-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .testimonials-hero-inner { min-height: 270px; padding-top: 55px; padding-bottom: 55px; } .testimonials-hero-squares { right: -65px; opacity: .4; } .testimonials-highlight, .testimonials-reviews { padding: 40px 0; } }
+@media (max-width: 480px) { .testimonials-main { padding: 0; } .testimonials-highlight-card { padding: 24px; } .testimonials-highlight-copy { gap: 14px; } .testimonials-highlight-card > a { width: 100%; min-width: 0; } }
+@media (min-width: 520px) { .testimonials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .testimonials-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
 
 .testimonials-invitation { padding: 0 0 64px; background: #e2efff; }
 .testimonials-invitation > .container { max-width: 1120px; }

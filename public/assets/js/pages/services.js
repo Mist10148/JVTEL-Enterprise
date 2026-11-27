@@ -1,5 +1,6 @@
 import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { loadSite } from '../nav.js';
+import { revealOnScroll } from '../reveal.js';
 import { el } from './common.js';
 import { repairFallback } from './repair-fallback.js';
 
@@ -11,6 +12,9 @@ const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP'
 let repairs = null;
 let usingFallback = false;
 let category = 'all';
+
+revealOnScroll('.services-overview .service-card-icon');
+revealOnScroll('.repair-step-number');
 
 // The API supplies names and prices, so classify known repairs by name and leave
 // any new or unrecognized services visible under All and in search results.
@@ -67,6 +71,7 @@ function render() {
       `${repair.name} ${repair.description || ''}`.toLocaleLowerCase().includes(query);
   });
   grid.replaceChildren(...matches.map(createCard));
+  revealOnScroll('.service-card-icon', grid);
   if (!repairs.length) {
     status.textContent = 'Repair prices are currently unavailable. Contact us for a quote.';
   } else if (!matches.length) {
@@ -107,6 +112,7 @@ document.querySelector('#archive-next').addEventListener('click', () => {
   showArchive();
 });
 showArchive();
+revealOnScroll('.archive-slide img');
 
 showListSkeleton(grid, status, 6, 'Loading repair prices');
 try {

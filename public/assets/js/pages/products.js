@@ -15,9 +15,11 @@ const status = document.querySelector('#product-message');
 const list = document.querySelector('#product-list');
 const chips = document.querySelector('#active-filters');
 const pagination = document.querySelector('#pagination');
-const filterPanel = document.querySelector('#filter-panel');
-const mobile = window.matchMedia('(max-width: 760px)');
-filterPanel.open = !mobile.matches;
+const filterToggle = document.querySelector('.products-filter-toggle');
+filterToggle.addEventListener('click', () => {
+  const wasExpanded = filterToggle.getAttribute('aria-expanded') === 'true';
+  filterToggle.setAttribute('aria-expanded', String(!wasExpanded));
+});
 setupScrollTop('#catalog-section', '#products-title');
 let page = 1;
 let timer;

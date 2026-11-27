@@ -3,6 +3,7 @@ import { loadSite } from '../nav.js';
 import { el, setStatus } from './common.js';
 import { setupScrollTop } from '../scroll-top.js';
 import { getReviews, createReviewCard } from '../reviews.js';
+import { revealOnScroll } from '../reveal.js';
 
 const list = document.querySelector('#review-list');
 const listStatus = document.querySelector('#review-status');
@@ -23,6 +24,7 @@ async function loadReviews() {
   clearListSkeleton(list, listStatus);
   if (!reviews.length) { showPlaceholders('No customer reviews are available yet.'); return; }
   list.replaceChildren(...reviews.map(createReviewCard));
+  list.querySelectorAll('.review-card-stars').forEach(stars => revealOnScroll('.review-star', stars));
   setStatus(listStatus, '');
 }
 
@@ -40,6 +42,7 @@ async function loadFacebookLink() {
   } catch (error) { /* Keep the contact page as a fallback. */ }
 }
 
+revealOnScroll('.testimonials-highlight-icon');
 loadReviews();
 loadFacebookLink();
 setupScrollTop('#reviews', '#testimonials-title');

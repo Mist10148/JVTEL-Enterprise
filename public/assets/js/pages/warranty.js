@@ -1,5 +1,8 @@
 import { apiGet } from '../api.js';
+import { revealOnScroll } from '../reveal.js';
 import { el, formatDate, setStatus } from './common.js';
+
+revealOnScroll('.warranty-coverage-card .service-card-icon');
 
 const form = document.querySelector('#warranty-form');
 const status = document.querySelector('#warranty-status');

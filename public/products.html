@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/css/ai.css">
 </head>
 <body>
+  <script src="assets/js/header.js"></script>
   <main class="products-main">
     <header class="products-hero">
       <div class="container products-hero-inner">
@@ -29,9 +30,13 @@
           <label class="products-sort">Sort <select id="sort"><option value="newest">Newest first</option><option value="name">Name</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
         </div>
         <div class="products-layout">
-          <details class="products-filter-panel" id="filter-panel" open>
-            <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4-2v-5L3 4z"/></svg>Filters</summary>
-            <div class="products-filter-content">
+          <div class="products-filter-panel">
+            <h2 class="products-filter-heading">Filters</h2>
+            <button class="btn products-filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4-2v-5L3 4z"/></svg>
+              Filters
+            </button>
+            <div class="products-filter-content" id="filter-panel">
               <button id="clear-filters" class="products-clear" type="button">Clear all</button>
               <fieldset><legend>Brand</legend><div id="brand-filters" class="filter-options"></div></fieldset>
               <fieldset><legend>Category</legend><div id="category-filters" class="filter-options"></div></fieldset>
@@ -54,7 +59,7 @@
               </select>
               <p id="filter-message" role="status" hidden></p>
             </div>
-          </details>
+          </div>
           <div class="products-results">
             <div id="active-filters" class="products-active-filters" aria-label="Active filters"></div>
             <div id="product-list" class="product-grid" aria-label="Product list"></div>
