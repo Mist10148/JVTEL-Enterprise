@@ -72,7 +72,7 @@
 @media (prefers-reduced-motion: reduce) { .products-pagination button, .products-stock-switch input::before { transition: none; } .products-pagination button:not(:disabled):hover { transform: none; } }
 
 /* Additional product categories use the shared service-card component. */
-.products-more { padding: 70px 0 80px; background: linear-gradient(180deg, #f8fafc, #dbeafd); text-align: center; }
+.products-more { padding: 70px 0 24px; background: linear-gradient(180deg, #f8fafc, #dbeafd); text-align: center; }
 .products-more-inner { max-width: 1120px; }
 .products-more-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
 .products-more h2 { margin: 4px 0 48px; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
@@ -82,14 +82,22 @@
 [data-theme="dark"] .products-more-eyebrow { color: #6cdb94; }
 [data-theme="dark"] .products-more h2 { color: #edf4ff; }
 @media (max-width: 850px) { .products-more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
-@media (max-width: 480px) { .products-more { padding: 48px 0; } .products-more h2 { margin-bottom: 28px; } .products-more-grid { grid-template-columns: 1fr; } .products-more-action { margin-top: 28px; } }
+@media (max-width: 480px) { .products-more { padding: 48px 0 16px; } .products-more h2 { margin-bottom: 28px; } .products-more-grid { grid-template-columns: 1fr; } .products-more-action { margin-top: 28px; } }
 
 /* Products page payment section layout. */
-.products-payments { padding: 40px 0 24px; background: #dbeafd; text-align: center; }
+.products-payments { padding: 24px 0 44px; background: #dbeafd; text-align: center; }
 .products-payments-inner { max-width: 1000px; }
-.products-payments-eyebrow { margin: 0; color: #198e49; font-weight: 800; text-transform: uppercase; }
-.products-payments h2 { margin: 4px 0 0; color: #10213e; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; }
+.products-payments-eyebrow { margin: 0; color: #198e49; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+.products-payments-gallery { max-width: 640px; margin: 4px auto 0; color: #10213e; }
+.products-payments-gallery h3 { margin: 0 0 24px; font-size: clamp(1.5rem, 4vw, 2rem); }
+.products-payments-logos { display: grid; justify-items: center; gap: clamp(16px, 4vw, 32px); }
+/* Trim the transparent padding above and below the two logo groups. */
+.products-payments-logos img { height: auto; object-fit: cover; }
+.products-payments-wallets { width: 71%; aspect-ratio: 1024 / 296; object-position: center 44%; }
+.products-payments-cards { width: 100%; aspect-ratio: 1024 / 272; object-position: center; }
 [data-theme="dark"] .products-payments { background: #1b304d; }
 [data-theme="dark"] .products-payments-eyebrow { color: #6cdb94; }
-[data-theme="dark"] .products-payments h2 { color: #edf4ff; }
-@media (max-width: 480px) { .products-payments { padding: 32px 0 20px; } }
+[data-theme="dark"] .products-payments-gallery { color: #edf4ff; }
+[data-theme="dark"] .products-payments-logos { padding: 16px; background: #dbeafd; border-radius: 16px; }
+@media (min-width: 851px) { .products-payments-gallery { max-width: 800px; } }
+@media (max-width: 480px) { .products-payments { padding: 16px 0 36px; } }
