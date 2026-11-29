@@ -91,42 +91,48 @@ async function loadFeatured() {
   const params = new URLSearchParams({ view: 'featured' });
   FEATURED_PRODUCTS.forEach(({ name }) => params.append('names[]', name));
 
-  let live = [];
   showListSkeleton(grid, status, FEATURED_PRODUCTS.length, 'Loading products', true);
   try {
-    const products = await apiGet('products.php?' + params);
-    if (Array.isArray(products)) live = products;
+    const live = await apiGet('products.php?' + params);
+    const products = [];
+    for (const featured of FEATURED_PRODUCTS) {
+      const matches = live.filter(product => matchingVariant(product, featured));
+      if (matches.length === 1) {
+        products.push({ ...matches[0], image_url: matches[0].image_url || featured.image_url });
+      }
+    }
+    // A new shop may have none of the hand-picked devices in its catalog.
+    if (!products.length) {
+      const catalog = await apiGet('products.php?view=catalog');
+      products.push(...catalog.items.slice(0, FEATURED_PRODUCTS.length));
+    }
+    grid.replaceChildren(...products.map(product => createProductCard(product)));
+    status.textContent = products.length ? '' : 'No products are listed yet.';
+    revealOnScroll('#featured-products .catalog-card-image');
   } catch {
-    // The showcase still works when live prices are unavailable.
+    grid.replaceChildren();
+    status.textContent = 'Featured products could not load. Please try again later.';
+  } finally {
+    clearListSkeleton(grid, status);
   }
-
-  const cards = FEATURED_PRODUCTS.map((featured) => {
-    const matches = live.filter((product) => matchingVariant(product, featured));
-    // If both new and pre-owned stock match, the photo alone cannot tell which price to use.
-    const product = matches.length === 1
-      ? { ...matches[0], image_url: matches[0].image_url || featured.image_url }
-      : { ...featured, availability: 'unknown' };
-    return createProductCard(product);
-  });
-  grid.replaceChildren(...cards);
-  status.textContent = '';
-  clearListSkeleton(grid, status);
-  revealOnScroll('#featured-products .catalog-card-image');
 }
 
-// Home page shows only the reviews marked "featured" in reviews.js.
-function loadReviews() {
+async function loadReviews() {
   const target = document.querySelector('#home-reviews');
   const status = document.querySelector('#home-reviews-status');
   showListSkeleton(target, status, 3, 'Loading reviews');
-  getReviews({ featuredOnly: true }).then(reviews => {
+  try {
+    const reviews = await getReviews({ featuredOnly: true });
     target.replaceChildren(...reviews.map(createReviewCard));
-    status.textContent = '';
+    status.textContent = reviews.length ? '' : 'No featured reviews yet.';
+    revealOnScroll('#home-reviews .review-card-stars');
+  } catch {
+    target.replaceChildren();
+    status.textContent = 'Customer reviews could not load. Please try again later.';
+  } finally {
     clearListSkeleton(target, status);
-    revealOnScroll('#home-reviews .review-card-stars'); // fade in the star icons
-  });
+  }
 }
-
 
 // Fade in images already in index.html; loaded cards are set up in their own loaders.
 revealOnScroll('.home-photo');               // hero store photos

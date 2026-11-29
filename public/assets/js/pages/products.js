@@ -1,10 +1,7 @@
 import { apiGet } from '../api.js';
 import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { createProductCard } from '../product-card.js';
-import { revealOnScroll } from '../reveal.js';
 import { setupScrollTop } from '../scroll-top.js';
-
-revealOnScroll('.products-payments-logos [data-reveal]');
 
 const form = document.querySelector('#filter-form');
 const search = document.querySelector('#search');

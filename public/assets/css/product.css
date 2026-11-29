@@ -89,32 +89,9 @@
 .products-payments-inner { max-width: 1000px; }
 .products-payments-eyebrow { margin: 0; color: #198e49; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
 .products-payments-gallery { max-width: 640px; margin: 4px auto 0; color: #10213e; }
-.products-payments-gallery h3 { margin: 0 0 24px; font-size: clamp(1.5rem, 4vw, 2rem); }
-.products-payments-logos { display: grid; justify-items: center; gap: clamp(16px, 4vw, 32px); }
-.products-payments-wallets,
-.products-payments-cards { display: grid; width: 100%; gap: clamp(8px, 2.5vw, 22px); }
-.products-payments-row { display: flex; align-items: center; justify-content: space-between; }
-.products-payments-local { width: 74%; margin-inline: auto; align-items: flex-end; }
-.products-payments-wallet-apps { width: 56%; margin-inline: auto; }
-
-/* Each square PNG has different transparent margins around its visible logo. */
-.products-payments-row img { height: auto; object-fit: cover; }
-.payment-logo-bdo { width: 18%; aspect-ratio: 1024 / 860; }
-.payment-logo-qrph { width: 34%; aspect-ratio: 1024 / 240; }
-.payment-logo-gcash { width: 40%; aspect-ratio: 1024 / 228; }
-.payment-logo-alipay { width: 44.5%; aspect-ratio: 1024 / 244; }
-.payment-logo-grabpay { width: 47%; aspect-ratio: 1024 / 232; }
-.payment-logo-mastercard { width: 25.6%; aspect-ratio: 1024 / 470; }
-.payment-logo-visa { width: 22.6%; aspect-ratio: 1024 / 290; }
-.payment-logo-amex { width: 13.5%; aspect-ratio: 1024 / 732; }
-.payment-logo-bancnet { width: 24.5%; aspect-ratio: 1024 / 216; }
-.payment-logo-unionpay { width: 15.9%; aspect-ratio: 1024 / 560; }
-.payment-logo-diners { width: 34.6%; aspect-ratio: 1024 / 254; }
-.payment-logo-jcb { width: 20%; aspect-ratio: 1024 / 616; }
-.payment-logo-discover { width: 23.5%; aspect-ratio: 1024 / 154; }
+.products-payments-gallery p { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; }
 [data-theme="dark"] .products-payments { background: #1b304d; }
 [data-theme="dark"] .products-payments-eyebrow { color: #6cdb94; }
 [data-theme="dark"] .products-payments-gallery { color: #edf4ff; }
-[data-theme="dark"] .products-payments-logos { padding: 16px; background: #dbeafd; border-radius: 16px; }
 @media (min-width: 851px) { .products-payments-gallery { max-width: 800px; } }
 @media (max-width: 480px) { .products-payments { padding: 16px 0 36px; } }

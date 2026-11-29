@@ -1,23 +1,14 @@
 import { apiGet } from './api.js';
 import { el } from './pages/common.js';
 
-// Real JVTEL reviews from Facebook and Google, lightly cleaned up for grammar.
-// Migration 010 saves the same reviews in the testimonials table, where staff approve them.
-// This list adds the source (Facebook/Google) and the featured flag for the home page,
-// and is shown on its own only when the database cannot be reached.
-export const JVTEL_REVIEWS = [
-  { customer_name: 'Nica Ferrer', rating: 5, source: 'Google', created_at: '2026-09-22', featured: true,
-    message: 'Highly recommended shop in Marymart Mall! The staff are very friendly and their phones and gadgets are super affordable. I love the freebies that came with my purchase. I will definitely buy here again!' },
-  { customer_name: 'Marvin Taton', rating: 5, source: 'Facebook', created_at: '2025-10-01', featured: true,
-    message: '100% legit and trusted gadget shop. Thank you so much, JVTEL Enterprise!' },
-  { customer_name: 'Vanessa Guilaran', rating: 5, source: 'Facebook', created_at: '2025-11-01', featured: true,
-    message: 'Trusted store, highly recommended! Bakal na!' },
-  { customer_name: 'Andaluz Erwin', rating: 5, source: 'Facebook', created_at: '2026-10-01',
-    message: 'Legit store, masaligan!' },
-  { customer_name: 'Demetria Camit', rating: 5, source: 'Facebook', created_at: '2026-10-01',
-    message: 'Trusted store! I give it 5 stars.' },
-  { customer_name: 'Arban Luna', rating: 5, source: 'Facebook', created_at: '2026-10-01',
-    message: 'Trusted store, JVTEL! I give it 5 stars!' },
+// Migration 010 provides the approved review text. These labels describe its source.
+const reviewDetails = [
+  { customer_name: 'Nica Ferrer', source: 'Google', featured: true },
+  { customer_name: 'Marvin Taton', source: 'Facebook', featured: true },
+  { customer_name: 'Vanessa Guilaran', source: 'Facebook', featured: true },
+  { customer_name: 'Andaluz Erwin', source: 'Facebook' },
+  { customer_name: 'Demetria Camit', source: 'Facebook' },
+  { customer_name: 'Arban Luna', source: 'Facebook' },
 ];
 
 // One star drawn as an SVG icon. "filled" stars are gold, empty ones are outlined.
@@ -63,24 +54,12 @@ function isOldPlaceholder(review) {
 
 // Adds the source and featured flag from the list above to a database review.
 function addKnownDetails(review) {
-  const known = JVTEL_REVIEWS.find(item => sameName(item.customer_name, review.customer_name));
+  const known = reviewDetails.find(item => sameName(item.customer_name, review.customer_name));
   return known ? { ...review, source: known.source, featured: known.featured } : review;
 }
 
-// Approved reviews from the database, so a review staff un-approve disappears from the site.
-// The built-in list is used only if the database cannot be reached or has no reviews yet
-// (for example before migration 010 is applied).
 export async function getReviews({ featuredOnly = false } = {}) {
-  let reviews = [];
-  try {
-    const fromDatabase = await apiGet('testimonials.php');
-    reviews = (Array.isArray(fromDatabase) ? fromDatabase : [])
-      .filter(review => !isOldPlaceholder(review))
-      .map(addKnownDetails);
-  } catch (error) {
-    reviews = [];
-  }
-  if (reviews.length === 0) reviews = JVTEL_REVIEWS;
-
+  const data = await apiGet('testimonials.php');
+  const reviews = data.filter(review => !isOldPlaceholder(review)).map(addKnownDetails);
   return featuredOnly ? reviews.filter(review => review.featured) : reviews;
 }
