@@ -4,6 +4,8 @@
 
 Use this document as a checklist. Tick an item only after it works with real or safe sample data. Every protected action must be checked in the API as well as hidden in the screen.
 
+**Verification (2026-11-29):** Checked public navigation, staff role landings, 360 px layouts, catalog filters, POS quantities and split-payment controls against isolated PostgreSQL. See the [changelog](../CHANGELOG.md) for the bugs, screen checks and navigation measurements.
+
 **Update (2026-11-23):** A bug sweep fixed checkout, warranty, inventory, settings and access issues and added receipt lookup on the warranty checker, the Condition filter and automatic sign-out. Every public and staff page (staff in preview mode) loaded in headless Chrome without script errors, and the public APIs were checked read-only against the development database. See the [CHANGELOG](../CHANGELOG.md).
 
 **Verification (2026-11-05, updated 2026-11-12):** A live API smoke test against the development database (temporary role accounts and products, all removed afterwards) covered sign-in/out, role gates, stock adjustments, split-payment checkout with receipt and warranty, rejection of bad sales, customers, warranty claims, and settings. Every public and admin page loaded in headless Chrome without script errors (admin pages in local preview mode). The chatbots were checked live on 2026-11-12. Items ticked below passed these checks; see [CHANGELOG.md](../CHANGELOG.md).
@@ -41,7 +43,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [ ] Create mobile-first flows for public browsing, login, dashboard, inventory, POS, receipt, customers, warranty, and settings.
 - [ ] Define approved colors, type sizes, spacing, buttons, forms, cards, tables, status labels, and empty states.
 - [ ] Define light and dark theme behavior.
-- [ ] Document loading, empty, success, validation-error, and server-error states.
+- [x] Document loading, empty, success, validation-error, and server-error states.
 
 ### Feature-to-screen map
 
@@ -56,7 +58,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 ### Module and feature checklist
 
-- [ ] Provide shared public and admin navigation patterns.
+- [x] Provide shared public and admin navigation patterns.
 - [ ] Provide responsive layouts, theme support, accessible buttons, forms, cards, tables, dialogs, and notifications.
 - [ ] Provide shared loading, empty, validation-error, and API-error UI patterns.
 - [ ] Keep shared components consistent; coordinate changes before altering common CSS/JS.
@@ -73,7 +75,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 - [x] Public header/footer work on phone and desktop.
 - [x] Admin navigation shows only permitted links.
-- [ ] Tables, forms, and POS controls remain usable at 360px width.
+- [x] Tables, forms, and POS controls remain usable at 360px width.
 
 ## Sol — Full-stack Dev 1 — Public website, customers, and warranty
 

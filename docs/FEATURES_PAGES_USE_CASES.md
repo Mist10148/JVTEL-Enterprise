@@ -17,6 +17,12 @@ This is the scope of the `school-prototype` branch. Status below reflects the co
 
 Shared features: navigation, light/dark theme and the public chatbot. Both chatbots use one simple keyword RAG with Gemini; see [How the chatbot works](AI_ARCHITECTURE.md).
 
+### Loading and feedback
+
+Public links open the destination directly. Its static content is available immediately. Sections waiting for data show wireframes, then replace them with results or an empty or error message. Catalog filters have their own retry action. An invalid price range explains which values to correct. A completed sale opens its receipt with a confirmation.
+
+The chat launcher opens the conversation and focuses the composer. Sending shows a pending status. A failed question stays in the conversation with a retry button, and rate limiting explains the wait. Escape closes a floating panel and returns focus to its launcher. FAQ uses the same conversation inline.
+
 ## Staff pages
 
 | Page | Features |

@@ -2,6 +2,39 @@
 
 Notable changes to MSMease, newest first.
 
+## 2026-11-29 — Public catalog, navigation and chat
+
+Checked the school PRD and page inventory against the public and staff screens. The client information confirms Cash and GCash. The verification report names the social page but gives no confirmed destination URL. Turnaround times and social links still need JVTEL's input.
+
+| How to reproduce the previous behavior | Fix and verification |
+|---|---|
+| Let the Products list succeed while the filter request fails. | Retry filters now reloads the choices independently. The button disappears on success, including when public button styles are active. |
+| Fail the first shared site request, restore connectivity and request it again on the same page. | The failed promise is discarded. Concurrent callers still share one retry. Checked with a one-time server failure. |
+| Open Home with none of the hand-picked devices published. | Home now shows published catalog alternatives. An empty list or failed request clears its wireframes and explains the result. All three cases passed. |
+| Return zero approved reviews or fail the reviews request. | Home and Testimonials now use the approval-filtered API. Both empty and failure states clear the list. No local review text can reappear after withdrawal. |
+| Read the payment gallery on Products. | It listed unconfirmed wallets and cards. The page now names the two confirmed in-store payment methods. |
+| Follow a public header link or return to a visited staff page. | Removed the click delay. Staff navigation reuses blank HTML templates and still fetches current permissions and data. Tested rapid clicks, history, reload, modified clicks and expired sessions. |
+| Load Services before scrolling to the archive. | The eight photos now wait until the gallery approaches the viewport. Verified the initial network trace and rotated through every photo. |
+| Fail a chat send, retry it, or open chat on a short mobile viewport. | The question stays visible with its retry action. The composer stays in view, and the close control clears the sticky header. Tested rate limiting, long replies, Escape and focus return in both themes. |
+
+### Local navigation measurements
+
+Medians of three runs per version on the same machine and test database. Each run used a fresh Chromium context at 1366 × 768, 70 ms latency and 750 KB/s download. Time runs from activating the link to the first visible destination result. Counts include same-origin requests started in that interval.
+
+| Navigation | Before | After | Requests before / after |
+|---|---:|---:|---:|
+| Home → Products | 2,147 ms | 993 ms | 38 / 24 |
+| Products → Services | 1,573 ms | 969 ms | 30 / 22 |
+| Dashboard → Inventory | 856 ms | 857 ms | 7 / 7 |
+| Inventory → POS | 835 ms | 847 ms | 5 / 5 |
+| POS → previously visited Inventory | 324 ms | 218 ms | 3 / 2 |
+
+### Regression checks
+
+- Signed in through the form with all five roles on isolated PostgreSQL. Checked their landing pages and owner-only Settings. Exercised stock adjustments, rejected and split-payment sales, receipt printing, warranty lookup and settings writes. Both chat endpoints answered using the database-fact fallback.
+- Checked public and authenticated workspace screens at 360 px and 1366 px in both themes. No page-level horizontal overflow or uncaught JavaScript errors appeared. Compared public header, Services hero, Inventory and POS card header screenshots against the starting revision at both widths.
+- PHP and JavaScript syntax checks and the SimpleRag suite passed. No schema migration is required for these changes.
+
 ## 2026-11-23 — Bug sweep, missing PRD features, and docs
 
 A review of the backend, the staff screens and the public site against the PRD and the coding guide. No database migration is needed.
