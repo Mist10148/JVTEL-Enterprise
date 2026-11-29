@@ -47,8 +47,10 @@ export function mountChat(options) {
   const { id, title, subtitle, greeting, buttonLabel, endpoint, inline, prompts = [], publicChat } = options;
   if (document.getElementById(id)) return;
 
-  const launcher = action(buttonLabel, 'btn btn-primary ai-launcher');
-  launcher.prepend(chatIcon());
+  const launcher = action('', 'btn btn-primary ai-launcher');
+  launcher.append(chatIcon());
+  launcher.setAttribute('aria-label', buttonLabel);
+  launcher.title = buttonLabel;
   launcher.setAttribute('aria-controls', id);
 
   const panel = element('section', 'ai-panel');
@@ -63,7 +65,8 @@ export function mountChat(options) {
   const heading = element('h2', 'ai-title', title);
   heading.id = id + '-title';
   titleGroup.append(heading, element('p', 'ai-subtitle', subtitle));
-  const close = action('Close', 'btn ai-close');
+  const close = action('×', 'btn ai-close');
+  close.setAttribute('aria-label', 'Close ' + title);
   close.hidden = Boolean(inline);
   header.append(chatIcon(), titleGroup, close);
 
@@ -118,10 +121,24 @@ export function mountChat(options) {
     return bubble;
   }
 
+  // Mobile keyboards can shrink the visual viewport without resizing the page.
+  function fitViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport || inline || panel.hidden) return;
+    const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    panel.style.setProperty('--ai-keyboard', covered + 'px');
+    panel.style.setProperty('--ai-visible-height', viewport.height + 'px');
+  }
+
+  window.visualViewport?.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('scroll', fitViewport);
   function setOpen(open) {
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
-    if (open) input.focus();
+    if (open) {
+      fitViewport();
+      input.focus();
+    }
     else launcher.focus();
   }
 
@@ -144,8 +161,14 @@ export function mountChat(options) {
     const question = input.value.trim();
     if (!question || input.readOnly) return;
 
-    const pendingBubble = appendMessage(question, true);
+    const bubble = appendMessage(question, true);
     input.value = '';
+    sendQuestion(question, bubble);
+  });
+
+  async function sendQuestion(question, bubble) {
+    if (input.readOnly) return;
+    bubble.querySelector('.ai-delivery')?.remove();
     input.readOnly = true;
     send.disabled = true;
     status.dataset.kind = '';
@@ -154,6 +177,7 @@ export function mountChat(options) {
     try {
       const result = await apiPost(endpoint, { message: question });
       const reply = appendMessage(result.answer || 'There is no answer for that question right now.');
+      bubble.after(reply);
       if (Array.isArray(result.sources) && result.sources.length && publicChat) {
         const sources = element('ul', 'ai-sources');
         result.sources.forEach((source) => sources.append(element('li', '', source)));
@@ -167,12 +191,17 @@ export function mountChat(options) {
       log.scrollTop = log.scrollHeight;
       status.textContent = '';
     } catch (error) {
-      pendingBubble.remove();
-      input.value = question;
-      status.dataset.kind = 'error';
-      status.textContent = error.status === 429
-        ? 'Message limit reached. Please try again in a few minutes.'
-        : 'Could not send your message. Try again.';
+      const delivery = element('div', 'ai-delivery');
+      const message = error.status === 429
+        ? 'Message limit reached. Try again in a few minutes.'
+        : 'Your message could not be sent.';
+      const retry = action('Retry', 'ai-retry');
+      retry.setAttribute('aria-label', 'Retry sending: ' + question);
+      retry.addEventListener('click', () => sendQuestion(question, bubble));
+      delivery.append(element('span', '', message), retry);
+      bubble.append(delivery);
+      status.textContent = '';
+      log.scrollTop = log.scrollHeight;
     } finally {
       input.readOnly = false;
       send.disabled = false;
@@ -180,7 +209,7 @@ export function mountChat(options) {
         input.focus();
       }
     }
-  });
+  }
 
   appendMessage(greeting);
   (inline || document.body).append(panel);
