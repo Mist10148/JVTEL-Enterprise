@@ -32,6 +32,7 @@
 }
 
 .ai-panel {
+  z-index: 41;
   bottom: calc(var(--ai-bottom) + 56px + var(--ai-keyboard, 0px));
   display: flex;
   flex-direction: column;
@@ -242,6 +243,5 @@
   .ai-panel:not(.ai-panel-inline) {
     bottom: calc(var(--ai-bottom) + var(--ai-keyboard, 0px));
     max-height: calc(var(--ai-visible-height, 100dvh) - 2 * var(--ai-edge));
-    z-index: 32;
   }
 }
