@@ -13,6 +13,7 @@ const min = document.querySelector('#min-price');
 const max = document.querySelector('#max-price');
 const availability = document.querySelector('#availability');
 const filterMessage = document.querySelector('#filter-message');
+const retryFilters = document.querySelector('#retry-filters');
 const retry = document.querySelector('#retry-products');
 const status = document.querySelector('#product-message');
 const list = document.querySelector('#product-list');
@@ -158,6 +159,7 @@ async function loadProducts(scrollToCatalog = false) {
 
 async function loadFilterChoices() {
   filterMessage.hidden = true;
+  retryFilters.hidden = true;
   try {
     const filters = await apiGet('products.php?view=filters');
     addChoices('brand-filters', 'brand', filters.brands.map(brand => ({ value: brand, label: brand })));
@@ -168,6 +170,7 @@ async function loadFilterChoices() {
   } catch (error) {
     filterMessage.textContent = 'Brand and category filters are unavailable.';
     filterMessage.hidden = false;
+    retryFilters.hidden = false;
   }
 }
 
@@ -190,10 +193,8 @@ document.querySelector('#clear-filters').addEventListener('click', () => {
   form.reset();
   resetPage();
 });
-retry.addEventListener('click', () => {
-  if (!filterMessage.hidden) loadFilterChoices();
-  loadProducts();
-});
+retryFilters.addEventListener('click', loadFilterChoices);
+retry.addEventListener('click', () => loadProducts());
 
 loadFilterChoices();
 loadProducts();

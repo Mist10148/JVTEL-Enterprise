@@ -7,7 +7,10 @@ import { setChatContact } from './chat-widget.js';
 // Fetched once and shared with page scripts (Home, About, Contact, FAQ).
 let siteRequest = null;
 export function loadSite() {
-  siteRequest ||= apiGet('site.php');
+  siteRequest ||= apiGet('site.php').catch(error => {
+    siteRequest = null;
+    throw error;
+  });
   return siteRequest;
 }
 
