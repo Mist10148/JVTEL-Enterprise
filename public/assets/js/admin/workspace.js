@@ -15,8 +15,22 @@ const pages = {
 
 export function startWorkspace(updateShell) {
   const initialUrl = window.location.href;
-  const initialContent = document.querySelector('main').cloneNode(true);
-  const initialTitle = document.title;
+  // Cache only blank HTML. Each visit still checks permissions and loads current data.
+  const templates = new Map();
+  templates.set(location.pathname, {
+    main: document.querySelector('main').cloneNode(true),
+    title: document.title,
+  });
+
+  async function getTemplate(url, signal) {
+    let template = templates.get(url.pathname);
+    if (!template) {
+      template = await loadTemplate(url, signal);
+      templates.set(url.pathname, template);
+    }
+    return { main: template.main.cloneNode(true), title: template.title };
+  }
+
   let controller;
 
   async function openPage(url, moveFocus = true) {
@@ -31,9 +45,7 @@ export function startWorkspace(updateShell) {
     try {
       const [user, template, module] = await Promise.all([
         refreshUser(signal),
-        url.href === initialUrl
-          ? { main: initialContent.cloneNode(true), title: initialTitle }
-          : loadTemplate(url, signal),
+        getTemplate(url, signal),
         import('./' + page.replace('.html', '.js')),
       ]);
       if (signal.aborted || !user) return;
@@ -138,7 +150,7 @@ function showLoading(label, layout) {
   status.className = 'sr-only';
   status.setAttribute('role', 'status');
   status.textContent = 'Loading ' + label;
-  const count = layout === 'summary' ? 3 : layout === 'split' ? 2 : 1;
+  const count = layout === 'summary' ? 3 : layout === 'split' ? 2 : 5;
   main.append(status, makeSkeleton(count, layout, true));
   document.querySelector('main').replaceWith(main);
   return main;

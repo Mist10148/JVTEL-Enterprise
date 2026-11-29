@@ -18,35 +18,6 @@
     return node;
   }
 
-  function animateNavHighlight(nav, highlight) {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let departure;
-
-    nav.addEventListener('click', async event => {
-      const link = event.target.closest('a');
-      if (!link || link.hasAttribute('aria-current') || event.defaultPrevented ||
-          event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-          motion.matches) return;
-
-      event.preventDefault();
-      if (departure) return;
-
-      const { opacity, transform } = getComputedStyle(highlight);
-      departure = highlight.animate([
-        { opacity, transform },
-        { opacity: 0, transform: 'scale(.25, .75)' },
-      ], { duration: 90, easing: 'ease-in', fill: 'forwards' });
-      await departure.finished;
-      window.location.assign(link.href);
-    });
-
-    window.addEventListener('pageshow', event => {
-      if (!event.persisted) return;
-      departure?.cancel();
-      departure = undefined;
-    });
-  }
-
   function buildHeader() {
     const header = el('header', 'site-header');
     const inner = el('div', 'container site-header-inner');
@@ -84,9 +55,6 @@
       }
       nav.append(link);
     });
-    if (highlight.parentElement && typeof highlight.animate === 'function') {
-      animateNavHighlight(nav, highlight);
-    }
 
     const theme = el('button', 'btn site-theme-button');
     theme.type = 'button';

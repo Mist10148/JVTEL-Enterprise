@@ -1399,7 +1399,11 @@ body.admin-workspace .ai-contact { color: var(--color-primary); }
 .skeleton-summary,
 .skeleton-split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .workspace-loading .skeleton-summary .skeleton-block { min-height: 8rem; }
-.workspace-loading .skeleton-table .skeleton-block { min-height: 20rem; }
+.workspace-loading .skeleton-table .skeleton-block {
+  min-height: 3rem;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+}
 
 /* RESPONSIVE */
 @media (max-width: 1200px) {
