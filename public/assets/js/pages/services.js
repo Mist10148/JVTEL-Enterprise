@@ -94,6 +94,25 @@ filters.forEach(button => button.addEventListener('click', () => {
 
 // Keep the active photo centered and show its two neighbors on either side.
 const archiveSlides = [...document.querySelectorAll('.archive-slide')];
+// Keep gallery downloads off the network while the repair price list is loading.
+function loadArchivePhotos() {
+  for (const image of document.querySelectorAll('.archive-slide img[data-src]')) {
+    image.src = image.dataset.src;
+    delete image.dataset.src;
+  }
+}
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    loadArchivePhotos();
+    observer.disconnect();
+  }, { rootMargin: '320px' });
+  observer.observe(document.querySelector('#archive-stage'));
+} else {
+  loadArchivePhotos();
+}
+
 let archiveIndex = 0;
 function showArchive() {
   archiveSlides.forEach((slide, index) => {
