@@ -5,6 +5,7 @@ Notable changes to MSMease, newest first.
 ## 2026-12-05 — Vercel deployment
 
 - Added `vercel.json` and `.vercelignore` to host the site on Vercel with the community `vercel-php` runtime. `.php` source and `.env` are never served or uploaded.
+- The first deploy failed: each of the 15 API files became its own serverless function, and the Hobby plan allows 12. Every `/api/*.php` request now goes through `vercel/router.php`, so the API is one function. The router accepts only names of files inside `public/api/`. Path traversal, `.env` and unknown names return 404. Query parameters still reach the endpoint unchanged.
 - `env()` now also reads real environment variables through `getenv()`, so hosts without a `.env` file get their settings. Values in `.env` still take priority.
 - Sessions can be stored in the database (`SESSION_DRIVER=database`, migration `011_php_sessions.sql`). This is the default on Vercel, where session files are lost between requests and staff would be signed out at random. Local and XAMPP setups keep file sessions. A simulated lifecycle confirmed four behaviors: anonymous visits store nothing, forged session IDs are refused, sign-in survives the next request, and sign-out deletes the row.
 

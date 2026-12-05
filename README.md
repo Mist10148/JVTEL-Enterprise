@@ -130,6 +130,7 @@ MSMease/
 │   ├── seed.sql              # Sample data for JVTEL Enterprise
 │   ├── migrations/           # Apply in filename order (see SUPABASE_OPERATIONS.md)
 │   └── verify_schema.sql     # Read-only deployment checks
+├── vercel/router.php         # Vercel only: sends /api/*.php requests to public/api/
 ├── src/                      # PHP helpers, NOT web-accessible
 │   ├── bootstrap.php         # Loads .env, starts the session, includes the helpers
 │   ├── Env.php, Database.php, Response.php
@@ -228,7 +229,7 @@ Then open:
 
 ### Deploying to Vercel
 
-Vercel has no built-in PHP support. [`vercel.json`](vercel.json) uses the community runtime `vercel-php@0.8.0` (PHP 8.4) for `public/api/**/*.php` and serves the rest of `public/` as static files. Static files are matched by extension, so `.php` source is never downloadable. The runtime's repository was archived in October 2026, so it receives no further fixes.
+Vercel has no built-in PHP support. [`vercel.json`](vercel.json) uses the community runtime `vercel-php@0.8.0` (PHP 8.4) and serves the rest of `public/` as static files. Vercel makes one serverless function per PHP entry file, and the Hobby plan allows 12, so every `/api/*.php` request goes through [`vercel/router.php`](vercel/router.php). The router loads the matching file from `public/api/`, which makes the whole API one function. Local servers run `public/api/` directly and never use the router. Static files are matched by extension, so `.php` source is never downloadable. The runtime's repository was archived in October 2026, so it receives no further fixes.
 
 1. Apply migration `011_php_sessions.sql`. Vercel may answer each request from a different server, so sessions are stored in the database there instead of in files.
 2. In Vercel, choose **Add New → Project** and import the GitHub repository. Use the **Other** framework preset and keep the repository root as the root directory, because the PHP code needs `src/`. Leave the build and output settings empty.

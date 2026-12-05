@@ -1,9 +1,10 @@
 {
   "builds": [
-    { "src": "public/api/**/*.php", "use": "vercel-php@0.8.0" },
+    { "src": "vercel/router.php", "use": "vercel-php@0.8.0" },
     { "src": "public/**/*.{html,css,js,mjs,json,png,jpg,jpeg,gif,webp,avif,svg,ico,woff,woff2,ttf,txt,webmanifest}", "use": "@vercel/static" }
   ],
   "routes": [
+    { "src": "/api/(.+\\.php)", "dest": "/vercel/router.php?__endpoint=$1" },
     { "src": "/", "dest": "/public/index.html" },
     { "src": "/(.*)", "dest": "/public/$1" }
   ]
