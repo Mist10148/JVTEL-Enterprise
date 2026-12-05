@@ -12,6 +12,9 @@ ENV PORT=80 \
     SESSION_DRIVER=database
 
 WORKDIR /app
+# The base image ships a welcome page at public/index.php, which would win over
+# index.html at "/". Start from an empty folder so only this site's files are served.
+RUN rm -rf /app/public
 COPY src ./src
 COPY public ./public
 COPY Caddyfile /etc/caddy/Caddyfile
