@@ -1,0 +1,8 @@
+# Keep secrets and anything not needed at runtime out of the image.
+.env
+.env.*
+.git
+docs
+tests
+database
+uploads

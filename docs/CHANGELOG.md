@@ -4,6 +4,7 @@ Notable changes to MSMease, newest first.
 
 ## 2026-12-05 — Vercel deployment
 
+- Moved to Vercel's Container Runtime. Every PHP request on the `vercel-php` runtime failed with `FUNCTION_INVOCATION_FAILED`, even for unknown endpoints that never load app code, so the products page and the chatbot could not load. The runtime is archived and affected by a Vercel platform change ([vercel-community/php#650](https://github.com/vercel-community/php/issues/650)). A root `Dockerfile` now runs FrankenPHP (PHP 8.4 with `pdo_pgsql`), and the `Caddyfile` serves only `public/`. `vercel.json` and `vercel/router.php` were removed.
 - Added `vercel.json` and `.vercelignore` to host the site on Vercel with the community `vercel-php` runtime. `.php` source and `.env` are never served or uploaded.
 - The first deploy failed: each of the 15 API files became its own serverless function, and the Hobby plan allows 12. Every `/api/*.php` request now goes through `vercel/router.php`, so the API is one function. The router accepts only names of files inside `public/api/`. Path traversal, `.env` and unknown names return 404. Query parameters still reach the endpoint unchanged.
 - `env()` now also reads real environment variables through `getenv()`, so hosts without a `.env` file get their settings. Values in `.env` still take priority.

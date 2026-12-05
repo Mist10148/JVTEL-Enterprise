@@ -130,7 +130,7 @@ MSMease/
 │   ├── seed.sql              # Sample data for JVTEL Enterprise
 │   ├── migrations/           # Apply in filename order (see SUPABASE_OPERATIONS.md)
 │   └── verify_schema.sql     # Read-only deployment checks
-├── vercel/router.php         # Vercel only: sends /api/*.php requests to public/api/
+├── Dockerfile, Caddyfile     # Vercel only: container that serves public/ with FrankenPHP
 ├── src/                      # PHP helpers, NOT web-accessible
 │   ├── bootstrap.php         # Loads .env, starts the session, includes the helpers
 │   ├── Env.php, Database.php, Response.php
@@ -229,14 +229,17 @@ Then open:
 
 ### Deploying to Vercel
 
-Vercel has no built-in PHP support. [`vercel.json`](vercel.json) uses the community runtime `vercel-php@0.8.0` (PHP 8.4) and serves the rest of `public/` as static files. Vercel makes one serverless function per PHP entry file, and the Hobby plan allows 12, so every `/api/*.php` request goes through [`vercel/router.php`](vercel/router.php). The router loads the matching file from `public/api/`, which makes the whole API one function. Local servers run `public/api/` directly and never use the router. Static files are matched by extension, so `.php` source is never downloadable. The runtime's repository was archived in October 2026, so it receives no further fixes.
+Vercel has no built-in PHP support, so the site runs on Vercel's **Container Runtime** (beta, available on Hobby). Vercel builds the root [`Dockerfile`](Dockerfile) on every deploy and sends all traffic to it. The image runs FrankenPHP (Caddy with PHP 8.4), and the [`Caddyfile`](Caddyfile) serves only `public/`, so `src/` and `.php` source are never downloadable. [`.dockerignore`](.dockerignore) keeps `.env` out of the image. Local servers don't use either file.
 
-1. Apply migration `011_php_sessions.sql`. Vercel may answer each request from a different server, so sessions are stored in the database there instead of in files.
-2. In Vercel, choose **Add New → Project** and import the GitHub repository. Use the **Other** framework preset and keep the repository root as the root directory, because the PHP code needs `src/`. Leave the build and output settings empty.
-3. Under **Settings → General**, set **Node.js Version** to 22.x.
-4. Under **Settings → Environment Variables**, add every key from `.env.example`. Use `APP_ENV=production`, `APP_DEBUG=false`, the deployed address for `APP_URL`, and the Supabase **pooler** host for `DB_HOST`. `.env` is never uploaded (see [`.vercelignore`](.vercelignore)).
-5. Under **Settings → Git**, set the production branch to the branch you deploy, or use the preview URL that Vercel creates for each push.
-6. After deploying, check that `/api/site.php` returns JSON. Then sign in at `/admin/login.html` and open several staff pages to confirm the session holds.
+The earlier setup used the community runtime `vercel-php`. Its repository was archived in October 2026, and since a Vercel platform change every PHP request on it fails with `FUNCTION_INVOCATION_FAILED` ([vercel-community/php#650](https://github.com/vercel-community/php/issues/650)).
+
+1. Apply migration `011_php_sessions.sql`. Each container keeps its own files, so sessions are stored in the database (the image sets `SESSION_DRIVER=database`).
+2. In Vercel, choose **Add New → Project** and import the GitHub repository, keeping the repository root as the root directory. Vercel detects the `Dockerfile` and selects the **Container** preset. For a project first set up with another preset, change the framework preset to Container under **Settings → Build and Deployment**.
+3. Under **Settings → Environment Variables**, add every key from `.env.example`. Use `APP_ENV=production`, `APP_DEBUG=false`, the deployed address for `APP_URL`, and the Supabase **pooler** host for `DB_HOST`. `.env` is never uploaded (see [`.vercelignore`](.vercelignore)). Don't set `PORT`; the container listens on 80, Vercel's default.
+4. Under **Settings → Git**, set the production branch to the branch you deploy, or use the preview URL that Vercel creates for each push.
+5. After deploying, check that `/api/site.php` returns JSON. Then sign in at `/admin/login.html` and open several staff pages to confirm the session holds.
+
+Containers with no traffic scale down after 5 minutes in production (30 seconds in previews), so the first request after a quiet period is slower.
 
 ## Environment variables
 
