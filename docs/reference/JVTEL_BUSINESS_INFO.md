@@ -11,7 +11,7 @@ Source of truth for the shop content in MSMease. This file collects the client d
 - **History:** began operating in 2000 and was officially established in 2005.
 - **Mission:** *To provide customers with affordable, quality, and reliable gadgets, electronic accessories, and repair services while delivering excellent customer service.*
 - **Vision:** *To become a trusted and recognized gadget retail and repair business in Iloilo City, known for its quality products, reliable services, and customer satisfaction.* JVTEL also wants to modernize its operations with digital technology.
-- **Online presence:** an active Facebook page for promotions, updates and customer messages.
+- **Online presence:** Facebook page at <https://www.facebook.com/cybercellphoneaccs>. The direct Messenger link used by the site is <https://m.me/cybercellphoneaccs>, using the same page handle.
 
 **Problems this project addresses:**
 - Inventory and sales are recorded manually, with handwritten records and spreadsheets.

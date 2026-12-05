@@ -377,7 +377,7 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 - [ ] VAT-registered or non-VAT (affects receipt tax)
 - [ ] Logo and official store photos (brand colors received: blue, green and white)
 - [ ] Confirm staff roles (owner, cashier, technician) before any future staff account-management implementation
-- [ ] Confirm the shop's Messenger and Facebook links so the owner can enter them in Business Settings
+- [x] Add the supplied Messenger and Facebook links to the JVTEL business profile and public Contact page
 - [ ] **Compliance:** BIR-compliant receipt format to be confirmed with an accountant before going live
 
 ### Known business details (from verification report)

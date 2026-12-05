@@ -12,8 +12,8 @@ values (
     '2nd Floor, Marymart Mall, Valeria Street, Iloilo City Proper, Iloilo City, Philippines',
     '0916-563-8486 / 0930-849-3100',
     'jvtelenterprise062426@gmail.com',
-    'https://m.me/',            -- TODO: replace with JVTEL's Messenger link
-    'https://www.facebook.com/', -- TODO: replace with JVTEL's Facebook page
+    'https://m.me/cybercellphoneaccs',
+    'https://www.facebook.com/cybercellphoneaccs',
     'Mon–Sun 9:00 AM – 6:00 PM (repair technicians from 10:00 AM)',
     false
 )

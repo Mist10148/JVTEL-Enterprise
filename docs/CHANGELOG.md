@@ -9,6 +9,11 @@ Notable changes to MSMease, newest first.
 - `env()` now also reads real environment variables through `getenv()`, so hosts without a `.env` file get their settings. Values in `.env` still take priority.
 - Sessions can be stored in the database (`SESSION_DRIVER=database`, migration `011_php_sessions.sql`). This is the default on Vercel, where session files are lost between requests and staff would be signed out at random. Local and XAMPP setups keep file sessions. A simulated lifecycle confirmed four behaviors: anonymous visits store nothing, forged session IDs are refused, sign-in survives the next request, and sign-out deletes the row.
 
+## 2026-12-05 — JVTEL contact links
+
+Added the supplied Facebook page and its matching direct Messenger URL to fresh database seed data. Migration 012 fills empty or generic social-link placeholders for the JVTEL business while preserving custom links already saved in Settings. Contact, footer, and chatbot Messenger actions use the saved destinations.
+
+
 ## 2026-11-29 — Public catalog, navigation and chat
 
 Checked the school PRD and page inventory against the public and staff screens. The client information confirms Cash and GCash. The verification report names the social page but gives no confirmed destination URL. Turnaround times and social links still need JVTEL's input.
