@@ -138,6 +138,7 @@ MSMease/
 │   ├── Money.php             # Peso <-> centavo conversion shared by POS and Inventory
 │   ├── SalesSummary.php      # Today's sales for the dashboard and assistant
 │   ├── SimpleRag.php         # Chatbot: keyword retrieval + prompt + Gemini answer
+│   ├── DbSessionHandler.php  # Sessions in the database for serverless hosts (Vercel)
 │   └── Gemini.php            # Sends a prompt to Gemini, returns text
 ├── public/                   # Web root (point your server here)
 │   ├── index.html, about.html, products.html, services.html, contact.html,
@@ -225,6 +226,17 @@ Then open:
 
 **Option C — look at the staff screens without a database:** open any staff page on `localhost` with `?preview=1` (for example `http://localhost:8000/admin/dashboard.html?preview=1`). It uses sample data saved only in the browser tab. See [tests/README.md](tests/README.md).
 
+### Deploying to Vercel
+
+Vercel has no built-in PHP support. [`vercel.json`](vercel.json) uses the community runtime `vercel-php@0.8.0` (PHP 8.4) for `public/api/**/*.php` and serves the rest of `public/` as static files. Static files are matched by extension, so `.php` source is never downloadable. The runtime's repository was archived in October 2026, so it receives no further fixes.
+
+1. Apply migration `011_php_sessions.sql`. Vercel may answer each request from a different server, so sessions are stored in the database there instead of in files.
+2. In Vercel, choose **Add New → Project** and import the GitHub repository. Use the **Other** framework preset and keep the repository root as the root directory, because the PHP code needs `src/`. Leave the build and output settings empty.
+3. Under **Settings → General**, set **Node.js Version** to 22.x.
+4. Under **Settings → Environment Variables**, add every key from `.env.example`. Use `APP_ENV=production`, `APP_DEBUG=false`, the deployed address for `APP_URL`, and the Supabase **pooler** host for `DB_HOST`. `.env` is never uploaded (see [`.vercelignore`](.vercelignore)).
+5. Under **Settings → Git**, set the production branch to the branch you deploy, or use the preview URL that Vercel creates for each push.
+6. After deploying, check that `/api/site.php` returns JSON. Then sign in at `/admin/login.html` and open several staff pages to confirm the session holds.
+
 ## Environment variables
 
 | Variable | Description |
@@ -235,6 +247,7 @@ Then open:
 | `APP_URL` | Base URL of the app (reserved) |
 | `APP_TIMEZONE` | PHP timezone, default `Asia/Manila`. "Today" on the dashboard uses this. |
 | `SESSION_NAME` / `SESSION_LIFETIME` | Session cookie name, and the number of seconds without activity before staff are signed out (default 1800 = 30 minutes) |
+| `SESSION_DRIVER` | `file` (PHP session files) or `database` (the `php_sessions` table, migration 011). Defaults to `database` on Vercel and `file` everywhere else. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` | Supabase PostgreSQL connection (Project Settings → Database) |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Reserved for Supabase Storage (product photos); not used yet |
 | `GEMINI_API_KEY` | Google Gemini API key — **server-side only**. Optional. |

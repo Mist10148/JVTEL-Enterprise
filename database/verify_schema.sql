@@ -97,3 +97,7 @@ select
         and jsonb_array_length(value->'items') > 0) as repair_services_seeded,
     coalesce((select (value->>'maya')::boolean or (value->>'card')::boolean or (value->>'bank')::boolean
         from settings where business_id = 1 and key = 'payment_methods'), true) = false as only_cash_and_gcash_enabled;
+
+select
+    exists(select 1 from information_schema.tables where table_schema = 'public' and table_name = 'php_sessions') as php_sessions_table_exists,
+    coalesce((select rowsecurity from pg_tables where schemaname = 'public' and tablename = 'php_sessions'), false) as php_sessions_rls_enabled;

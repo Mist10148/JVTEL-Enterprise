@@ -13,6 +13,7 @@ require_once __DIR__ . '/Validation.php';
 require_once __DIR__ . '/Gemini.php';
 require_once __DIR__ . '/SalesSummary.php';
 require_once __DIR__ . '/SimpleRag.php';
+require_once __DIR__ . '/DbSessionHandler.php';
 
 Env::load(__DIR__ . '/../.env');
 
@@ -41,6 +42,13 @@ set_exception_handler(function ($e) {
 ini_set('session.gc_maxlifetime', (string) env('SESSION_LIFETIME', 1800));
 // Refuse session ids the server never created.
 ini_set('session.use_strict_mode', '1');
+
+// Serverless hosts lose session files between requests, so keep sessions in the
+// database there. Vercel sets VERCEL=1 on its servers.
+$sessionDriver = env('SESSION_DRIVER', env('VERCEL') ? 'database' : 'file');
+if ($sessionDriver === 'database') {
+    session_set_save_handler(new DbSessionHandler(), true);
+}
 
 session_name(env('SESSION_NAME', 'msmease_session'));
 session_set_cookie_params([

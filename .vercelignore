@@ -1,0 +1,10 @@
+# Never upload local secrets, even when deploying with the Vercel CLI.
+.env
+.env.*
+!.env.example
+
+# Not needed on the live site.
+/docs/
+/tests/
+/database/
+/uploads/

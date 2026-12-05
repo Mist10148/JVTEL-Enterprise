@@ -40,13 +40,15 @@ class Env
 }
 
 // Shortcut so other files can write env('DB_HOST') instead of $_ENV['DB_HOST'].
+// Values from the .env file win. Hosts such as Vercel have no .env file and pass
+// settings as real environment variables, which PHP exposes through getenv().
 function env($key, $default = null)
 {
-    if (!isset($_ENV[$key]) || $_ENV[$key] === '') {
+    $value = $_ENV[$key] ?? getenv($key);
+
+    if ($value === false || $value === null || $value === '') {
         return $default;
     }
-
-    $value = $_ENV[$key];
 
     if ($value === 'true') {
         return true;
