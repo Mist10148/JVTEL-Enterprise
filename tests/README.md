@@ -4,8 +4,9 @@
 
 Use an isolated PostgreSQL database for checkout and settings writes. Restore the schema and seed data there and apply the migrations the prototype uses. See [Supabase operations](../docs/SUPABASE_OPERATIONS.md).
 
-- Publish a tracked product with one unit and find it on the public Products page. Test keyword, brand, category, price and availability filters. Sell the unit with split Cash and GCash payments, then check that the receipt prints, the warranty is active, and the item moves to Out of stock. A rejected checkout must leave its stock unchanged.
-- Verify a published untracked item displays Available in store. Confirm the catalog API and cards omit exact quantities and costs.
+- Open `products.html` without a database connection. Confirm the snapshot date, product cards and bundled photos appear. Test keyword search, brand and category filters, price range, sorting, pagination and Clear all.
+- Publish a tracked product with one unit and confirm it is in stock in `api/products.php?view=catalog`. Sell it with split Cash and GCash payments, then check the receipt, warranty and out-of-stock status in the API. A rejected checkout must leave its stock unchanged.
+- Verify the catalog API marks a published untracked item as available in store. Check that the API and Products cards omit exact quantities and costs.
 - Add a published FAQ and confirm it can be found by question or answer. Check offline FAQ and Services fallbacks. Verify both Contact call links and confirm owner-only Settings accepts valid social links, clears blank links, and preserves links on requests that omit them.
 - With PostgreSQL on UTC, compare the Dashboard and the manager's assistant using sales immediately before, at, and after the shop's midnight boundaries. Include more than 12 stock alerts to check the totals against the capped detail list.
 - Verify all five staff roles land on permitted pages, and that the API enforces the same access. Check keyboard navigation and page width at 360 px and desktop widths in both themes. Confirm the POS and warranty tables scroll inside their own wrappers.
@@ -41,7 +42,7 @@ node --check public/assets/js/admin/pos.js   # each changed JS file
 
 ## Live smoke checklist (development database only)
 
-Sign in as the owner and verify only the owner can open the read-only Staff directory and Settings. Use role accounts provisioned for development by CJ to check that staff permissions limit which screens and actions they can use. Publish a product and find it in the public catalog. Complete a POS sale, verify its receipt, and confirm stock decreases and an audit record is created in the database. Check the dashboard, customer and warranty screens, contact details, read-only reviews and both chatbots. Restore temporary development data afterwards.
+Sign in as the owner and verify only the owner can open the read-only Staff directory and Settings. Use role accounts provisioned for development by CJ to check that staff permissions limit which screens and actions they can use. Publish a product and find it in the public products API. Complete a POS sale, verify its receipt, and confirm stock decreases and an audit record is created in the database. Check the dashboard, customer and warranty screens, contact details, read-only reviews and both chatbots. Restore temporary development data afterwards.
 
 ## Screen check without a database (preview mode)
 

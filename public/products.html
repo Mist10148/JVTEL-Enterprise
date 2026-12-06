@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Products | JVTEL Enterprise</title>
-  <meta name="description" content="Explore gadgets and products available at JVTEL Enterprise in Iloilo City.">
+  <meta name="description" content="Browse the JVTEL Enterprise gadget catalog and contact the shop to confirm prices and availability.">
   <script src="assets/js/theme.js"></script>
   <script src="assets/js/reveal-start.js"></script>
   <link rel="stylesheet" href="assets/css/base.css">
@@ -20,7 +20,7 @@
       <div class="container products-hero-inner">
         <nav aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Products</span></nav>
         <h1 id="products-title">Our gadget catalog</h1>
-        <p>Browse the current catalog. Contact us to confirm availability for items listed as available in store.</p>
+        <p>Listings and prices come from our <time datetime="2026-11-08">November 8, 2026</time> inventory snapshot. Contact JVTEL to confirm current prices and availability.</p>
       </div>
     </header>
     <section id="catalog-section" class="container products-catalog" aria-label="Product catalog">
@@ -28,7 +28,7 @@
         <div class="products-toolbar">
           <div class="products-search"><label class="sr-only" for="search">Search products</label><input id="search" type="search" placeholder="Search brand or model..." maxlength="80"></div>
           <p id="product-message" tabindex="-1" role="status" aria-live="polite"></p>
-          <label class="products-sort">Sort <select id="sort"><option value="newest">Newest first</option><option value="name">Name</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
+          <label class="products-sort">Sort <select id="sort"><option value="snapshot">Snapshot order</option><option value="name">Name</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></label>
         </div>
         <div class="products-layout">
           <div class="products-filter-panel">
@@ -41,31 +41,12 @@
               <button id="clear-filters" class="products-clear" type="button">Clear all</button>
               <fieldset><legend>Brand</legend><div id="brand-filters" class="filter-options"></div></fieldset>
               <fieldset><legend>Category</legend><div id="category-filters" class="filter-options"></div></fieldset>
-              <fieldset>
-                <legend>Condition</legend>
-                <div class="filter-options">
-                  <label><input type="checkbox" name="condition" value="New"> Brand-new</label>
-                  <label><input type="checkbox" name="condition" value="Pre-owned"> Pre-owned</label>
-                </div>
-              </fieldset>
-
               <fieldset><legend>Price range (&#8369;)</legend><div class="products-price-range"><label><span class="sr-only">Minimum price</span><input id="min-price" type="number" min="0" step="any" placeholder="Min"></label><label><span class="sr-only">Maximum price</span><input id="max-price" type="number" min="0" step="any" placeholder="Max"></label></div></fieldset>
-
-              <label for="availability">Availability</label>
-              <select id="availability">
-                <option value="">All products</option>
-                <option value="in_stock">In stock</option>
-                <option value="out_of_stock">Out of stock</option>
-                <option value="in_store">Available in store</option>
-              </select>
-              <p id="filter-message" role="status" hidden></p>
-              <button id="retry-filters" type="button" class="btn" hidden>Retry filters</button>
             </div>
           </div>
           <div class="products-results">
             <div id="active-filters" class="products-active-filters" aria-label="Active filters"></div>
             <div id="product-list" class="product-grid" aria-label="Product list"></div>
-            <button id="retry-products" type="button" class="btn" hidden>Try again</button>
             <nav id="pagination" class="products-pagination" aria-label="Product pages"></nav>
           </div>
         </div>

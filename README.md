@@ -43,13 +43,13 @@ JVTEL has an active Facebook page (about 9.9K followers) but no official website
 - Sales and stock were written by hand or in spreadsheets, so nobody knew the exact stock level or what sold today.
 - The owner had no single place to see today's sales and items that were running low.
 
-MSMease fixes this with one system: a product added in Inventory shows up on the public website automatically, a sale in the POS lowers the stock immediately, and the dashboard always shows the current day.
+MSMease gives staff a shared inventory and sales system. A sale in the POS lowers stock immediately, and the dashboard shows the current day. The public Products page displays a dated inventory snapshot.
 
 ## What it does
 
 ### For customers (public website)
 
-- **Product catalog** with live prices and availability (in stock, out of stock, or available in store). Search by keyword and filter by brand, category, condition (brand-new or pre-owned), price range and availability, with sorting and pages.
+- **Product catalog** using a local inventory snapshot and bundled photos. Search by keyword or filter by brand, category and price. Sort and page through the listings without a database connection.
 - **Repair services** with JVTEL's starting-price list and how the repair process works.
 - **Warranty checker**: enter an IMEI/serial number *or* a receipt number to see if a device is still covered, plus JVTEL's full warranty policy and the brand service centers.
 - **Customer reviews**, FAQ with search, About, and Contact pages with the shop's phone numbers, email, address, hours and map.
@@ -62,7 +62,7 @@ MSMease fixes this with one system: a product added in Inventory shows up on the
 - **Dashboard** with today's sales total, number of sales, and low-stock and out-of-stock items.
 - **Point of sale (POS)**: search products, build a cart, apply a discount, split payment between cash and GCash, and optionally record IMEIs or serial numbers for covered devices.
 - **Printable receipt** with an automatic receipt number (save as PDF through the browser's print dialog).
-- **Inventory**: add and edit products, publish them to the website, adjust stock with a reason, and see every stock movement. Stock is counted only for gadgets.
+- **Inventory**: add and edit products, control which products the public API returns, adjust stock with a reason, and see every stock movement. Stock is counted only for gadgets.
 - **Customers**: profiles with purchase and warranty history, notes and tags.
 - **Warranty**: search warranty records, file claims, and approve, deny, repair or close them.
 - **Staff directory** (owner only, read-only) and **Settings** (owner only) for the business profile, social links and checkout tax.
@@ -105,7 +105,7 @@ Browser (HTML + CSS + JS)  --fetch JSON-->  PHP API (public/api/*.php)  --PDO-->
                                                      +--cURL-->  Google Gemini (chatbots only)
 ```
 
-- Every page is a plain HTML file. Its JavaScript module loads data from a PHP endpoint with `fetch` (through `assets/js/api.js`) and builds the page with `textContent`, never `innerHTML`, so customer data cannot inject scripts.
+- Pages are plain HTML with JavaScript modules. Pages that need live data use PHP endpoints through `assets/js/api.js`. The Products page uses `public/assets/js/pages/inventory-snapshot.js` and the photos in `public/assets/img/ProductPage_IMG/Product_IMG/`.
 - Every PHP endpoint checks the HTTP method, the signed-in user's permission and the CSRF token before doing anything, and uses prepared statements only.
 - Every table has a `business_id`, so the same app could serve other shops after the JVTEL pilot.
 - Both chatbots use one simple keyword search over database facts (a small RAG) and ask Gemini to answer from those facts only. See [How the chatbot works](docs/AI_ARCHITECTURE.md).
@@ -201,7 +201,7 @@ Open `.env` and fill in your Supabase database credentials and, if you have one,
 1. In the Supabase dashboard, open **SQL Editor**.
 2. Run [`database/schema.sql`](database/schema.sql).
 3. Run [`database/seed.sql`](database/seed.sql) for JVTEL's sample data.
-4. Run every file in `database/migrations/` in filename order. [Supabase operations](docs/SUPABASE_OPERATIONS.md) explains what each one adds; the catalog and checkout rely on migration 009 and the reviews on migration 010.
+4. Run every file in `database/migrations/` in filename order. The public products API and checkout rely on migration 009, and reviews rely on migration 010. See [Supabase operations](docs/SUPABASE_OPERATIONS.md).
 5. Run [`database/verify_schema.sql`](database/verify_schema.sql) and fix any failing row.
 
 Default seeded owner account. **Change this password before showing the site to anyone else:**
@@ -326,7 +326,7 @@ Reusable public components:
 
 - **Buttons:** `btn btn-primary general-button` for a filled action, `btn general-button general-button-outline` for an outlined one.
 - **Feature card:** `feature-card` with a `feature-icon` and `feature-content` holding a `feature-title` and `feature-description`. `feature-card-mint` adds a mint background.
-- **Catalog card:** `catalog-card` with `catalog-card-image`, `catalog-card-badges`, `catalog-card-brand`, `catalog-card-name`, `catalog-card-description` and `catalog-card-footer` (built by `product-card.js`). Product information comes from the API; missing fields are left out.
+- **Catalog card:** `catalog-card` with `catalog-card-image`, `catalog-card-badges`, `catalog-card-brand`, `catalog-card-name`, `catalog-card-description` and `catalog-card-footer` (built by `product-card.js`).
 - **Service card:** `service-card` with `service-card-icon`, `service-card-title`, `service-card-description` and `service-card-footer`.
 - **Review card:** `review-card` with its stars, message and caption classes (built by `reviews.js`).
 - **Scroll to top:** `scroll-top-button`; the page script owns when it appears.

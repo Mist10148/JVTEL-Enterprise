@@ -31,8 +31,6 @@
 .products-active-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; color: var(--color-muted); font-size: .85rem; }
 .products-active-filters:empty { display: none; }
 .products-results > [hidden],
-#retry-filters[hidden] { display: none; }
-.products-filter-panel label[for="availability"] { margin-top: 16px; }
 .products-chip { padding: 5px 10px; border: 0; border-radius: 999px; background: #eaf2ff; color: #205bb8; cursor: pointer; }
 .product-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .product-grid .catalog-card-name, .product-grid .catalog-card-description { overflow-wrap: anywhere; }

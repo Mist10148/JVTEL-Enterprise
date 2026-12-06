@@ -1,17 +1,12 @@
-import { apiGet } from '../api.js';
-import { showListSkeleton, clearListSkeleton } from '../loading.js';
 import { createProductCard } from '../product-card.js';
 import { setupScrollTop } from '../scroll-top.js';
+import { inventorySnapshot } from './inventory-snapshot.js';
 
 const form = document.querySelector('#filter-form');
 const search = document.querySelector('#search');
 const sort = document.querySelector('#sort');
 const min = document.querySelector('#min-price');
 const max = document.querySelector('#max-price');
-const availability = document.querySelector('#availability');
-const filterMessage = document.querySelector('#filter-message');
-const retryFilters = document.querySelector('#retry-filters');
-const retry = document.querySelector('#retry-products');
 const status = document.querySelector('#product-message');
 const list = document.querySelector('#product-list');
 const chips = document.querySelector('#active-filters');
@@ -23,18 +18,20 @@ filterToggle.addEventListener('click', () => {
 });
 setupScrollTop('#catalog-section', '#products-title');
 let page = 1;
-let timer;
-let requestId = 0;
+const pageSize = 9;
+const sorts = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  price_asc: (a, b) => a.selling_price - b.selling_price,
+  price_desc: (a, b) => b.selling_price - a.selling_price,
+};
 
 function addChoices(containerId, name, choices) {
   const container = document.getElementById(containerId);
-  // Clear old choices first, so pressing Retry does not list every brand twice.
-  container.replaceChildren();
   choices.forEach(choice => {
     const label = document.createElement('label');
     const input = document.createElement('input');
-    input.type = 'checkbox'; input.name = name; input.value = String(choice.value);
-    label.append(input, document.createTextNode(' ' + choice.label));
+    input.type = 'checkbox'; input.name = name; input.value = choice;
+    label.append(input, document.createTextNode(' ' + choice));
     container.append(label);
   });
 }
@@ -45,7 +42,6 @@ function renderChips() {
   if (search.value.trim()) active.unshift(search);
   if (min.value) active.push(min);
   if (max.value) active.push(max);
-  if (availability.value) active.push(availability);
   if (!active.length) return;
   const caption = document.createElement('span');
   caption.textContent = 'Active filters:';
@@ -71,11 +67,10 @@ function filterLabel(input) {
   if (input === search) return 'Search: ' + search.value.trim();
   if (input === min) return 'Min: ' + min.value;
   if (input === max) return 'Max: ' + max.value;
-  if (input === availability) return availability.selectedOptions[0].textContent;
   return input.parentElement.textContent.trim();
 }
 
-function renderPages(total, current, pageSize) {
+function renderPages(total, current) {
   pagination.replaceChildren();
   const pages = Math.ceil(total / pageSize);
   if (pages <= 1) return;
@@ -98,81 +93,45 @@ function scrollToProducts() {
   window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
-function catalogParams() {
-  const params = new URLSearchParams({
-    view: 'catalog',
-    page: String(page),
-    sort: sort.value,
-  });
-  for (const [key, value] of [
-    ['q', search.value.trim()],
-    ['min_price', min.value],
-    ['max_price', max.value],
-    ['availability', availability.value],
-  ]) {
-    if (value !== '') params.set(key, value);
-  }
-  for (const input of form.querySelectorAll('input[type="checkbox"]:checked')) {
-    params.append(input.name + '[]', input.value);
-  }
-  return params;
+function selectedChoices(name) {
+  return [...form.querySelectorAll('input[name="' + name + '"]:checked')].map(input => input.value);
 }
 
-async function loadProducts(scrollToCatalog = false) {
-  const currentRequest = ++requestId;
+function loadProducts(scrollToCatalog = false) {
   renderChips();
-  retry.hidden = true;
-  pagination.replaceChildren();
-  const reversedRange = min.value !== '' && max.value !== '' && Number(min.value) > Number(max.value);
-  if (!min.validity.valid || !max.validity.valid || reversedRange) {
+  const minPrice = min.value === '' ? 0 : Number(min.value);
+  const maxPrice = max.value === '' ? Infinity : Number(max.value);
+  if (!min.validity.valid || !max.validity.valid || minPrice > maxPrice) {
     list.replaceChildren();
-    clearListSkeleton(list, status);
+    pagination.replaceChildren();
     status.textContent = 'Enter a valid price range with the minimum at or below the maximum.';
     return;
   }
 
-  showListSkeleton(list, status, 9, 'Loading products', true);
+  const query = search.value.trim().toLowerCase();
+  const brands = selectedChoices('brand');
+  const categories = selectedChoices('category');
+  const products = inventorySnapshot.filter(product =>
+    (!brands.length || brands.includes(product.brand)) &&
+    (!categories.length || categories.includes(product.category)) &&
+    product.selling_price >= minPrice && product.selling_price <= maxPrice &&
+    [product.brand, product.name, product.variant.storage].join(' ').toLowerCase().includes(query)
+  );
+  const compare = sorts[sort.value];
+  if (compare) products.sort(compare);
 
-  try {
-    const data = await apiGet('products.php?' + catalogParams());
-    // A slower search response must never replace the latest results.
-    if (currentRequest !== requestId) return;
-    page = data.page;
-    list.replaceChildren(...data.items.map(product => createProductCard(product)));
-    status.textContent = data.total
-      ? 'Showing ' + data.items.length + ' of ' + data.total + ' listed items'
-      : 'No products match your search.';
-    renderPages(data.total, page, data.page_size);
-    clearListSkeleton(list, status);
-    if (scrollToCatalog) scrollToProducts();
-  } catch (error) {
-    if (currentRequest !== requestId) return;
-    list.replaceChildren();
-    status.textContent = 'Products could not load right now.';
-    clearListSkeleton(list, status);
-    retry.hidden = false;
-  }
-}
-
-async function loadFilterChoices() {
-  filterMessage.hidden = true;
-  retryFilters.hidden = true;
-  try {
-    const filters = await apiGet('products.php?view=filters');
-    addChoices('brand-filters', 'brand', filters.brands.map(brand => ({ value: brand, label: brand })));
-    addChoices('category-filters', 'category', filters.categories.map(category => ({
-      value: category.id,
-      label: category.name,
-    })));
-  } catch (error) {
-    filterMessage.textContent = 'Brand and category filters are unavailable.';
-    filterMessage.hidden = false;
-    retryFilters.hidden = false;
-  }
+  page = Math.min(page, Math.max(1, Math.ceil(products.length / pageSize)));
+  const offset = (page - 1) * pageSize;
+  const visible = products.slice(offset, offset + pageSize);
+  list.replaceChildren(...visible.map(product => createProductCard(product)));
+  status.textContent = products.length
+    ? 'Showing ' + visible.length + ' of ' + products.length + ' listed items'
+    : 'No products match your search.';
+  renderPages(products.length, page);
+  if (scrollToCatalog) scrollToProducts();
 }
 
 function resetPage() {
-  clearTimeout(timer);
   page = 1;
   loadProducts();
 }
@@ -181,17 +140,12 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   resetPage();
 });
-form.addEventListener('input', () => {
-  clearTimeout(timer);
-  requestId++;
-  timer = setTimeout(resetPage, 300);
-});
+form.addEventListener('input', resetPage);
 document.querySelector('#clear-filters').addEventListener('click', () => {
   form.reset();
   resetPage();
 });
-retryFilters.addEventListener('click', loadFilterChoices);
-retry.addEventListener('click', () => loadProducts());
 
-loadFilterChoices();
+addChoices('brand-filters', 'brand', new Set(inventorySnapshot.map(product => product.brand)));
+addChoices('category-filters', 'category', new Set(inventorySnapshot.map(product => product.category)));
 loadProducts();
