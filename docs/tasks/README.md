@@ -13,33 +13,31 @@ For feature details, use the [PRD](../PRD.md). This task plan explains **who own
 
 | Developer | Main responsibility | Workload |
 |---|---|---|
-| **CJ — Lead / AI / Database** | Architecture, Supabase/PostgreSQL, AI features, integration review, release support | Standard |
-| **UX/UI Designer** | User flows, wireframes, design system, screen quality checks | Reduced |
-| **Frontend Lead** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
-| **Sol — Full-stack Dev 1** | Public website, customers, and warranty | Standard |
-| **Julia — Full-stack Dev 2** | Products, inventory, POS, and receipts | Standard |
-| **Czarina — Full-stack Dev 3** | Login, dashboard, settings, and read-only staff directory | Standard |
-
-The remaining role labels can be replaced with real names when the team is ready.
+| **Carlos John C. Aristoki — Lead / AI / Database** | Architecture, Supabase/PostgreSQL, AI features, integration review, release support | Standard |
+| **Aisha Jannah F. Ayo — UX/UI Designer** | User flows, wireframes, design system, screen quality checks | Reduced |
+| **Jake S. Occeña — Frontend implementation** | Shared layouts/components, responsive behavior, final visual polish | Reduced |
+| **Sol Vincent C. Sartaguda — Full-stack Dev 1** | Public website, customers, and warranty | Standard |
+| **Julia D. Zacal — Full-stack Dev 2** | Products, inventory, POS, and receipts | Standard |
+| **Czarina A. Maningo — Full-stack Dev 3** | Login, dashboard, settings, and read-only staff directory | Standard |
 
 ### What ownership means
 
 - Full-stack developers own their feature from database/API through working screen behavior.
-- The UX/UI Designer decides user flow and visual direction. Ask them before changing a screen flow, component style, or layout pattern.
-- The Frontend Lead owns shared UI patterns: navigation, layouts, forms, cards, tables, dialogs, themes, and responsive behavior. Ask them before changing shared UI code.
-- CJ reviews integrations, AI behavior, role access, and release readiness. Ask CJ before changing AI features or cross-module behavior.
-- CJ is the owner of the shared **Supabase/PostgreSQL database**: project setup, schema design, migrations, RLS, seed data, connection process, backup approach, and database review.
-- When your assigned work is complete, help the Frontend Lead apply approved designs and fix mobile, accessibility, or polish issues.
+- Aisha Jannah F. Ayo decides user flow and visual direction. Ask her before changing a screen flow, component style, or layout pattern.
+- Jake S. Occeña owns shared UI patterns: navigation, layouts, forms, cards, tables, dialogs, themes, and responsive behavior. Ask him before changing shared UI code.
+- Carlos John C. Aristoki reviews integrations, AI behavior, role access, and release readiness. Ask him before changing AI features or cross-module behavior.
+- Carlos John C. Aristoki is the owner of the shared **Supabase/PostgreSQL database**: project setup, schema design, migrations, RLS, seed data, connection process, backup approach, and database review.
+- When your assigned work is complete, help Jake S. Occeña apply approved designs and fix mobile, accessibility, or polish issues.
 
 ### Database change process
 
 The database is shared by every module, so coordinate changes before writing them.
 
-1. The feature owner explains the needed table, column, index, or constraint to CJ and includes the screen/API behavior it supports.
-2. CJ creates or approves the named migration. Do not edit the shared schema directly without CJ's approval.
-3. CJ checks `business_id`, timestamps, foreign keys, indexes, constraints, RLS coverage, and seed-data impact.
+1. The feature owner explains the needed table, column, index, or constraint to Carlos John C. Aristoki and includes the screen/API behavior it supports.
+2. Carlos John C. Aristoki creates or approves the named migration. Do not edit the shared schema directly without his approval.
+3. Carlos John C. Aristoki checks `business_id`, timestamps, foreign keys, indexes, constraints, RLS coverage, and seed-data impact.
 4. The feature owner builds the API, permission checks, and screen behavior using the approved database change.
-5. CJ reviews the completed feature before merge to confirm the database is safe and the feature works end-to-end.
+5. Carlos John C. Aristoki reviews the completed feature before merge to confirm the database is safe and the feature works end-to-end.
 
 ## Scope
 
@@ -48,10 +46,10 @@ The school prototype is one phase: a complete public website and a small, workin
 ## Simple work process
 
 1. Read your section of the checklist and the linked PRD requirements.
-2. Check the UX/UI flow before starting a screen. Use Frontend Lead patterns instead of creating a new style.
+2. Check Aisha Jannah F. Ayo's UX/UI flow before starting a screen. Use Jake S. Occeña's frontend patterns instead of creating a new style.
 3. Build and test the data/API and screen behavior for the feature you own.
 4. Open one pull request per small feature. Ask the owner before editing another developer's module.
-5. Get CJ's review for integrations and the relevant design lead's review for visible UI changes.
+5. Get Carlos John C. Aristoki's review for integrations and the relevant design lead's review for visible UI changes.
 
 ### How to use the checklist
 

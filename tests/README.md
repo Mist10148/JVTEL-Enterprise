@@ -42,7 +42,7 @@ node --check public/assets/js/admin/pos.js   # each changed JS file
 
 ## Live smoke checklist (development database only)
 
-Sign in as the owner and verify only the owner can open the read-only Staff directory and Settings. Use role accounts provisioned for development by CJ to check that staff permissions limit which screens and actions they can use. Publish a product and find it in the public products API. Complete a POS sale, verify its receipt, and confirm stock decreases and an audit record is created in the database. Check the dashboard, customer and warranty screens, contact details, read-only reviews and both chatbots. Restore temporary development data afterwards.
+Sign in as the owner and verify only the owner can open the read-only Staff directory and Settings. Use role accounts provisioned for development by Carlos John C. Aristoki to check that staff permissions limit which screens and actions they can use. Publish a product and find it in the public products API. Complete a POS sale, verify its receipt, and confirm stock decreases and an audit record is created in the database. Check the dashboard, customer and warranty screens, contact details, read-only reviews and both chatbots. Restore temporary development data afterwards.
 
 ## Screen check without a database (preview mode)
 

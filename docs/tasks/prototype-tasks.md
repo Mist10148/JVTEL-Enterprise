@@ -10,7 +10,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 
 **Verification (2026-11-05, updated 2026-11-12):** A live API smoke test against the development database (temporary role accounts and products, all removed afterwards) covered sign-in/out, role gates, stock adjustments, split-payment checkout with receipt and warranty, rejection of bad sales, customers, warranty claims, and settings. Every public and admin page loaded in headless Chrome without script errors (admin pages in local preview mode). The chatbots were checked live on 2026-11-12. Items ticked below passed these checks; see [CHANGELOG.md](../CHANGELOG.md).
 
-## CJ — Lead / AI / Database
+## Carlos John C. Aristoki — Lead / AI / Database
 
 ### Module and feature checklist
 
@@ -36,7 +36,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] Chat shows greeting, loading state, answer state, error state, and handoff link.
 - [x] Public pages work when the chatbot service is unavailable; show a friendly fallback instead of breaking the page.
 
-## UX/UI Designer
+## Aisha Jannah F. Ayo — UX/UI Designer
 
 ### Module and feature checklist
 
@@ -54,7 +54,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 | Receipt flow | Receipt screen | Existing |
 | Customer and warranty flow | Customers, Warranty | Existing |
 
-## Frontend Lead
+## Jake S. Occeña — Frontend implementation
 
 ### Module and feature checklist
 
@@ -77,7 +77,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] Admin navigation shows only permitted links.
 - [x] Tables, forms, and POS controls remain usable at 360px width.
 
-## Sol — Full-stack Dev 1 — Public website, customers, and warranty
+## Sol Vincent C. Sartaguda — Full-stack Dev 1 — Public website, customers, and warranty
 
 **Progress (2026-11-05):** Public pages, shared navigation, the Customers and Warranty screens, the warranty checker, and sale warranties at checkout were built. Services still needs turnaround information from JVTEL; Contact needs the Messenger link. (2026-11-12: starting prices, warranty policy and company history added.)
 
@@ -119,7 +119,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] **Customer Profile:** contact data, purchase history, warranty list, and allowed edit actions.
 - [x] **Warranty Checker/Claims:** IMEI/receipt lookup (customers choose which kind of number), coverage result, claim form/status for staff, and no-result state.
 
-## Julia — Full-stack Dev 2 — Products, inventory, and sales
+## Julia D. Zacal — Full-stack Dev 2 — Products, inventory, and sales
 
 **Progress (commit `f8e0d45`, 2026-11-05 fix pass):** Built the public catalog and filters, the inventory and POS screens, the receipt, and the products/inventory/sales APIs. Checkout uses centavo math and settings-based receipt numbers, and the product form no longer overwrites stock.
 
@@ -149,7 +149,7 @@ Use this document as a checklist. Tick an item only after it works with real or 
 - [x] **POS:** product search, cart, totals, discount, payment controls, validation, and completion state.
 - [x] **Receipt:** receipt number, sold items, payment details, total, print action, and return to POS.
 
-## Czarina — Full-stack Dev 3 — Admin core and staff directory
+## Czarina A. Maningo — Full-stack Dev 3 — Admin core and staff directory
 
 **Progress (commits `61a5c7d`, `a6bddca`, 2026-11-05 fix pass):** Built login, dashboard, settings, and the shared admin shell with role-filtered navigation and sign-out. Boolean saves and preview-mode restrictions were fixed, and the dashboard is limited to its permitted roles. The Staff page is a read-only directory; creating accounts or changing staff access is deferred.
 

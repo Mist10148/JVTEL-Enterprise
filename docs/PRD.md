@@ -370,7 +370,7 @@ All endpoints live in `public/api/`, return JSON `{ "ok": bool, "data": …, "er
 - [ ] Customer reviews with photos and permission to use them (six real 5-star reviews from Facebook and Google were received on 2026-11-22 and added by migration 010; photos are still pending)
 - [x] Warranty and guarantee details and accepted payment types (received 2026-11-12; see below)
 - [ ] FAQ content: common customer questions and answers (the seeded FAQs come from JVTEL's warranty, product and price information; JVTEL's own list is still pending)
-- [x] Inventory list received as a reference workbook dated 2026-11-08; importing its rows into the app requires review with Julia and CJ. The workbook contains device identifiers, so share it only with approval.
+- [x] Inventory list received as a reference workbook dated 2026-11-08; importing its rows into the app requires review with Julia D. Zacal and Carlos John C. Aristoki. The workbook contains device identifiers, so share it only with approval.
 - [x] Repair starting prices (received)
 - [ ] Typical repair turnaround times
 - [x] How they currently record sales and stock (manual: handwritten records and spreadsheets)
@@ -409,7 +409,7 @@ The full client information, including the service-center list and the repair pr
 - [x] A sale reduces stock immediately and the change is visible on the public Products page.
 - [x] Dashboard shows today's sales and low-stock and out-of-stock items.
 - [ ] Public chatbot answers shop questions via Gemini and hands off to Messenger/Contact when unsure. *(Checked live on 2026-11-12 and the widgets re-checked on 2026-11-22; tick after the final demo check with the production Gemini key.)*
-- [ ] Site is fully usable on a 360px-wide phone screen. *(The POS and warranty tables were fixed on 2026-11-22; tick after the UX/UI Designer's final screen review.)*
+- [ ] Site is fully usable on a 360px-wide phone screen. *(The POS and warranty tables were fixed on 2026-11-22; tick after Aisha Jannah F. Ayo's final screen review.)*
 - [x] No secrets in the repository; `.env.example` documents every variable (`APP_NAME`, `APP_URL` and the `SUPABASE_*` keys are reserved for later).
 
 ### Product metrics (pilot)

@@ -300,14 +300,14 @@ node --check public/assets/js/admin/pos.js    # check each changed JS file
 
 | Member | Role | Responsible for |
 |---|---|---|
-| **CJ** | Lead / AI / Database | Architecture, Supabase/PostgreSQL schema and migrations, both chatbots, integration review |
-| **Sol** | Full-stack Developer 1 | Public website pages, customers, and warranty |
-| **Julia** | Full-stack Developer 2 | Products, inventory, POS and receipts |
-| **Czarina** | Full-stack Developer 3 | Sign-in, dashboard, settings and the staff directory |
-| *To be added* | UX/UI Designer | User flows, wireframes, design system and screen quality checks |
-| *To be added* | Frontend Lead | Shared layouts and components, responsive behavior and visual polish |
+| **Carlos John C. Aristoki** | Lead / AI / Database | Architecture, Supabase/PostgreSQL schema and migrations, both chatbots, integration review |
+| **Sol Vincent C. Sartaguda** | Full-stack Developer 1 | Public website pages, customers, and warranty |
+| **Julia D. Zacal** | Full-stack Developer 2 | Products, inventory, POS and receipts |
+| **Czarina A. Maningo** | Full-stack Developer 3 | Sign-in, dashboard, settings and the staff directory |
+| **Aisha Jannah F. Ayo** | UX/UI Designer | User flows, wireframes, design system and screen quality checks |
+| **Jake S. Occeña** | Frontend implementation | Shared layouts and components, responsive behavior and visual polish |
 
-*Full names will be added later.* Who owns which checklist item is in [docs/tasks/](docs/tasks/README.md).
+Who owns each checklist item is in [docs/tasks/](docs/tasks/README.md).
 
 ## Git workflow
 
