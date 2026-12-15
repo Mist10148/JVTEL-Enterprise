@@ -343,6 +343,7 @@ Keep grids, section backgrounds and page-specific positioning in the page styles
 - [How the chatbot works](docs/AI_ARCHITECTURE.md) — the simple RAG behind both chatbots
 - [Tests and smoke checklist](tests/README.md) — including staff preview mode
 - [Team tasks](docs/tasks/README.md) — who does what, the prototype checklist and the [coding guide](docs/tasks/CODING_GUIDE.md)
+- [JVTEL Enterprise website documentation (PDF)](docs/website-documentation/JVTEL%20Enterprise_Website%20Documentation.pdf)
 - [Project outline](docs/reference/Outline.docx) and [feature list](docs/reference/Feature%20List.docx)
 - [Business verification report — JVTEL Enterprise](docs/reference/JVTEL_Business-Verification-Report.pdf)
 - [JVTEL business information](docs/reference/JVTEL_BUSINESS_INFO.md) — history, products, warranty policy, service centers, repair prices
