@@ -344,9 +344,9 @@ Keep grids, section backgrounds and page-specific positioning in the page styles
 - [Tests and smoke checklist](tests/README.md) — including staff preview mode
 - [Team tasks](docs/tasks/README.md) — who does what, the prototype checklist and the [coding guide](docs/tasks/CODING_GUIDE.md)
 - [Project outline](docs/reference/Outline.docx) and [feature list](docs/reference/Feature%20List.docx)
-- [Business verification report — JVTEL Enterprise](docs/reference/WEB%20DEV%20FINAL%20PROJECT.pdf)
+- [Business verification report — JVTEL Enterprise](docs/reference/JVTEL_Business-Verification-Report.pdf)
 - [JVTEL business information](docs/reference/JVTEL_BUSINESS_INFO.md) — history, products, warranty policy, service centers, repair prices
-- [JVTEL inventory reference](docs/reference/JVTEL_Inventory_2026-11-08.xlsx) — dated stock and sales snapshot; contains device identifiers, so share it only with approval
+- [JVTEL inventory reference](docs/reference/JVTEL_Inventory_2026-11-08.xlsx) — dated stock and sales snapshot; contains device identifiers, so share it only with approval 
 
 ## Known limitations and future work
 
