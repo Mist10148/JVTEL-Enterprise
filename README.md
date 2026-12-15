@@ -2,6 +2,8 @@
 
 **A public shop website and a simple sales and inventory system for small businesses, built as our Web Development final project.**
 
+The GitHub repository is named **JVTEL-Enterprise**; **MSMease** is the application name used in this project.
+
 MSMease (from *MSME* + *ease*) gives a micro, small or medium enterprise two things on one shared database:
 
 1. a **public website** where customers can browse products, see repair prices, check their warranty and ask a chatbot, and
@@ -113,7 +115,7 @@ Browser (HTML + CSS + JS)  --fetch JSON-->  PHP API (public/api/*.php)  --PDO-->
 ## Project structure
 
 ```
-MSMease/
+JVTEL-Enterprise/
 ├── .env.example              # Template for environment variables (copy to .env)
 ├── README.md
 ├── docs/
@@ -181,12 +183,10 @@ MSMease/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Mist10148/Aisha-and-CoPals.git MSMease
-cd MSMease
+git clone https://github.com/Mist10148/JVTEL-Enterprise.git
+cd JVTEL-Enterprise
 git checkout school-prototype
 ```
-
-(The repository used to be at `github.com/Mist10148/MSMease`; GitHub redirects the old address.)
 
 ### 2. Configure environment variables
 
@@ -223,7 +223,7 @@ Then open:
 - Public website: <http://localhost:8000>
 - Staff sign-in: <http://localhost:8000/admin/login.html>
 
-**Option B — XAMPP:** copy the project into `htdocs/` and browse to `http://localhost/MSMease/public/`. Set `APP_URL` in `.env` to match. You can also run Option A with XAMPP's PHP: `C:\xampp\php\php.exe -S localhost:8000 -t public`.
+**Option B — XAMPP:** copy the project into `htdocs/` and browse to `http://localhost/JVTEL-Enterprise/public/`. Set `APP_URL` in `.env` to match. You can also run Option A with XAMPP's PHP: `C:\xampp\php\php.exe -S localhost:8000 -t public`.
 
 **Option C — look at the staff screens without a database:** open any staff page on `localhost` with `?preview=1` (for example `http://localhost:8000/admin/dashboard.html?preview=1`). It uses sample data saved only in the browser tab. See [tests/README.md](tests/README.md).
 
